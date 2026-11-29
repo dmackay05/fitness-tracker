@@ -369,14 +369,15 @@ var DS_RESERVE_MOVES=[
   // Standing Band Chest Press back in as the second chest press.
   var spec=[
     ['warmup-bandshoulder',1,null],
-    [fly,4,'4×12–20'],
-    ['mon-standbandpress',3,'3×10–12'],
-    ['thu-row',3,'3×10–12'],
+    // v530 (Nov 28 2026): compounds first, press/pull alternated, both flies back to back after.
     ['mon-inclinepress',3,'3×10–12'],
+    ['thu-row',3,'3×10–12'],
+    ['mon-standbandpress',3,'3×10–12'],
     ['mon-pulldown',3,'3×10–12'],
     ['mon-ohp',3,'3×10–12',1],
     ['ut-slpulldown',2,'2×12–20/side',1],
     ['mon-pushup',3,'3×10–15',1],
+    [fly,4,'4×12–20'],
     ['mon-fly',3,'3×12–15'],
     ['thu-pullover',2,'2×15–20',1],
     ['mon-lateral',3,'3×12–20'],

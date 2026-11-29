@@ -179,7 +179,7 @@ var store = (function() {
 })();
 
 // ── SECRETS — stored in localStorage, entered via Settings UI ───────────
-var APP_BUILD = "v529 — 2026-11-25";
+var APP_BUILD = "v530 — 2026-11-28";
 try{ console.log("Fitness Tracker build:", APP_BUILD); }catch(e){}
 var SHEETS_URL   = store.get('ft_sheets_url')  || "";
 var APP_PIN = (function(){ var p=store.get('ft_pin'); p=(p==null?"":String(p)).trim(); return /^\d{4}$/.test(p)?p:""; })();
@@ -3869,7 +3869,7 @@ function applyConfig(cfg){
   try{ var pnv=JSON.parse(cfg.ds_pain||'null'); if(pnv&&typeof pnv==='object'){ for(var k3 in pnv) DS_PAIN[k3]=pnv[k3]; store.set('ds_pain',JSON.stringify(DS_PAIN)); } }catch(e){ftCaught(e,'applyConfig');}
   try{ var prv=JSON.parse(cfg.ds_prog||'null'); if(prv&&typeof prv==='object'){ for(var k4 in prv) DS_PROG[k4]=prv[k4]; store.set('ds_prog',JSON.stringify(DS_PROG)); } }catch(e){ftCaught(e,'applyConfig');}
   try{ var csv=JSON.parse(cfg.ds_custom||'null'); if(csv&&typeof csv==='object'){ for(var k5 in csv) DS_CUSTOM[k5]=csv[k5]; store.set('ds_custom',JSON.stringify(DS_CUSTOM)); } }catch(e){ftCaught(e,'applyConfig');}
-  try{ var lyv=JSON.parse(cfg.ds_layout||'null'); if(lyv&&typeof lyv==='object'){ for(var k7 in lyv) DS_LAYOUT[k7]=lyv[k7]; _dsLayCache={}; store.set('ds_layout',JSON.stringify(DS_LAYOUT)); } dsLayoutMigrate515(true); dsLayoutMigrate527(true); }catch(e){ftCaught(e,'applyConfig');}
+  try{ var lyv=JSON.parse(cfg.ds_layout||'null'); if(lyv&&typeof lyv==='object'){ for(var k7 in lyv) DS_LAYOUT[k7]=lyv[k7]; _dsLayCache={}; store.set('ds_layout',JSON.stringify(DS_LAYOUT)); } dsLayoutMigrate515(true); dsLayoutMigrate527(true); dsLayoutMigrate530(true); }catch(e){ftCaught(e,'applyConfig');}
   try{ var hdv=JSON.parse(cfg.ds_hidden||'null'); if(hdv&&typeof hdv==='object'){ for(var k6 in hdv) DS_HIDDEN[k6]=hdv[k6]; _dsHidCache=null; store.set('ds_hidden',JSON.stringify(DS_HIDDEN)); } dsLayoutMigrate516(true); dsLayoutMigrate518(true); dsLayoutMigrate524(true); dsLayoutMigrate525(true); }catch(e){ftCaught(e,'applyConfig');}
   try{ var fcv=JSON.parse(cfg.ds_flowcustom||'null'); if(fcv&&typeof fcv==='object'&&Array.isArray(fcv.ids)&&!(store.get('ds_flow_mig292')&&dsFlowIsOldDefault(fcv.ids))){ DS_FLOW_CUSTOM.active=!!fcv.active; DS_FLOW_CUSTOM.ids=fcv.ids; } }catch(e){ftCaught(e,'applyConfig');}
   if(store.get('ds_rotate')!=null) DS_ROTATE=(store.get('ds_rotate')==='1');
@@ -4661,6 +4661,22 @@ function dsLayoutMigrate524(fromPull){
   if(fromPull) store.set('ds_lay_mig524','1');
 }
 try{ dsLayoutMigrate524(false); }catch(e){ ftCaught(e,'dsLayoutMigrate524'); }
+// v530 (Nov 28 2026): re-sort saved Mon/Thu/Sat layouts to the new compounds-first default order.
+function dsLayoutMigrate530(fromPull){
+  if(store.get('ds_lay_mig530')==='1') return;
+  var changed=false, base=function(x){ return String(x).split('#')[0]; };
+  ['mon','thu','sat'].forEach(function(sk){
+    var L=DS_LAYOUT[sk]; if(!L||typeof L!=='object') return;
+    var ord=((DS_SESSIONS[sk]||{}).moves||[]).map(function(m){ return m.id; });
+    var rank=function(x){ var k=ord.indexOf(base(x)); return k<0?ord.length:k; };
+    var m=(L.m||[]).slice(), before=JSON.stringify(m);
+    m=m.map(function(x,i){ return [x,i]; }).sort(function(a,b){ return (rank(a[0])-rank(b[0]))||(a[1]-b[1]); }).map(function(q){ return q[0]; });
+    if(JSON.stringify(m)!==before){ L.m=m; changed=true; }
+  });
+  if(changed) dsLayoutSave();
+  if(fromPull) store.set('ds_lay_mig530','1');
+}
+try{ dsLayoutMigrate530(false); }catch(e){ ftCaught(e,'dsLayoutMigrate530'); }
 // v525: Tue/Fri now share one lower session — clear saved layouts/hidden lists for them once.
 function dsLayoutMigrate525(fromPull){
   if(store.get('ds_lay_mig525')==='1') return;
