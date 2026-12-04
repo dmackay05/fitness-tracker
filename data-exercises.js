@@ -365,32 +365,35 @@ var DS_RESERVE_MOVES=[
   var pa2=L('mon-pullapart');
   if(pa2){ var pv2={}; for(var q3 in pa2) if(q3!=='variants'&&q3!=='id'&&q3!=='pair'&&q3!=='lockVar') pv2[q3]=pa2[q3];
     rdf.variants=[pv2].concat((pa2.variants||[]).filter(function(v){ return v&&v.name!=='Cross-Body Rear Delt Fly'; })); }
+  // v532: Band-Assisted Crunch as its own move, done right after the loaded crunch.
+  var bc=L('mon-bandcrunch'), av=null;
+  (bc&&bc.variants||[]).forEach(function(v){ if(v.name==='Band-Assisted Crunch') av=v; });
+  var acr={id:'up-assistcrunch',name:'Band-Assisted Crunch',slot:'Core · Assisted',target:'Abs',demo:(bc&&bc.demo)||'crunch',log:'setsreps',cal:15};
+  if(av) for(var k4 in av) if(!(k4 in acr)||k4==='name') acr[k4]=av[k4];
+  acr.cue='Go straight into this after your last loaded crunch set — the band helps you up so you can keep getting clean reps. Still curl the ribs toward the pelvis, don\'t yank with the arms.';
+  delete acr.variants;
   // v527 (Nov 25 2026): default now matches David's own Mon/Thu/Sat layout, plus the
   // Standing Band Chest Press back in as the second chest press.
   var spec=[
     ['warmup-bandshoulder',1,null],
     // v530 (Nov 28 2026): compounds first, press/pull alternated, both flies back to back after.
+    // v532 (Dec 3 2026): upper day cut from 21 moves / 55 sets to ~13 moves / ~37 sets (~60 min).
+    // Arms moved up right after the compounds; duplicates went to reserve. Press/pull pairs
+    // are alternated (~75 s between) so each muscle still gets ~2.5 min.
     ['mon-inclinepress',3,'3×10–12'],
     ['thu-row',3,'3×10–12'],
     ['mon-standbandpress',3,'3×10–12'],
-    ['mon-pulldown',3,'3×10–12'],
-    ['mon-ohp',3,'3×10–12',1],
-    ['ut-slpulldown',2,'2×12–20/side',1],
-    ['mon-pushup',3,'3×10–15',1],
-    [fly,4,'4×12–20'],
+    ['ut-slpulldown',3,'3×10–15/side',1],
     ['mon-fly',3,'3×12–15'],
-    ['thu-pullover',2,'2×15–20',1],
-    ['mon-lateral',3,'3×12–20'],
-    ['thu-facepull',2,'2×15–20'],
-    [rdf,2,'2×15–20/side'],
-    ['sat-shrug',2,'2×12–20',1],
+    [fly,2,'2×12–20'],
     ['sat-curl',3,'3×12–15'],
     ['sat-ohtriceps',3,'3×12–15'],
+    ['mon-lateral',3,'3×12–20'],
+    ['thu-facepull',2,'2×15–20'],
     ['thu-hammer',2,'2×12–15'],
     ['mon-tri',2,'2×12–15'],
-    [kick,2,'2×15–20/side'],
-    ['mon-forearm',2,'2×15–20/side'],
-    ['mon-bandcrunch',3,'3×12–15']
+    ['mon-bandcrunch',3,'3×12–15'],
+    [acr,2,'2×15–20']
   ];
   var keep={}, moves=[];
   spec.forEach(function(r){
@@ -402,11 +405,24 @@ var DS_RESERVE_MOVES=[
   var inRes={}; DS_RESERVE_MOVES.forEach(function(m){ if(m&&m.id) inRes[m.id]=1; });
   ['mon','thu','sat'].forEach(function(d){ DS_SESSIONS[d].moves.forEach(function(m){ if(m&&m.id&&!keep[m.id]&&!inRes[m.id]&&m.id.indexOf('warmup-')!==0){ inRes[m.id]=1; DS_RESERVE_MOVES.push(m); } }); });
   var wave={
-    mon:['Upper — Heavy','Same upper session all 3 days · HEAVY day: heavier band, bottom of each rep range, 1–2 RIR · ~60–65 min'],
-    thu:['Upper — Medium','Same upper session all 3 days · MEDIUM day: ranges as written, 1–3 RIR · ~60–65 min'],
-    sat:['Upper — Light','Same upper session all 3 days · LIGHT day: lighter band, top of each range or past it, last set to failure · ~60–65 min']
+    mon:['Upper — Heavy','Same upper session all 3 days · alternate press ↔ pull (~75 s between) · HEAVY day: heavier band, bottom of each rep range, 1–2 RIR · ~60 min'],
+    thu:['Upper — Medium','Same upper session all 3 days · alternate press ↔ pull (~75 s between) · MEDIUM day: ranges as written, 1–3 RIR · ~60 min'],
+    sat:['Upper — Light','Same upper session all 3 days · alternate press ↔ pull (~75 s between) · LIGHT day: lighter band, top of each range or past it, last set to failure · ~60 min']
   };
   ['mon','thu','sat'].forEach(function(d){ DS_SESSIONS[d].title=wave[d][0]; DS_SESSIONS[d].sub=wave[d][1]; DS_SESSIONS[d].moves=moves.slice(); });
+  // v532: Saturday only — forearm block (wrist curl palm-up + reverse wrist curl palm-down) before the core.
+  var wc=L('mon-forearm');
+  if(wc){
+    var f1={}; for(var a in wc) f1[a]=wc[a]; f1.sets=2; f1.rx='2×15–25/side'; delete f1.pair;
+    var f2={}; for(var b in wc) if(b!=='variants') f2[b]=wc[b];
+    f2.id='up-revwristcurl'; f2.name='Reverse Wrist Curl'; f2.target='Forearm Extensors'; f2.sets=2; f2.rx='2×15–25/side'; delete f2.pair;
+    f2.cue='Palm DOWN this time. Forearm across your thigh, wrist just past the knee. Lift the back of the hand up, 1-sec squeeze, lower slowly. Extensors are weaker — use a lighter band than the wrist curl.';
+    f2.setup='Seated, band under your foot, forearm across your thigh, palm down, handle in hand.';
+    var sm=DS_SESSIONS.sat.moves, ci=-1;
+    for(var i2=0;i2<sm.length;i2++){ if(sm[i2].id==='mon-bandcrunch'){ ci=i2; break; } }
+    if(ci<0) ci=sm.length;
+    sm.splice(ci,0,f1,f2);
+  }
 })();
 // v525 (Nov 23 2026): Tue and Fri share one full lower session (quads, hamstrings, glutes 2x/week).
 // Tue = HEAVY, Fri = LIGHT. Moves that leave the lower days go to the reserve list.
