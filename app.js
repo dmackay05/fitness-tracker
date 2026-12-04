@@ -179,7 +179,7 @@ var store = (function() {
 })();
 
 // ── SECRETS — stored in localStorage, entered via Settings UI ───────────
-var APP_BUILD = "v532 — 2026-12-03";
+var APP_BUILD = "v533 — 2026-12-03";
 try{ console.log("Fitness Tracker build:", APP_BUILD); }catch(e){}
 var SHEETS_URL   = store.get('ft_sheets_url')  || "";
 var APP_PIN = (function(){ var p=store.get('ft_pin'); p=(p==null?"":String(p)).trim(); return /^\d{4}$/.test(p)?p:""; })();
@@ -8271,6 +8271,25 @@ function dsIsCompound(item){
   if(DS_ISOLATION_RE.test(n)) return false;
   return DS_COMPOUND_RE.test(n) || /hinge|squat|vertical pull|horizontal pull|horizontal push|vertical push/i.test(slot);
 }
+// v533 (Dec 3 2026): clearly marked "How to hold" line on every upper-day card.
+var DS_GRIPS={
+  'Incline Close-Grip Press':'Neutral (palms facing each other, thumbs up), hands narrower than shoulders, elbows tucked',
+  'Kneeling Door-Anchored Row':'Neutral (palms facing each other, thumbs up), arms reaching straight to the door',
+  'Standing Band Chest Press':'Neutral (palms facing each other) or overhand (palms down), elbows about 45\u00b0',
+  'Single-Arm Lat Pulldown':'One handle, neutral (palm facing your head, thumb back), reach up and slightly across',
+  'Standing Band Fly (stretch-biased)':'Neutral (palms face each other, roughly forward at the wide stretch), elbows softly bent and locked',
+  'Low-to-High Band Fly':'Palms up and forward, hands low by your hips, elbows softly bent and locked',
+  'Bayesian Curl':'Underhand (palms forward), arms hanging behind you, elbows pinned',
+  'Banded Overhead Triceps Extension':'Neutral (palms facing each other), handles behind your head, elbows by your ears',
+  'Lateral Raise':'Neutral (palms facing your thighs), slight elbow bend, lead with the elbows',
+  'Rear Delts / Face Pull':'Overhand, thumbs pointing back toward you at the finish, elbows high',
+  'Hammer Curl':'Neutral (thumbs up) the whole rep \u2014 wrists never roll',
+  'Triceps Pushdown':'Overhand (palms down), elbows pinned to your ribs',
+  'Kneeling Band Crunch':'Handles at your temples, hands stay fixed to your head',
+  'Band-Assisted Crunch':'Handles held at your chest, let the band help you up',
+  'Forearm Finisher \u2014 Wrist Curl':'Underhand (palm up), forearm on your thigh',
+  'Reverse Wrist Curl':'Overhand (palm down), forearm on your thigh'
+};
 function dsRenderItem(rawItem,idx,accent){
   var item=dsViewOf(rawItem);
   var st=dsItemState(item.id); var done=dsComplete(item.id);
@@ -8293,6 +8312,7 @@ function dsRenderItem(rawItem,idx,accent){
   var demoKey=item.demo||(DS_DEMOMAP[item.id]||null);
   if(!_hasPic&&demoKey&&DS_DEMOS[demoKey])h+='<div class="ds-demo">'+DS_DEMOS[demoKey]()+'<div class="ds-demo-cap">'+(DS_DEMOCAP[demoKey]||'looped demo of the motion')+'</div></div>';
   var _fig=h; h='';
+  if(DS_GRIPS[item.name])h+='<div class="ds-grip" style="font-size:15px;line-height:1.45;color:#fff;margin:2px 0 6px;padding:8px 10px;border:2px solid #38bdf8;border-radius:8px;background:rgba(56,189,248,.14)"><b style="color:#38bdf8;margin-right:6px">\u270B HOW TO HOLD</b> '+DS_GRIPS[item.name]+'</div>';
   if(_equip)h+='<div class="ds-lt-r" style="font-size:14px;line-height:1.45;color:#f0f0f0;margin-top:3px"><b style="color:#fdba74;margin-right:4px">Equipment</b> '+dsHi(_equip,_q)+'</div>';
   if(item.cue)h+='<div class="ds-lt-r" style="font-size:14px;line-height:1.45;color:#f0f0f0;margin-top:3px"><b style="color:#fdba74;margin-right:4px">Cue</b> '+dsHi(item.cue,_q)+'</div>';
   h+=dsLoadTipHtml(item.name,true)||dsLoadTipHtml(rawItem.name,true);
