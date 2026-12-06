@@ -179,7 +179,7 @@ var store = (function() {
 })();
 
 // ── SECRETS — stored in localStorage, entered via Settings UI ───────────
-var APP_BUILD = "v533 — 2026-12-03";
+var APP_BUILD = "v534 — 2026-12-06";
 try{ console.log("Fitness Tracker build:", APP_BUILD); }catch(e){}
 var SHEETS_URL   = store.get('ft_sheets_url')  || "";
 var APP_PIN = (function(){ var p=store.get('ft_pin'); p=(p==null?"":String(p)).trim(); return /^\d{4}$/.test(p)?p:""; })();
@@ -8387,8 +8387,9 @@ function dsRenderItem(rawItem,idx,accent){
       }).join('')+'<span class="ds-efftag-opt">optional</span></div>';
       if(_lastR!=null&&_lastR>=2.5) h+='<div class="ds-push-note">\ud83d\udd25 Easy means the set ended early. Do one more set now and keep going until another clean rep is unlikely.</div>';
     }
-    h+='<div class="ds-actionrow" style="display:flex;gap:8px;align-items:center;justify-content:center;margin-top:8px">'
+    h+='<div class="ds-actionrow" style="display:flex;gap:8px;align-items:center;justify-content:center;flex-wrap:wrap;margin-top:8px">'
       +'<button class="ds-tp-btn" onclick="event.stopPropagation();dsTempoStart(\''+item.id+'\',\''+(item.tempo||'')+'\')" style="display:inline-block;width:140px;flex:0 0 140px;padding:8px 6px;font-size:12px;margin:0;border-radius:10px;white-space:nowrap;text-align:center">\u25b6 Guided</button>'
+      +(dsMyoOK(item)?'<button class="ds-tp-btn" onclick="event.stopPropagation();dsMyoStart(\''+item.id+'\')" style="display:inline-block;width:90px;flex:0 0 90px;padding:8px 6px;font-size:12px;margin:0;border-radius:10px;white-space:nowrap;text-align:center;background:#c49bff">\u26a1 Myo</button>':'')
       +'<button class="ds-btn ds-logsetbtn" style="display:inline-block;width:140px;flex:0 0 140px;padding:8px 6px;font-size:12px;margin-top:0;border-radius:10px;white-space:nowrap;text-align:center" onclick="dsLogSet(\''+item.id+'\','+target+')">Log set ('+st.sets.length+(st.sets.length>=target?'':'/'+target)+')</button>'
       +(st.sets.length?'<button class="ds-undobtn" onclick="dsUndoSet(\''+item.id+'\')" title="Remove last set" style="flex:0 0 auto;border:1px solid #444;background:none;color:#aaa;border-radius:8px;padding:8px 10px;font-size:13px;cursor:pointer">\u21B6</button>':'')
       +'</div>';
@@ -11781,3 +11782,66 @@ function dsProjStatusHtml(p){
     setTimeout(function(){ try{ dsQueueConfigPush(); }catch(e){ftCaught(e,'startup');} try{ renderAll(); }catch(e){ftCaught(e,'startup');} },3000);
   }catch(e){ftCaught(e,'startup');}
 })();
+
+/* ── v534 Myo-reps mode (isolation, two-arm exercises). One cluster = a hard activation set,
+   5-breath rests (~15 s), mini-sets of 3–5 until you can't get 3 or hit 5 mini-sets.
+   Then an optional myo-match: 2 min rest, match the cluster's total reps in as few mini-sets as possible.
+   Each cluster logs as ONE set (reps = total, myo = [activation, mini…]) and the exercise is
+   marked done after the match. Count a cluster as about 2.5 straight sets for volume. ── */
+var dsMyo={id:null,parts:[],phase:'',match:0,goal:0};
+function dsMyoOK(item){ return !!item && !dsIsCompound(item) && !dsIsUnilateral(item); }
+function dsMyoHead(){ var it=dsViewOf(dsRawItem(dsMyo.id));
+  return '<button class="gp-x" onclick="event.stopPropagation();dsMyoStop()">✕</button><div class="gp-name">'+it.name+'</div><div class="gp-set">'+(dsMyo.match?'Myo-match':'Myo-rep cluster')+(dsMyo.parts.length?' · '+dsMyo.parts.join(' + ')+' = '+dsMyoTotal():'')+'</div>'; }
+function dsMyoTotal(){ return dsMyo.parts.reduce(function(a,b){return a+b;},0); }
+function dsMyoStart(id){
+  dsTempoStop(); dsGP.on=true; dsMyo={id:id,parts:[],phase:'act',match:0,goal:0};
+  try{ if(navigator.wakeLock)navigator.wakeLock.request('screen').then(function(l){dsGP.lock=l;}).catch(function(){}); }catch(e){}
+  dsMyoAct();
+}
+function dsMyoStop(){ dsTempoStop(); }
+function dsMyoAct(){ var o=dsGPEl(); dsGPClear(); o.onclick=null; dsMyo.pick=15;
+  o.innerHTML=dsMyoHead()+'<div class="gp-phase" style="color:#7cd67c">ACTIVATION</div>'
+    +'<div class="gp-sub">Band position where you get about 12–20 reps.<br>Go until you have about 1 rep left.</div>'
+    +'<div class="gp-lbl">Reps done</div><div class="gp-adj"><button onclick="dsMyoAdj(-1)">−</button><div class="gp-big" id="gp-myo">15</div><button onclick="dsMyoAdj(1)">+</button></div>'
+    +'<button class="gp-go" onclick="dsMyoTake()">Done → breathe</button>';
+  o.style.display='flex'; dsTPBeep(660,80,0.01);
+}
+function dsMyoAdj(d){ dsMyo.pick=Math.max(0,Math.min(60,dsMyo.pick+d)); var n=document.getElementById('gp-myo'); if(n)n.textContent=dsMyo.pick; }
+function dsMyoTake(){ dsMyo.parts.push(dsMyo.pick); dsMyoBreathe(); }
+function dsMyoBreathe(){ var o=dsGPEl(), left=15; dsGPClear();
+  var minis=dsMyo.parts.length-1, tot=dsMyoTotal();
+  if(!dsMyo.match && minis>=1 && dsMyo.parts[dsMyo.parts.length-1]<3) return dsMyoEnd();
+  if(!dsMyo.match && minis>=5) return dsMyoEnd();
+  if(dsMyo.match && tot>=dsMyo.goal) return dsMyoEnd();
+  o.innerHTML=dsMyoHead()+'<div class="gp-phase" style="color:#7dd3fc">5 BREATHS</div><div class="gp-huge" id="gp-n">15</div><div class="gp-sub">Stay in position</div>'
+    +'<div class="gp-row"><button onclick="dsGPClear();dsMyoMini()">Go now</button>'+(dsMyo.match?'':'<button onclick="dsGPClear();dsMyoEnd()">End cluster</button>')+'</div>';
+  (function tick(){ if(!dsGP.on)return; if(left<=0){ dsTPBeep(990,250); dsTPVib([150,80,150]); dsMyoMini(); return; } if(left<=3)dsTPBeep(600,80); var n=document.getElementById('gp-n'); if(n)n.textContent=left; left--; dsGP.t=setTimeout(tick,1000); })();
+}
+function dsMyoMini(){ var o=dsGPEl(); dsGPClear();
+  var need=dsMyo.match?Math.max(1,dsMyo.goal-dsMyoTotal()):0;
+  var opts=dsMyo.match?[need,Math.max(1,need-1),Math.max(1,need-2),Math.max(1,need-3)].filter(function(v,i,a){return a.indexOf(v)===i;}):[5,4,3,2];
+  o.innerHTML=dsMyoHead()+'<div class="gp-phase" style="color:#7cd67c">'+(dsMyo.match?'GO — '+need+' left':'MINI-SET · 3–5 reps')+'</div>'
+    +'<div class="gp-lbl">Tap reps done</div><div class="gp-row">'+opts.map(function(v){return '<button style="font-size:24px;min-width:64px" onclick="dsMyo.pick='+v+';dsMyoTake()">'+v+'</button>';}).join('')+'</div>'
+    +(dsMyo.match?'':'<div class="gp-sub">Fewer than 3 ends the cluster</div>');
+  dsTPBeep(880,180); dsTPVib([120]);
+}
+function dsMyoEnd(){ var o=dsGPEl(); dsGPClear();
+  var st=dsItemState(dsMyo.id), tot=dsMyoTotal();
+  st._reps=tot; st._rir=0; dsGP.noRest=true;
+  try{ dsLogSet(dsMyo.id); }finally{ dsGP.noRest=false; }
+  var last=st.sets[st.sets.length-1]; if(last){ last.myo=dsMyo.parts.slice(); }
+  if(dsMyo.match){ st.manualDone=true; dsLogComplete(dsViewOf(dsRawItem(dsMyo.id))); dsSaveUI(); dsRender(); renderAll();
+    o.innerHTML='<button class="gp-x" onclick="dsMyoStop()">✕</button><div class="gp-phase" style="color:#7cd67c">DONE ✓</div><div class="gp-sub">Cluster + match logged · about 5 sets of work</div><button class="gp-go" onclick="dsMyoStop()">Close</button>';
+    dsTPBeep(880,150); return; }
+  dsSaveUI();
+  var parts=dsMyo.parts.join(' + ');
+  o.innerHTML='<button class="gp-x" onclick="dsMyoStop()">✕</button><div class="gp-phase" style="color:#7cd67c">CLUSTER ✓</div><div class="gp-huge">'+tot+'</div><div class="gp-sub">'+parts+'</div>'
+    +'<button class="gp-go" onclick="dsMyoMatchRest('+tot+')">Myo-match (2 min rest)</button>'
+    +'<button class="gp-end" onclick="dsMyoFinish()">Finish exercise</button>';
+}
+function dsMyoFinish(){ var st=dsItemState(dsMyo.id); st.manualDone=true; dsLogComplete(dsViewOf(dsRawItem(dsMyo.id))); dsSaveUI(); dsRender(); renderAll(); dsMyoStop(); }
+function dsMyoMatchRest(goal){ var o=dsGPEl(), left=120; dsGPClear();
+  dsMyo.match=1; dsMyo.goal=goal; dsMyo.parts=[];
+  o.innerHTML=dsMyoHead()+'<div class="gp-phase" style="color:#7dd3fc">REST</div><div class="gp-huge" id="gp-n">120</div><div class="gp-sub">Then match '+goal+' reps in as few mini-sets as you can</div><div class="gp-row"><button onclick="dsGPClear();dsMyoMini()">Skip rest</button></div>';
+  (function tick(){ if(!dsGP.on)return; if(left<=0){ dsTPBeep(990,250); dsTPVib([150,80,150]); dsMyoMini(); return; } if(left<=3)dsTPBeep(600,80); var n=document.getElementById('gp-n'); if(n)n.textContent=left; left--; dsGP.t=setTimeout(tick,1000); })();
+}
