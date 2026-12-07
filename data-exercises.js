@@ -394,7 +394,7 @@ var DS_RESERVE_MOVES=[
     ['thu-hammer',2,'2×12–15'],
     ['mon-tri',2,'2×12–15'],
     ['mon-bandcrunch',3,'3×12–15'],
-    [acr,2,'2×15–20']
+    [acr,3,'3×15–20']  // v548: 2→3 (Saturday only) to keep core ~12 sets/wk
   ];
   var keep={}, moves=[];
   spec.forEach(function(r){
