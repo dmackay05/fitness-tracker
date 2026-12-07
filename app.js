@@ -179,7 +179,7 @@ var store = (function() {
 })();
 
 // ── SECRETS — stored in localStorage, entered via Settings UI ───────────
-var APP_BUILD = "v539 — 2026-12-07";
+var APP_BUILD = "v540 — 2026-12-07";
 try{ console.log("Fitness Tracker build:", APP_BUILD); }catch(e){}
 var SHEETS_URL   = store.get('ft_sheets_url')  || "";
 var APP_PIN = (function(){ var p=store.get('ft_pin'); p=(p==null?"":String(p)).trim(); return /^\d{4}$/.test(p)?p:""; })();
@@ -3829,7 +3829,7 @@ function toast(msg){
 
 // ── BATCH C: SETTINGS SYNC TO SHEET ─────────────────────────────────────
 function buildConfig(){
-  var keys=["ft_stiff","ft_name","ft_start_weight","ft_goal_weight","ft_cal","ft_cal_rest","ft_goal_mode","ft_cal_maint","ft_last_deload","ft_cal_recovery","ft_cal_active","ft_cal_ride","ft_protein","ft_carbs","ft_fat","ft_burned","ft_water","ft_supps","ds_swaps","ds_usermoves","ds_ut_on","ds_lt_on","ds_backreset","ds_pain","ds_prog","ds_rotate","ds_var_rotate","ds_custom","ds_hidden","ds_layout","ds_flowcustom","ft_cfg_ts","ft_height_in","ft_age","ft_sex","ft_proj","ft_lr_force"];
+  var keys=["ft_stiff","ft_name","ft_start_weight","ft_goal_weight","ft_cal","ft_cal_rest","ft_goal_mode","ft_cal_maint","ft_last_deload","ft_cal_recovery","ft_cal_active","ft_cal_ride","ft_protein","ft_carbs","ft_fat","ft_burned","ft_water","ft_supps","ds_swaps","ds_usermoves","ds_ut_on","ds_lt_on","ds_backreset","ds_pain","ds_step_max","ds_prog","ds_rotate","ds_var_rotate","ds_custom","ds_hidden","ds_layout","ds_flowcustom","ft_cfg_ts","ft_height_in","ft_age","ft_sex","ft_proj","ft_lr_force"];
   var cfg={}; keys.forEach(function(k){ var v=store.get(k); if(v!=null&&v!=="") cfg[k]=v; });
   // Imported Mon–Sun plan travels with a timestamp so the newest import/reset wins
   // across devices. Only sent once this device has touched the plan (ts set), so a
@@ -3843,7 +3843,7 @@ function applyConfig(cfg){
   if(!cfg||typeof cfg!=="object") return false;
   // A setting saved as the text "undefined" (from an old build) can't be parsed; drop it.
   for(var _ck in cfg){ if(cfg[_ck]==='undefined'||cfg[_ck]===undefined) delete cfg[_ck]; }
-  var allow={ft_stiff:1,ft_name:1,ft_start_weight:1,ft_goal_weight:1,ft_cal:1,ft_cal_rest:1,ft_goal_mode:1,ft_cal_maint:1,ft_last_deload:1,ft_cal_recovery:1,ft_cal_active:1,ft_cal_ride:1,ft_protein:1,ft_carbs:1,ft_fat:1,ft_burned:1,ft_water:1,ft_supps:1,ds_swaps:1,ds_usermoves:1,ds_ut_on:1,ds_lt_on:1,ds_backreset:1,ds_pain:1,ds_prog:1,ds_rotate:1,ds_var_rotate:1,ds_hidden:1,ds_flowcustom:1,ft_cfg_ts:1,ft_height_in:1,ft_age:1,ft_sex:1,ft_proj:1,ft_lr_force:1};
+  var allow={ft_stiff:1,ft_name:1,ft_start_weight:1,ft_goal_weight:1,ft_cal:1,ft_cal_rest:1,ft_goal_mode:1,ft_cal_maint:1,ft_last_deload:1,ft_cal_recovery:1,ft_cal_active:1,ft_cal_ride:1,ft_protein:1,ft_carbs:1,ft_fat:1,ft_burned:1,ft_water:1,ft_supps:1,ds_swaps:1,ds_usermoves:1,ds_ut_on:1,ds_lt_on:1,ds_backreset:1,ds_pain:1,ds_step_max:1,ds_prog:1,ds_rotate:1,ds_var_rotate:1,ds_hidden:1,ds_flowcustom:1,ft_cfg_ts:1,ft_height_in:1,ft_age:1,ft_sex:1,ft_proj:1,ft_lr_force:1};
   // Settings saved on this device are timestamped (ft_cfg_ts). If the Sheet's copy is
   // older (e.g. a background pull lands before the Save push reaches Apps Script),
   // keep the local ft_* settings instead of reverting them, and re-push them.
@@ -3884,6 +3884,7 @@ function applyConfig(cfg){
   try{ var ltv=JSON.parse(cfg.ds_lt_on||'null'); if(ltv&&typeof ltv==='object'){ for(var k4 in ltv) DS_LT_ON[k4]=ltv[k4]; store.set('ds_lt_on',JSON.stringify(DS_LT_ON)); } }catch(e){ftCaught(e,'applyConfig');}
   try{ var utv=JSON.parse(cfg.ds_ut_on||'null'); if(utv&&typeof utv==='object'){ for(var k3 in utv) DS_UT_ON[k3]=utv[k3]; store.set('ds_ut_on',JSON.stringify(DS_UT_ON)); } }catch(e){ftCaught(e,'applyConfig');}
 
+  try{ var smv=JSON.parse(cfg.ds_step_max||'null'); if(smv&&typeof smv==='object'){ for(var k4 in smv) DS_STEP_LIM[k4]=smv[k4]; store.set('ds_step_max',JSON.stringify(DS_STEP_LIM)); } }catch(e){ftCaught(e,'applyConfig');}
   try{ var pnv=JSON.parse(cfg.ds_pain||'null'); if(pnv&&typeof pnv==='object'){ for(var k3 in pnv) DS_PAIN[k3]=pnv[k3]; store.set('ds_pain',JSON.stringify(DS_PAIN)); } }catch(e){ftCaught(e,'applyConfig');}
   try{ var prv=JSON.parse(cfg.ds_prog||'null'); if(prv&&typeof prv==='object'){ for(var k4 in prv) DS_PROG[k4]=prv[k4]; store.set('ds_prog',JSON.stringify(DS_PROG)); } }catch(e){ftCaught(e,'applyConfig');}
   try{ var csv=JSON.parse(cfg.ds_custom||'null'); if(csv&&typeof csv==='object'){ for(var k5 in csv) DS_CUSTOM[k5]=csv[k5]; store.set('ds_custom',JSON.stringify(DS_CUSTOM)); } }catch(e){ftCaught(e,'applyConfig');}
@@ -5849,9 +5850,9 @@ function dsProgDecision(id){
   if(pain>=1&&hist.length>=2&&sameLoad&&hist.every(topAtTarget))
     return {reps:rng.hi,painHold:true,note:'\u26a0 You\u2019d qualify to move up, but you logged '+DS_PAIN_LVL[pain]+' pain here recently. Stay at this band until a session is pain-free.'};
   if(hist.length>=2&&sameLoad&&hist.every(topAtTarget))
-    { if(band&&dsStepOf(hist[1].load)>=DS_STEP_MAX) up='you\u2019re at the last useful step for this band \u2014 move to the next band or tube stack and set Step back to 0';
-      else if(band) up='add one step (stand 6\u201312 in further back). Step '+DS_STEP_MAX+' is the limit before you change bands';
-      return {reps:rng.lo,bandUp:true,maxStep:band&&dsStepOf(hist[1].load)>=DS_STEP_MAX,note:'\u25B2 Top of the range ('+rng.hi+') two sessions running \u2014 '+up+'. Restart at '+rng.lo+' reps.'}; }
+    { if(band&&dsStepOf(hist[1].load)>=dsStepMax(id)) up='you\u2019re at the last useful step for this band \u2014 move to the next band or tube stack and set Step back to 0';
+      else if(band) up='add one step (stand 6\u201312 in further back). '+(DS_STEP_LIM[id]!=null?'Step '+dsStepMax(id)+' is your limit here':'if you can\u2019t finish the full range from there, tap \u201ccan\u2019t finish\u201d under Step');
+      return {reps:rng.lo,bandUp:true,maxStep:band&&dsStepOf(hist[1].load)>=dsStepMax(id),note:'\u25B2 Top of the range ('+rng.hi+') two sessions running \u2014 '+up+'. Restart at '+rng.lo+' reps.'}; }
   // v481: two sessions in a row logged Easy, or stopped exactly on the floor of the range
   // with reps left -> the set is ending too early; the band isn't the problem.
   var easyStop=function(h){ var rp=dsParseLastReps(h), ri=dsParseLastRir(h); if(rp==null||rp>=rng.hi) return false; return (ri!=null&&ri>=2.5)||(Math.round(rp)===rng.lo&&ri!=null&&ri>=2); };
@@ -9462,9 +9463,19 @@ function dsToggleLR(id){
 // v538: step-back counter for band exercises. Each step = moving 6\u201312 in further from the
 // anchor at the same band. Saved into the load text ("50 lb \u00b7 step 2") so history,
 // "Previous", the same-load progression check and stall detection all see it as a load change.
-// Past ~2 steps (12\u201324 in) a tube or loop band is stretched so far at the start that it
-// can't lengthen enough to finish the full range, so the ladder moves to the next band instead.
-var DS_STEP_MAX=2;
+// v540: the usable step-back distance differs by exercise, so each exercise learns its own
+// limit. Until David marks one ("can't finish the full range here"), the ceiling is 4 steps.
+// Past the limit the band is stretched so far at the start it can't finish the rep.
+var DS_STEP_DEFAULT=4;
+var DS_STEP_LIM={}; try{ DS_STEP_LIM=JSON.parse(store.get('ds_step_max')||'{}')||{}; }catch(e){ ftCaught(e,'startup'); DS_STEP_LIM={}; }
+function dsStepMax(id){ return DS_STEP_LIM[id]!=null?DS_STEP_LIM[id]:DS_STEP_DEFAULT; }
+function dsStepLimitHit(id){
+  var st=dsItemState(id), cur=st._step||0;
+  DS_STEP_LIM[id]=Math.max(0,cur-1); st._step=DS_STEP_LIM[id];
+  try{ store.set('ds_step_max',JSON.stringify(DS_STEP_LIM)); }catch(e){ftCaught(e,'dsStepLimitHit');} dsQueueConfigPush(); dsSaveUI();
+  toast('Limit for this exercise set to step '+DS_STEP_LIM[id]+'. Next progress day moves you to the next band.'); dsRender();
+}
+function dsStepLimitReset(id){ delete DS_STEP_LIM[id]; try{ store.set('ds_step_max',JSON.stringify(DS_STEP_LIM)); }catch(e){ftCaught(e,'dsStepLimitReset');} dsQueueConfigPush(); toast('Step limit cleared'); dsRender(); }
 function dsDecMaxStep(id){ try{ var d=dsProgDecision(id); return !!(d&&d.maxStep); }catch(e){ return false; } }
 var DS_STEP_RE=/\s*\u00b7\s*step\s*\d+\s*$/i;
 function dsStepOf(load){ var m=String(load||'').match(/\u00b7\s*step\s*(\d+)\s*$/i); return m?+m[1]:0; }
@@ -9478,9 +9489,11 @@ function dsStepCtlHTML(id,lt){
   }
   return '<span class="ds-stepctl" title="Steps back from your usual spot at this band (each = 6\u201312 in)">Step'
     +'<button onclick="event.stopPropagation();dsBumpStep(\''+id+'\',-1)">\u2212</button><b>'+st._step+'</b>'
-    +'<button onclick="event.stopPropagation();dsBumpStep(\''+id+'\',1)"'+(st._step>=DS_STEP_MAX?' disabled style="opacity:.35"':'')+'>+</button><small style="color:#8e8e93">of '+DS_STEP_MAX+'</small></span>';
+    +'<button onclick="event.stopPropagation();dsBumpStep(\''+id+'\',1)"'+(st._step>=dsStepMax(id)?' disabled style="opacity:.35"':'')+'>+</button>'
+    +(DS_STEP_LIM[id]!=null?'<small style="color:#8e8e93">limit '+DS_STEP_LIM[id]+' \u00b7 <a href="#" onclick="event.stopPropagation();dsStepLimitReset(\''+id+'\');return false" style="color:#8e8e93">reset</a></small>'
+      :(st._step>0?'<a href="#" onclick="event.stopPropagation();dsStepLimitHit(\''+id+'\');return false" style="font-size:12px;color:#fbbf24">can\u2019t finish the full range here</a>':''))+'</span>';
 }
-function dsBumpStep(id,d){ var st=dsItemState(id); var nx=(st._step||0)+d; if(nx>DS_STEP_MAX){ toast('Step '+DS_STEP_MAX+' is the limit \u2014 past that the band can\u2019t finish the full range. Move to the next band.'); return; } st._step=Math.max(0,nx); dsSaveUI(); dsRender(); }
+function dsBumpStep(id,d){ var st=dsItemState(id); var mx=dsStepMax(id), nx=(st._step||0)+d; if(nx>mx){ toast('Step '+mx+' is the limit here \u2014 past that the band can\u2019t finish the full range. Move to the next band.'); return; } st._step=Math.max(0,nx); dsSaveUI(); dsRender(); }
 function dsRememberLoad(id){ var st=dsItemState(id); var el=document.getElementById('ds-load-'+id); if(el){st._load=el.value;st._loadTouched=true;dsSaveUI();} }
 
 // ── Band library: powers the "Band" picker next to the load box on elastic-band exercises.
