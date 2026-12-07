@@ -1,3 +1,4 @@
+var DS_SAT_ONLY=['up-l2hfly','up-assistcrunch']; // v545: Saturday-only upper moves
 // data-exercises.js — The training program: weekly sessions, reserve moves, warm-ups, setup text, muscle maps.
 // Data only: loaded by index.html before app.js. Functions in here are called later by app.js,
 // so they may use app.js helpers, but nothing in this file may run app.js code at load time.
@@ -381,15 +382,15 @@ var DS_RESERVE_MOVES=[
     // Arms moved up right after the compounds; duplicates went to reserve. Press/pull pairs
     // are alternated (~75 s between) so each muscle still gets ~2.5 min.
     ['mon-inclinepress',3,'3×10–12'],
-    ['thu-row',3,'3×10–12'],
+    ['thu-row',4,'4×10–12'],
     ['mon-standbandpress',3,'3×10–12'],
     ['ut-slpulldown',3,'3×10–15/side',1],
+    ['mon-lateral',3,'3×12–20'],   // v545: moved up — shoulders are a physique priority
     ['mon-fly',3,'3×12–15'],
     [fly,2,'2×12–20'],
     ['sat-curl',3,'3×12–15'],
     ['sat-ohtriceps',3,'3×12–15'],
-    ['mon-lateral',3,'3×12–20'],
-    ['thu-facepull',2,'2×15–20'],
+    ['thu-facepull',3,'3×15–20'],  // v545: 2→3 (row 3→4) to balance the pressing
     ['thu-hammer',2,'2×12–15'],
     ['mon-tri',2,'2×12–15'],
     ['mon-bandcrunch',3,'3×12–15'],
@@ -410,6 +411,8 @@ var DS_RESERVE_MOVES=[
     sat:['Upper — Light','Same upper session all 3 days · alternate press ↔ pull (~75 s between) · LIGHT day: lighter band, top of each range or past it, last set to failure · ~60 min']
   };
   ['mon','thu','sat'].forEach(function(d){ DS_SESSIONS[d].title=wave[d][0]; DS_SESSIONS[d].sub=wave[d][1]; DS_SESSIONS[d].moves=moves.slice(); });
+  // v545: low-to-high fly and band-assisted crunch on Saturday only (chest 33→29 sets/wk, shorter Mon/Thu).
+  ['mon','thu'].forEach(function(d){ DS_SESSIONS[d].moves=DS_SESSIONS[d].moves.filter(function(m){ return DS_SAT_ONLY.indexOf(m.id)<0; }); });
   // v532: Saturday only — forearm block (wrist curl palm-up + reverse wrist curl palm-down) before the core.
   var wc=L('mon-forearm');
   if(wc){
