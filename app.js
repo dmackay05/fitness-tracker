@@ -179,7 +179,7 @@ var store = (function() {
 })();
 
 // ── SECRETS — stored in localStorage, entered via Settings UI ───────────
-var APP_BUILD = "v548 — 2026-12-07";
+var APP_BUILD = "v549 — 2026-12-07";
 try{ console.log("Fitness Tracker build:", APP_BUILD); }catch(e){}
 var SHEETS_URL   = store.get('ft_sheets_url')  || "";
 var APP_PIN = (function(){ var p=store.get('ft_pin'); p=(p==null?"":String(p)).trim(); return /^\d{4}$/.test(p)?p:""; })();
@@ -3948,6 +3948,7 @@ function openMedTimer(){
   var st=document.getElementById("med-status"); if(st) st.textContent="";
   var c=document.getElementById("med-circle"); if(c) c.classList.remove("breathing");
   document.getElementById("med-timer-overlay").style.display="flex";
+  try{ medQuoteRender(); }catch(e){ftCaught(e,'medQuote');}
   medRenderTime(); medUpdateChips(); medUpdateBtns();
 }
 function closeMedTimer(){ medStop(); document.getElementById("med-timer-overlay").style.display="none"; }
@@ -3968,12 +3969,68 @@ function medPause(){
   document.getElementById("med-status").textContent="Paused"; medWakeOff(); medRenderTime(); medUpdateChips(); medUpdateBtns();
 }
 function medStop(){ medTimer.running=false; clearInterval(medTimer.iv); medTimer.iv=null; var c=document.getElementById("med-circle"); if(c) c.classList.remove("breathing"); medWakeOff(); }
-function medReset(){ medStop(); medTimer.remaining=medTimer.dur; medTimer.done=false; var st=document.getElementById("med-status"); if(st) st.textContent=""; medRenderTime(); medUpdateChips(); medUpdateBtns(); }
+function medReset(){ medStop(); medTimer.remaining=medTimer.dur; medTimer.done=false; try{ medQuoteRender(); }catch(e){ftCaught(e,'medQuote');} var st=document.getElementById("med-status"); if(st) st.textContent=""; medRenderTime(); medUpdateChips(); medUpdateBtns(); }
 function medTick(){ medTimer.remaining=Math.max(0,Math.round((medTimer.endTime-Date.now())/1000)); medRenderTime(); if(medTimer.remaining<=0) medComplete(); }
 function medComplete(){
   medTimer.running=false; clearInterval(medTimer.iv); medTimer.iv=null; medTimer.done=true; medTimer.remaining=0;
   var c=document.getElementById("med-circle"); if(c) c.classList.remove("breathing");
   document.getElementById("med-status").textContent="\u2713 Session complete"; medRenderTime(); medUpdateBtns(); medWakeOff(); medBell();
+  try{ medReflectRender(); }catch(e){ftCaught(e,'medReflect');}
+}
+// ── MEDITATION: Stoic quotes (v549) ─────────────────────────────────────
+// One quote per day (same all day), tap to shuffle; a reflection prompt
+// replaces it when the session completes. Public-domain translations.
+var STOIC_QUOTES=[
+ ["You have power over your mind — not outside events. Realize this, and you will find strength.","Marcus Aurelius"],
+ ["The happiness of your life depends upon the quality of your thoughts.","Marcus Aurelius"],
+ ["Very little is needed to make a happy life; it is all within yourself, in your way of thinking.","Marcus Aurelius"],
+ ["Waste no more time arguing about what a good man should be. Be one.","Marcus Aurelius"],
+ ["The impediment to action advances action. What stands in the way becomes the way.","Marcus Aurelius"],
+ ["Do every act of your life as if it were your last.","Marcus Aurelius"],
+ ["Nowhere can a man find a quieter retreat than in his own soul.","Marcus Aurelius"],
+ ["Begin the morning by saying to yourself: I shall meet the meddling, the ungrateful, the arrogant. None of them can hurt me.","Marcus Aurelius"],
+ ["Confine yourself to the present.","Marcus Aurelius"],
+ ["It is not things that disturb us, but our judgments about things.","Epictetus"],
+ ["Some things are within our power, while others are not.","Epictetus"],
+ ["No man is free who is not master of himself.","Epictetus"],
+ ["First say to yourself what you would be; then do what you have to do.","Epictetus"],
+ ["Wealth consists not in having great possessions, but in having few wants.","Epictetus"],
+ ["It is impossible for a man to learn what he thinks he already knows.","Epictetus"],
+ ["We suffer more often in imagination than in reality.","Seneca"],
+ ["While we are postponing, life speeds by.","Seneca"],
+ ["Begin at once to live, and count each separate day as a separate life.","Seneca"],
+ ["It is not that we have a short time to live, but that we waste a lot of it.","Seneca"],
+ ["Difficulties strengthen the mind, as labor does the body.","Seneca"],
+ ["He who is everywhere is nowhere.","Seneca"],
+ ["Each day, as it comes, should be welcomed and reduced to our own possession.","Seneca"],
+ ["We should every night call ourselves to an account.","Seneca"]
+];
+var STOIC_PROMPTS=[
+ "What is within my control today — and what isn't?",
+ "Where did I react to an event instead of my judgment of it?",
+ "What one action today would make me proud of tonight?",
+ "What am I worrying about that hasn't happened?",
+ "What went well today, and what would I do better?"
+];
+var medQuoteIdx=null;
+function medQuoteDayIdx(){ var d=new Date(), n=Math.floor((Date.UTC(d.getFullYear(),d.getMonth(),d.getDate()))/864e5); return n%STOIC_QUOTES.length; }
+function medEsc(t){ return String(t).replace(/[&<>"]/g,function(c){return {"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c];}); }
+function medQuoteRender(){
+  var el=document.getElementById("med-quote"); if(!el) return;
+  if(medQuoteIdx===null) medQuoteIdx=medQuoteDayIdx();
+  var q=STOIC_QUOTES[medQuoteIdx];
+  el.innerHTML='<div style="font-size:16px;line-height:1.5;color:#e8e6f5;font-style:italic">“'+medEsc(q[0])+'”</div>'
+    +'<div style="font-size:12px;color:#a78bfa;margin-top:6px;font-family:\'DM Sans\',system-ui,sans-serif">— '+medEsc(q[1])+'</div>';
+}
+function medQuoteNext(){
+  if(medTimer.done) return;
+  var n=STOIC_QUOTES.length, i=Math.floor(Math.random()*(n-1)); medQuoteIdx=(i>=(medQuoteIdx||0))?i+1:i; medQuoteRender();
+}
+function medReflectRender(){
+  var el=document.getElementById("med-quote"); if(!el) return;
+  var d=new Date(), p=STOIC_PROMPTS[(d.getDate()+d.getMonth())%STOIC_PROMPTS.length];
+  el.innerHTML='<div style="font-size:11px;letter-spacing:2px;color:#a78bfa;text-transform:uppercase;font-family:\'DM Sans\',system-ui,sans-serif">Reflect</div>'
+    +'<div style="font-size:16px;line-height:1.5;color:#e8e6f5;margin-top:6px">'+medEsc(p)+'</div>';
 }
 // ── MEDITATION: daily habit (v249) ───────────────────────────────────────
 // Opened from the Today card or the post-yoga prompt, the timer logs the
