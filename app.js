@@ -179,7 +179,7 @@ var store = (function() {
 })();
 
 // ── SECRETS — stored in localStorage, entered via Settings UI ───────────
-var APP_BUILD = "v538 — 2026-12-07";
+var APP_BUILD = "v539 — 2026-12-07";
 try{ console.log("Fitness Tracker build:", APP_BUILD); }catch(e){}
 var SHEETS_URL   = store.get('ft_sheets_url')  || "";
 var APP_PIN = (function(){ var p=store.get('ft_pin'); p=(p==null?"":String(p)).trim(); return /^\d{4}$/.test(p)?p:""; })();
@@ -5849,7 +5849,9 @@ function dsProgDecision(id){
   if(pain>=1&&hist.length>=2&&sameLoad&&hist.every(topAtTarget))
     return {reps:rng.hi,painHold:true,note:'\u26a0 You\u2019d qualify to move up, but you logged '+DS_PAIN_LVL[pain]+' pain here recently. Stay at this band until a session is pain-free.'};
   if(hist.length>=2&&sameLoad&&hist.every(topAtTarget))
-    return {reps:rng.lo,bandUp:true,note:'\u25B2 Top of the range ('+rng.hi+') two sessions running \u2014 '+up+'. Restart at '+rng.lo+' reps.'};
+    { if(band&&dsStepOf(hist[1].load)>=DS_STEP_MAX) up='you\u2019re at the last useful step for this band \u2014 move to the next band or tube stack and set Step back to 0';
+      else if(band) up='add one step (stand 6\u201312 in further back). Step '+DS_STEP_MAX+' is the limit before you change bands';
+      return {reps:rng.lo,bandUp:true,maxStep:band&&dsStepOf(hist[1].load)>=DS_STEP_MAX,note:'\u25B2 Top of the range ('+rng.hi+') two sessions running \u2014 '+up+'. Restart at '+rng.lo+' reps.'}; }
   // v481: two sessions in a row logged Easy, or stopped exactly on the floor of the range
   // with reps left -> the set is ending too early; the band isn't the problem.
   var easyStop=function(h){ var rp=dsParseLastReps(h), ri=dsParseLastRir(h); if(rp==null||rp>=rng.hi) return false; return (ri!=null&&ri>=2.5)||(Math.round(rp)===rng.lo&&ri!=null&&ri>=2); };
@@ -8425,7 +8427,7 @@ function dsRenderItem(rawItem,idx,accent){
       if(_prog.reps>_prog.prevReps){
         _box+='<div class="ds-progline" style="font-size:11px;color:#c084fc;margin:2px 0 6px;line-height:1.4">\u2191 Target up to '+_prog.reps+' reps (was '+_prog.prevReps+') \u2014 you earned it last session.</div>';
       } else if(_prog.bandUp){
-        _box+='<div class="ds-progline" style="font-size:11px;color:#c084fc;margin:2px 0 6px;line-height:1.4">\u25B2 Progress day: add one step (+ next to Step) and stand 6\u201312 in further back, or slow the tempo. Restart at '+_prog.reps+' reps.</div>';
+        _box+='<div class="ds-progline" style="font-size:11px;color:#c084fc;margin:2px 0 6px;line-height:1.4">'+((dsDecMaxStep(item.id))?'\u25B2 Progress day: you\u2019re at the step limit \u2014 switch to the next band or tube stack, set Step to 0, and restart at '+_prog.reps+' reps.':'\u25B2 Progress day: add one step (+ next to Step) and stand 6\u201312 in further back. Restart at '+_prog.reps+' reps.')+'</div>';
       } else if(_prng){
         // Lower number only because the prescribed range itself changed.
         _box+='<div class="ds-progline" style="font-size:11px;color:#c084fc;margin:2px 0 6px;line-height:1.4">\u21BB This week\u2019s plan: range is '+_prng.lo+'\u2013'+_prng.hi+'. The number is a minimum \u2014 keep going until you have 0\u20132 reps left, and log what you actually did.</div>';
@@ -9460,6 +9462,10 @@ function dsToggleLR(id){
 // v538: step-back counter for band exercises. Each step = moving 6\u201312 in further from the
 // anchor at the same band. Saved into the load text ("50 lb \u00b7 step 2") so history,
 // "Previous", the same-load progression check and stall detection all see it as a load change.
+// Past ~2 steps (12\u201324 in) a tube or loop band is stretched so far at the start that it
+// can't lengthen enough to finish the full range, so the ladder moves to the next band instead.
+var DS_STEP_MAX=2;
+function dsDecMaxStep(id){ try{ var d=dsProgDecision(id); return !!(d&&d.maxStep); }catch(e){ return false; } }
 var DS_STEP_RE=/\s*\u00b7\s*step\s*\d+\s*$/i;
 function dsStepOf(load){ var m=String(load||'').match(/\u00b7\s*step\s*(\d+)\s*$/i); return m?+m[1]:0; }
 function dsStripStep(load){ return String(load||'').replace(DS_STEP_RE,''); }
@@ -9472,9 +9478,9 @@ function dsStepCtlHTML(id,lt){
   }
   return '<span class="ds-stepctl" title="Steps back from your usual spot at this band (each = 6\u201312 in)">Step'
     +'<button onclick="event.stopPropagation();dsBumpStep(\''+id+'\',-1)">\u2212</button><b>'+st._step+'</b>'
-    +'<button onclick="event.stopPropagation();dsBumpStep(\''+id+'\',1)">+</button></span>';
+    +'<button onclick="event.stopPropagation();dsBumpStep(\''+id+'\',1)"'+(st._step>=DS_STEP_MAX?' disabled style="opacity:.35"':'')+'>+</button><small style="color:#8e8e93">of '+DS_STEP_MAX+'</small></span>';
 }
-function dsBumpStep(id,d){ var st=dsItemState(id); st._step=Math.max(0,Math.min(9,(st._step||0)+d)); dsSaveUI(); dsRender(); }
+function dsBumpStep(id,d){ var st=dsItemState(id); var nx=(st._step||0)+d; if(nx>DS_STEP_MAX){ toast('Step '+DS_STEP_MAX+' is the limit \u2014 past that the band can\u2019t finish the full range. Move to the next band.'); return; } st._step=Math.max(0,nx); dsSaveUI(); dsRender(); }
 function dsRememberLoad(id){ var st=dsItemState(id); var el=document.getElementById('ds-load-'+id); if(el){st._load=el.value;st._loadTouched=true;dsSaveUI();} }
 
 // ── Band library: powers the "Band" picker next to the load box on elastic-band exercises.
