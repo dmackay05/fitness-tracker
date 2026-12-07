@@ -448,6 +448,11 @@ var DS_RESERVE_MOVES=[
   ['tue','fri'].forEach(function(d){ DS_SESSIONS[d].title=wave[d][0]; DS_SESSIONS[d].sub=wave[d][1]; DS_SESSIONS[d].moves=moves.slice(); });
 })();
 var DS_MV={
+  // v543: these three were in the upper session but had no mapping, so weekly volume skipped them
+  // (Back read ~12 sets/wk instead of ~21).
+  'ut-slpulldown':{'Back':1,'Biceps':.5},
+  'up-revwristcurl':{'Forearms':1},
+  'up-assistcrunch':{'Core':1},
   'mon-pushup':{'Chest':1,'Triceps':.5,'Shoulders':.5},
   'mon-ohp':{'Shoulders':1,'Triceps':.5},
   'mon-pullapart':{'Rear Delts':1,'Back':.5},
