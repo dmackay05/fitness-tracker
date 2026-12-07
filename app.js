@@ -179,7 +179,7 @@ var store = (function() {
 })();
 
 // ── SECRETS — stored in localStorage, entered via Settings UI ───────────
-var APP_BUILD = "v540 — 2026-12-07";
+var APP_BUILD = "v541 — 2026-12-07";
 try{ console.log("Fitness Tracker build:", APP_BUILD); }catch(e){}
 var SHEETS_URL   = store.get('ft_sheets_url')  || "";
 var APP_PIN = (function(){ var p=store.get('ft_pin'); p=(p==null?"":String(p)).trim(); return /^\d{4}$/.test(p)?p:""; })();
@@ -3590,19 +3590,25 @@ function sparkSVG(series,opt){
   var svg='<svg viewBox="0 0 '+W+' '+H+'" style="width:100%;height:auto;display:block">';
   if(opt.goal){ var gy=sy(opt.goal).toFixed(1);
     svg+='<line x1="'+padL+'" y1="'+gy+'" x2="'+(W-padR)+'" y2="'+gy+'" stroke="#6fcf97" stroke-width="1" stroke-dasharray="4 3" opacity="0.7"/>';
-    svg+='<text x="'+(W-padR)+'" y="'+(gy-3)+'" text-anchor="end" font-size="9" fill="#6fcf97" font-family="monospace">goal '+opt.goal+'</text>';
+    svg+='<text x="'+(W-padR)+'" y="'+(gy-3)+'" text-anchor="end" font-size="10" font-weight="600" fill="#6fcf97" font-family="DM Sans,system-ui,sans-serif" stroke="#252527" stroke-width="4" stroke-linejoin="round" paint-order="stroke">goal '+opt.goal+'</text>';
   }
   if(projPts&&projPts.length>1){
     svg+='<polyline points="'+projPts.map(function(q){return sx(q.t).toFixed(1)+','+sy(q.v).toFixed(1);}).join(' ')+'" fill="none" stroke="#fbbf24" stroke-width="1.4" stroke-dasharray="5 4" opacity="0.85"/>';
-    var _lp=projPts[projPts.length-1]; svg+='<text x="'+(sx(_lp.t)-2).toFixed(1)+'" y="'+(sy(_lp.v)-5).toFixed(1)+'" text-anchor="end" font-size="9" fill="#fbbf24" font-family="monospace">plan '+(Math.round(_lp.v*10)/10)+'</text>';
+    var _lp=projPts[projPts.length-1], _last=series[series.length-1];
+    var _below=sy(_last.v)<=sy(_lp.v); // data sits above the plan line -> label goes under it
+    var _ly=sy(_lp.v)+(_below?13:-6);
+    svg+='<text x="'+(W-padR).toFixed(1)+'" y="'+_ly.toFixed(1)+'" text-anchor="end" font-size="10" font-weight="600" fill="#fbbf24" font-family="DM Sans,system-ui,sans-serif" stroke="#252527" stroke-width="4" stroke-linejoin="round" paint-order="stroke">plan '+(Math.round(_lp.v*10)/10)+'</text>';
   }
-  svg+='<polyline points="'+pts+'" fill="none" stroke="'+color+'" stroke-width="2" stroke-linejoin="round" stroke-linecap="round"/>';
-  series.forEach(function(p,i){ var r=(i===series.length-1)?3.2:2; svg+='<circle cx="'+sx(p.t).toFixed(1)+'" cy="'+sy(p.v).toFixed(1)+'" r="'+r+'" fill="'+color+'"/>'; });
-  svg+='<text x="2" y="'+(padT+4)+'" font-size="9" fill="#888" font-family="monospace">'+(Math.round(vMax*10)/10)+'</text>';
-  svg+='<text x="2" y="'+(H-padB+4)+'" font-size="9" fill="#888" font-family="monospace">'+(Math.round(vMin*10)/10)+'</text>';
+  // v541: daily readings as small faint dots, 7-day rolling average as the main line
+  series.forEach(function(p){ svg+='<circle cx="'+sx(p.t).toFixed(1)+'" cy="'+sy(p.v).toFixed(1)+'" r="1.3" fill="'+color+'" opacity="0.35"/>'; });
+  var avgPts=series.map(function(p){ var w=series.filter(function(q){return q.t<=p.t&&q.t>p.t-7*864e5;}); return {t:p.t,v:w.reduce(function(a,b){return a+b.v;},0)/w.length}; });
+  svg+='<polyline points="'+avgPts.map(function(p){return sx(p.t).toFixed(1)+','+sy(p.v).toFixed(1);}).join(' ')+'" fill="none" stroke="'+color+'" stroke-width="2.2" stroke-linejoin="round" stroke-linecap="round"/>';
+  var _la=avgPts[avgPts.length-1]; svg+='<circle cx="'+sx(_la.t).toFixed(1)+'" cy="'+sy(_la.v).toFixed(1)+'" r="3.2" fill="'+color+'"/>';
+  svg+='<text x="2" y="'+(padT+4)+'" font-size="9" fill="#888" font-family="DM Sans,system-ui,sans-serif">'+(Math.round(vMax*10)/10)+'</text>';
+  svg+='<text x="2" y="'+(H-padB+4)+'" font-size="9" fill="#888" font-family="DM Sans,system-ui,sans-serif">'+(Math.round(vMin*10)/10)+'</text>';
   function md(t){ var d=new Date(t); return (d.getMonth()+1)+"/"+d.getDate(); }
-  svg+='<text x="'+padL+'" y="'+(H-4)+'" font-size="9" fill="#666" font-family="monospace">'+md(tMin)+'</text>';
-  svg+='<text x="'+(W-padR)+'" y="'+(H-4)+'" text-anchor="end" font-size="9" fill="#666" font-family="monospace">'+md(tMax)+'</text>';
+  svg+='<text x="'+padL+'" y="'+(H-4)+'" font-size="9" fill="#8e8e93" font-family="DM Sans,system-ui,sans-serif">'+md(tMin)+'</text>';
+  svg+='<text x="'+(W-padR)+'" y="'+(H-4)+'" text-anchor="end" font-size="9" fill="#8e8e93" font-family="DM Sans,system-ui,sans-serif">'+md(tMax)+'</text>';
   if(opt.hover){
     svg+='<line class="tt-guide" x1="0" y1="'+padT+'" x2="0" y2="'+(H-padB)+'" stroke="#aaa" stroke-width="0.6" stroke-dasharray="2 2" visibility="hidden"/>';
     svg+='<circle class="tt-dot" r="4.5" fill="none" stroke="#fff" stroke-width="1.5" visibility="hidden"/>';
