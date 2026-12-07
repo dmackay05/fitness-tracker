@@ -179,7 +179,7 @@ var store = (function() {
 })();
 
 // ── SECRETS — stored in localStorage, entered via Settings UI ───────────
-var APP_BUILD = "v549 — 2026-12-07";
+var APP_BUILD = "v550 — 2026-12-07";
 try{ console.log("Fitness Tracker build:", APP_BUILD); }catch(e){}
 var SHEETS_URL   = store.get('ft_sheets_url')  || "";
 var APP_PIN = (function(){ var p=store.get('ft_pin'); p=(p==null?"":String(p)).trim(); return /^\d{4}$/.test(p)?p:""; })();
@@ -11531,7 +11531,7 @@ var DS_LOADTIPS=(function(){
     'Chest — Pull-Apart / Fly':['Anchor behind you — step forward until taut with arms wide','1–2 sec pause in the wide stretch','Then 5–8 partials in the wide half'],
     'Banded Squat':['Band tension fades at the bottom — control the descent','2 sec pause at the bottom, or 1.5 reps','Partials only if knees feel good'],
     'Banded Bulgarian Split Squat':['Bodyweight loads the bottom — sink deep','1 sec pause at the bottom','Partials only if knees feel good'],
-    'Banded Leg Extension':['Set the band so it’s taut with the knee fully bent','1 sec pause at the bottom','Partials only if knees feel good'],
+    'Banded Leg Extension':['Lean back onto your elbows or lie flat — hips open','Set the band so it’s taut with the knee fully bent','1 sec pause at the bottom; partials only if knees feel good'],
     'Banded Hip Thrust':['Move farther from the anchor so it’s taut with hips low','1 sec pause at the bottom','Then bottom-half partials (only if pain-free)'],
     'Lying Band Leg Curl':legcurl,'Seated Band Leg Curl':legcurl,
     'Romanian Deadlift (Bilateral)':hinge,'Banded Good Morning':hinge,
