@@ -34,7 +34,7 @@ function ftRenderErrLog(){
   if(!log.length){ el.innerHTML='Caught errors: none'; return; }
   var esc=function(s){ return String(s).replace(/&/g,'&amp;').replace(/</g,'&lt;'); };
   el.innerHTML='<details><summary style="cursor:pointer;color:#fbbf24">Caught errors: '+log.length+'</summary>'
-    +'<pre style="white-space:pre-wrap;word-break:break-word;font:10px/1.5 \'DM Mono\',monospace;color:#a8a8c0;margin:6px 0;max-height:220px;overflow:auto">'+esc(ftErrLogText())+'</pre>'
+    +'<pre style="white-space:pre-wrap;word-break:break-word;font:10px/1.5 \'DM Sans\',system-ui,-apple-system,\'Segoe UI\',sans-serif;color:#a8a8ad;margin:6px 0;max-height:220px;overflow:auto">'+esc(ftErrLogText())+'</pre>'
     +'<button class="bs" style="font-size:11px;padding:6px 10px;margin-right:6px" onclick="ftErrLogCopy()">Copy</button>'
     +'<button class="bs" style="font-size:11px;padding:6px 10px" onclick="ftErrLogClear()">Clear</button></details>';
 }
@@ -179,7 +179,7 @@ var store = (function() {
 })();
 
 // ── SECRETS — stored in localStorage, entered via Settings UI ───────────
-var APP_BUILD = "v536 — 2026-12-07";
+var APP_BUILD = "v537 — 2026-12-07";
 try{ console.log("Fitness Tracker build:", APP_BUILD); }catch(e){}
 var SHEETS_URL   = store.get('ft_sheets_url')  || "";
 var APP_PIN = (function(){ var p=store.get('ft_pin'); p=(p==null?"":String(p)).trim(); return /^\d{4}$/.test(p)?p:""; })();
@@ -254,7 +254,7 @@ function dsDaysOfType(t){
 // folded into this. Day nudges average to zero across the week, so the weekly
 // average equals maintenance + goal offset exactly.
 var GOAL_MODES = {
-  cut:    {label:'Lean cut', short:'Cut',    off:-375, col:'#5eead4',
+  cut:    {label:'Lean cut', short:'Cut',    off:-375, col:'#6fcf97',
            blurb:'About 375 kcal under maintenance — roughly 0.6–0.8 lb/week, slow enough to keep building muscle while belly fat comes down. Weigh food and keep protein high.'},
   recomp: {label:'Recomp',   short:'Recomp', off:0,    col:'#a78bfa',
            blurb:'At maintenance. Fat and muscle trade slowly; the scale stays flat while the waist shrinks.'},
@@ -370,7 +370,7 @@ function dsRenderGoalUI(){
   if(sel){
     sel.innerHTML=Object.keys(GOAL_MODES).map(function(k){
       var g=GOAL_MODES[k], on=k===mk;
-      return '<button type="button" onclick="dsSetGoalMode(\''+k+'\')" style="flex:1;padding:10px 6px;border-radius:10px;border:1px solid '+(on?g.col:'#333')+';background:'+(on?'rgba(255,255,255,.06)':'transparent')+';color:'+(on?g.col:'#aaa')+';font-family:\'DM Mono\',monospace;font-size:12px;cursor:pointer">'+g.label+'<br><span style="font-size:10px;opacity:.8">'+(g.off===0?'\u00b10':(g.off>0?'+':'\u2212')+Math.abs(g.off))+' kcal</span></button>';
+      return '<button type="button" onclick="dsSetGoalMode(\''+k+'\')" style="flex:1;padding:10px 6px;border-radius:10px;border:1px solid '+(on?g.col:'#333')+';background:'+(on?'rgba(255,255,255,.06)':'transparent')+';color:'+(on?g.col:'#aaa')+';font-family:\'DM Sans\',system-ui,-apple-system,\'Segoe UI\',sans-serif;font-size:12px;cursor:pointer">'+g.label+'<br><span style="font-size:10px;opacity:.8">'+(g.off===0?'\u00b10':(g.off>0?'+':'\u2212')+Math.abs(g.off))+' kcal</span></button>';
     }).join('');
   }
   if(pv){
@@ -440,7 +440,7 @@ var TREND_METRICS=[
   {key:"thighs",  label:"Thighs",   unit:"in",  dir:"lower",   color:"#34d399", get:function(d){return _meas(d,"thighs");}},
   {key:"neck",    label:"Neck",     unit:"in",  dir:"lower",   color:"#60a5fa", get:function(d){return _meas(d,"neck");}},
   {key:"biceps",  label:"Biceps",   unit:"in",  dir:"higher",  color:"#c084fc", get:function(d){return _meas(d,"biceps");}},
-  {key:"cal",     label:"Calories", unit:"kcal",dir:"neutral", color:"#5eead4", goal:function(){return calGoalForKey(todayKey())||0;}, get:function(d){return (d.foods&&d.foods.length)?d.foods.reduce(function(a,x){return a+(+x.cal||0);},0):null;}},
+  {key:"cal",     label:"Calories", unit:"kcal",dir:"neutral", color:"#6fcf97", goal:function(){return calGoalForKey(todayKey())||0;}, get:function(d){return (d.foods&&d.foods.length)?d.foods.reduce(function(a,x){return a+(+x.cal||0);},0):null;}},
   {key:"protein", label:"Protein",  unit:"g",   dir:"higher",  color:"#fbbf24", goal:function(){return GOALS.protein||0;}, get:function(d){return (d.foods&&d.foods.length)?d.foods.reduce(function(a,x){return a+(+x.protein||0);},0):null;}},
   {key:"fiber",   label:"Fiber",    unit:"g",   dir:"higher",  color:"#4ade80", goal:function(){return GOALS.fiber||0;}, get:function(d){if(!d.foods||!d.foods.length)return null;var s=d.foods.reduce(function(a,x){return a+(+x.fiber||0);},0);return s>0?Math.round(s*10)/10:null;}},
   {key:"sodium",  label:"Sodium",   unit:"mg",  dir:"lower",   color:"#f472b6", goal:function(){return GOALS.sodium||0;}, get:function(d){if(!d.foods||!d.foods.length)return null;var s=d.foods.reduce(function(a,x){return a+(+x.sodium||0);},0);return s>0?Math.round(s):null;}},
@@ -1429,7 +1429,7 @@ function renderWeightTrend(){
   var h='<b style="color:#a78bfa;font-size:15px">'+t.avg.toFixed(1)+' lbs</b> <span style="color:#888">7-day average ('+t.n+' weigh-ins)</span>';
   if(t.delta!=null){
     var d=t.delta, dn=Math.abs(d).toFixed(1);
-    var col=d<-0.1?'#5eead4':(d>0.1?'#fbbf24':'#888');
+    var col=d<-0.1?'#6fcf97':(d>0.1?'#fbbf24':'#888');
     h+='<div style="margin-top:3px;color:'+col+'">'+(d<-0.1?('down '+dn+' lbs'):(d>0.1?('up '+dn+' lbs'):'Flat'))+' vs the previous 7 days</div>';
     if(d>=-0.1&&d<=0.1) h+='<div style="margin-top:2px;color:#8b8b9c;line-height:1.4">A flat average during recomposition is expected \u2014 fat lost and muscle gained cancel out. Waist tape and photos are the tiebreaker.</div>';
   }
@@ -1613,7 +1613,7 @@ var TDEE_LIST_OPEN=false;
 function tdeeToggleList(){ TDEE_LIST_OPEN=!TDEE_LIST_OPEN; renderTdeePanel(); }
 function tdeeDayListHtml(r,forceCount){
   var all=r.all||[]; if(!all.length) return '';
-  var h='<div onclick="tdeeToggleList()" style="margin-top:8px;font-size:11px;color:#5eead4;cursor:pointer">'
+  var h='<div onclick="tdeeToggleList()" style="margin-top:8px;font-size:11px;color:#6fcf97;cursor:pointer">'
    +(TDEE_LIST_OPEN?'\u25B4 Hide':'\u25BE Show')+' the '+all.length+' logged days</div>';
   if(!TDEE_LIST_OPEN) return h;
   h+='<div style="margin-top:6px;max-height:260px;overflow-y:auto">';
@@ -1634,7 +1634,7 @@ function tdeeDayListHtml(r,forceCount){
 function dsProteinDayTag(p){
   if(p==null) return '';
   var goal=GOALS.protein;
-  if(p>=goal) return '<span style="font-size:11px;color:#5eead4">'+p+'g protein \u2713</span>';
+  if(p>=goal) return '<span style="font-size:11px;color:#6fcf97">'+p+'g protein \u2713</span>';
   if(p>=goal-PROTEIN_BAND) return '<span style="font-size:11px;color:#fbbf24">'+p+'g protein \u00b7 '+(goal-p)+'g short</span>';
   return '<span style="font-size:11px;color:#8b8b9c">'+p+'g protein <span style="color:#8b8b9c">/ '+goal+'</span></span>';
 }
@@ -1770,8 +1770,8 @@ function renderStrengthTrend(){
   list.slice(0,STRENGTH_TREND_SHOW).forEach(function(x){
     var c=x.cmp, cur=c.cur, col='#888', arrow='→', note='';
     var bandTxt=dsLoadLabel(cur.band);
-    if(c.kind==='up'){ col='#5eead4'; arrow='▲'; note='+'+c.d+' rep'+(c.d===1?'':'s')+' at '+bandTxt+' vs '+_stDate(c.same.date)+' ('+c.same.best+')'; }
-    else if(c.kind==='upvol'){ col='#5eead4'; arrow='▲'; note='same top set, +'+c.dt+' total reps at '+bandTxt+' vs '+_stDate(c.same.date); }
+    if(c.kind==='up'){ col='#6fcf97'; arrow='▲'; note='+'+c.d+' rep'+(c.d===1?'':'s')+' at '+bandTxt+' vs '+_stDate(c.same.date)+' ('+c.same.best+')'; }
+    else if(c.kind==='upvol'){ col='#6fcf97'; arrow='▲'; note='same top set, +'+c.dt+' total reps at '+bandTxt+' vs '+_stDate(c.same.date); }
     else if(c.kind==='down'){ col='#fb923c'; arrow='▼'; note=c.d+' rep'+(c.d===-1?'':'s')+' at '+bandTxt+' vs '+_stDate(c.same.date)+' ('+c.same.best+') — check sleep, fatigue or rest time before calling it regression'; }
     else if(c.kind==='downvol'){ col='#fbbf24'; arrow='→'; note='same top set, '+c.dt+' total reps at '+bandTxt+' vs '+_stDate(c.same.date); }
     else if(c.kind==='flat'){ note='matched '+_stDate(c.same.date)+' at '+bandTxt+' — beat it by one rep next time'; }
@@ -1985,7 +1985,7 @@ function renderRecoveryFlag(){
   }
   var h=head+flags.map(function(f){return '<div style="color:'+f.col+';padding:4px 0;font-size:12px;line-height:1.4">\u26A0 '+f.txt+'</div>';}).join('');
   if(consec>0){
-    h+='<div onclick="dsToggleRecoveryList()" style="margin-top:6px;font-size:11px;color:#5eead4;cursor:pointer">'
+    h+='<div onclick="dsToggleRecoveryList()" style="margin-top:6px;font-size:11px;color:#6fcf97;cursor:pointer">'
       +(RECOVERY_LIST_OPEN?'\u25B4 Hide':'\u25BE Show')+' what counted on each of those '+consec+' days</div>';
     if(RECOVERY_LIST_OPEN){
       h+='<div style="margin-top:6px;max-height:220px;overflow-y:auto">';
@@ -2008,7 +2008,7 @@ function renderIntakeAverages(){
   if(!w.n && !m.n){ el.innerHTML='<span style="color:#8b8b9c">Log a few days of food and 7- and 30-day averages will appear here.</span>'; return; }
   function col(a,label){
     if(!a.n) return '<div style="flex:1"><div style="font-size:11px;color:#8b8b9c;letter-spacing:.5px">'+label+'</div><div style="color:#8b8b9c;margin-top:4px">no complete days</div></div>';
-    var pcol=a.protein>=GOALS.protein?'#5eead4':(a.protein>=GOALS.protein*0.85?'#fbbf24':'#fb923c');
+    var pcol=a.protein>=GOALS.protein?'#6fcf97':(a.protein>=GOALS.protein*0.85?'#fbbf24':'#fb923c');
     return '<div style="flex:1">'
       +'<div style="font-size:11px;color:#8b8b9c;letter-spacing:.5px">'+label+'</div>'
       +'<div style="margin-top:5px"><b style="color:#fbbf24;font-size:16px">'+a.cal+'</b> <span style="color:#8b8b9c;font-size:11px">kcal avg</span></div>'
@@ -2056,11 +2056,11 @@ function muscleCardHtml(){
     var first=wk[0];
     function delta(fromKey){
       if(!fromKey||fromKey===last) return '';
-      var dlt=cur-_meas(appData[fromKey],'waist'), col=dlt<=0?'#5eead4':'#fbbf24';
+      var dlt=cur-_meas(appData[fromKey],'waist'), col=dlt<=0?'#6fcf97':'#fbbf24';
       return '<span style="color:'+col+'">'+(dlt>0?'+':'')+dlt.toFixed(1)+' in</span>';
     }
     h+='<div style="display:flex;gap:12px;align-items:baseline"><div class="big-num" style="color:#38bdf8;font-size:32px">'+cur+'</div>'
-     +'<div style="font-size:12px;color:#8b8b9c;font-family:\'DM Mono\',monospace">in waist · '+prettyDate(last)+'</div></div>';
+     +'<div style="font-size:12px;color:#8b8b9c;font-family:\'DM Sans\',system-ui,-apple-system,\'Segoe UI\',sans-serif">in waist · '+prettyDate(last)+'</div></div>';
     if(prior) h+='<div style="font-size:12px;color:#9a9d8c;margin-top:4px">'+delta(prior)+' vs '+prettyDate(prior)+' (about 4+ weeks back)</div>';
     if(first!==last&&first!==prior) h+='<div style="font-size:12px;color:#9a9d8c;margin-top:2px">'+delta(first)+' since '+prettyDate(first)+'</div>';
     if(wk.length<2) h+='<div style="font-size:11px;color:#8b8b9c;margin-top:6px">Log it weekly and the trend will show here.</div>';
@@ -2080,8 +2080,8 @@ function renderDashFocus(){
   function btn(v,label){
     var on=(v==='muscle')===m;
     return '<button onclick="dashFocusSet(\''+v+'\')" style="flex:1;padding:8px 10px;border-radius:10px;font-size:12px;cursor:pointer;'
-      +'font-family:\'DM Mono\',monospace;background:'+(on?'#5eead422':'transparent')+';color:'+(on?'#5eead4':'#888')
-      +';border:1px solid '+(on?'#5eead4':'#3a3a58')+'">'+label+'</button>';
+      +'font-family:\'DM Sans\',system-ui,-apple-system,\'Segoe UI\',sans-serif;background:'+(on?'#6fcf9722':'transparent')+';color:'+(on?'#6fcf97':'#888')
+      +';border:1px solid '+(on?'#6fcf97':'#3a3a58')+'">'+label+'</button>';
   }
   bar.innerHTML='<div style="display:flex;gap:6px;margin:10px 0">'+btn('weight','Weight focus')+btn('muscle','Muscle focus')+'</div>';
   var card=document.getElementById('dash-muscle-card'), str=document.getElementById('dash-strength-card'),
@@ -2129,7 +2129,7 @@ function dashCollapseInit(){
     kids.forEach(function(k){ body.appendChild(k); });
     c.appendChild(body);
     var id=c.getAttribute('data-cid'), closed=(id in st)?!!st[id]:(c.getAttribute('data-default')==='closed');
-    var chev=document.createElement('span'); chev.style.cssText='color:#5eead4;font-size:14px;margin-left:10px';
+    var chev=document.createElement('span'); chev.style.cssText='color:#6fcf97;font-size:14px;margin-left:10px';
     t.style.cssText+=';cursor:pointer;display:flex;justify-content:space-between;align-items:center';
     t.appendChild(chev);
     function paint(){ body.style.display=closed?'none':''; chev.textContent=closed?'▸':'▾'; t.style.marginBottom=closed?'0':''; }
@@ -2207,13 +2207,13 @@ function _bpSpark(){
     +'<line class="tt-guide" x1="0" y1="0" x2="0" y2="'+H+'" stroke="#aaa" stroke-width="0.6" stroke-dasharray="2 2" vector-effect="non-scaling-stroke" visibility="hidden"/>'
     +'<circle class="tt-dot" r="4" fill="none" stroke="#fff" stroke-width="1.5" vector-effect="non-scaling-stroke" visibility="hidden"/>'
     +'<rect class="tt-hit" x="0" y="0" width="'+W+'" height="'+H+'" fill="transparent" style="cursor:crosshair"/></svg></div>'
-    +'<div style="display:flex;justify-content:space-between;font-size:10px;color:#8b8b9c;font-family:\'DM Mono\',monospace"><span>8 weeks ago</span><span>dots = daily · line = 7-day avg</span><span>today</span></div>';
+    +'<div style="display:flex;justify-content:space-between;font-size:10px;color:#8b8b9c;font-family:\'DM Sans\',system-ui,-apple-system,\'Segoe UI\',sans-serif"><span>8 weeks ago</span><span>dots = daily · line = 7-day avg</span><span>today</span></div>';
 }
 function _bpTile(label, value, sub, col){
   return '<div style="flex:1;min-width:0;background:rgba(255,255,255,.03);border:1px solid #ffffff12;border-radius:10px;padding:8px 9px">'
-    +'<div style="font-size:10px;color:#8b8b9c;font-family:\'DM Mono\',monospace;text-transform:uppercase;letter-spacing:.05em">'+label+'</div>'
+    +'<div style="font-size:10px;color:#8b8b9c;font-family:\'DM Sans\',system-ui,-apple-system,\'Segoe UI\',sans-serif;text-transform:uppercase;letter-spacing:.05em">'+label+'</div>'
     +'<div style="font-size:17px;font-weight:700;color:'+(col||'#f0f0f0')+';margin-top:2px;white-space:nowrap">'+value+'</div>'
-    +'<div style="font-size:10px;color:#8b8b9c;font-family:\'DM Mono\',monospace;margin-top:2px;line-height:1.35">'+sub+'</div></div>';
+    +'<div style="font-size:10px;color:#8b8b9c;font-family:\'DM Sans\',system-ui,-apple-system,\'Segoe UI\',sans-serif;margin-top:2px;line-height:1.35">'+sub+'</div></div>';
 }
 function _bpSigned(d,dp,unit){ if(d==null) return '—'; var a=Math.abs(d).toFixed(dp); return (d>0.049?'+':(d<-0.049?'−':'±'))+a+(unit||''); }
 
@@ -2270,19 +2270,19 @@ function renderBigPicture(){
     var v, vcol='#f0f0f0';
     var wDl = waist&&waist.delta!=null ? waist.delta : null;
     if(wDl==null){ v='Log your waist once a week (morning, before eating). Without it the scale can’t tell fat loss from muscle gain.'; vcol='#fbbf24'; }
-    else if(wDl<=-0.4 && (wD==null||Math.abs(wD)<=1.5)){ v='✅ Recomp is working: waist '+_bpSigned(wDl,1,'"')+' while weight held. That combination means fat coming off and muscle going on.'; vcol='#5eead4'; }
-    else if(wDl<=-0.4 && wD<-1.5){ v='✅ Losing fat: weight and waist are both down.'; vcol='#5eead4'; }
+    else if(wDl<=-0.4 && (wD==null||Math.abs(wD)<=1.5)){ v='✅ Recomp is working: waist '+_bpSigned(wDl,1,'"')+' while weight held. That combination means fat coming off and muscle going on.'; vcol='#6fcf97'; }
+    else if(wDl<=-0.4 && wD<-1.5){ v='✅ Losing fat: weight and waist are both down.'; vcol='#6fcf97'; }
     else if(wDl>=0.4 && wD!=null && wD>1.5){ v='⚠️ Weight and waist both up — the surplus is running ahead of muscle gain. Ease calories back.'; vcol='#fbbf24'; }
     else if(wD!=null && wD>1 && Math.abs(wDl)<0.4){ v='⬆ Weight up with a steady waist — consistent with lean gain.'; vcol='#fb923c'; }
     else { v='↔ Holding steady — no clear change in the last few weeks.'+(mk!=='cut'?' To move belly fat faster, switch the goal to Lean cut.':''); vcol='#8b8b9c'; }
     var h='<div style="display:flex;justify-content:space-between;align-items:center;gap:8px;margin-bottom:6px">'
       +'<div class="card-title" style="margin-bottom:0">The Big Picture</div>'
-      +'<button type="button" onclick="openSettings();setTimeout(function(){var d=document.getElementById(\'set-nutrition\');if(d){d.open=true;d.scrollIntoView({behavior:\'smooth\'});}},120)" style="border:1px solid '+gm.col+';color:'+gm.col+';background:transparent;border-radius:999px;padding:3px 10px;font-size:11px;font-family:\'DM Mono\',monospace;cursor:pointer">Goal: '+gm.label+'</button></div>';
+      +'<button type="button" onclick="openSettings();setTimeout(function(){var d=document.getElementById(\'set-nutrition\');if(d){d.open=true;d.scrollIntoView({behavior:\'smooth\'});}},120)" style="border:1px solid '+gm.col+';color:'+gm.col+';background:transparent;border-radius:999px;padding:3px 10px;font-size:11px;font-family:\'DM Sans\',system-ui,-apple-system,\'Segoe UI\',sans-serif;cursor:pointer">Goal: '+gm.label+'</button></div>';
     h+='<div style="font-size:12.5px;line-height:1.5;color:'+vcol+';margin-bottom:8px">'+v+'</div>';
     // Tiles
     var wTile=now?_bpTile('Weight · 7d avg', now.avg.toFixed(1), wD!=null?(_bpSigned(wD,1,' lb')+' vs 4 wks ago'):'needs 4 wks of weigh-ins', '#a78bfa'):_bpTile('Weight','—','log weigh-ins');
-    var waTile=waist?_bpTile('Waist', waist.last.v.toFixed(2).replace(/\.?0+$/,'')+'"', (waist.delta!=null?_bpSigned(waist.delta,2,'"')+' vs '+_bpShort(waist.prior.key):'')+(waist.first&&waist.first.key!==waist.last.key?'<br>'+_bpSigned(waist.last.v-waist.first.v,2,'"')+' since '+_bpShort(waist.first.key):''), wDl!=null&&wDl<0?'#5eead4':null):_bpTile('Waist','—','not logged yet');
-    var aTile=arm?_bpTile('Arms', arm.last.v.toFixed(2).replace(/\.?0+$/,'')+'"', arm.delta!=null?(_bpSigned(arm.delta,2,'"')+' vs '+_bpShort(arm.prior.key)):(arm.n===1?'one reading so far':'re-measure in 3 wks'), arm.delta!=null&&arm.delta>0?'#5eead4':null):_bpTile('Arms','—','log biceps monthly');
+    var waTile=waist?_bpTile('Waist', waist.last.v.toFixed(2).replace(/\.?0+$/,'')+'"', (waist.delta!=null?_bpSigned(waist.delta,2,'"')+' vs '+_bpShort(waist.prior.key):'')+(waist.first&&waist.first.key!==waist.last.key?'<br>'+_bpSigned(waist.last.v-waist.first.v,2,'"')+' since '+_bpShort(waist.first.key):''), wDl!=null&&wDl<0?'#6fcf97':null):_bpTile('Waist','—','not logged yet');
+    var aTile=arm?_bpTile('Arms', arm.last.v.toFixed(2).replace(/\.?0+$/,'')+'"', arm.delta!=null?(_bpSigned(arm.delta,2,'"')+' vs '+_bpShort(arm.prior.key)):(arm.n===1?'one reading so far':'re-measure in 3 wks'), arm.delta!=null&&arm.delta>0?'#6fcf97':null):_bpTile('Arms','—','log biceps monthly');
     h+='<div style="display:flex;gap:6px">'+wTile+waTile+aTile+'</div>';
     h+=_bpSpark();
     // Training + effort
@@ -2292,12 +2292,12 @@ function renderBigPicture(){
     if(tr14.samePct!=null && tr14.multi>=6){
       var eff = tr14.samePct>=50
         ? '<span style="color:#fbbf24">'+tr14.samePct+'% of your exercises in the last 2 weeks had the exact same reps every set.</span> That usually means stopping at the target instead of near failure. Treat the target as a minimum: keep going until 0–2 reps are left, and let the numbers fall off set to set.'
-        : '<span style="color:#5eead4">Rep counts vary set to set</span> — a good sign you’re pushing close to failure.';
+        : '<span style="color:#6fcf97">Rep counts vary set to set</span> — a good sign you’re pushing close to failure.';
       h+='<div style="margin-top:4px;font-size:12px;line-height:1.55;color:#cfcfda"><b>Effort:</b> '+eff+(tr14.rir!=null&&tr14.rirN>=10?' Average logged RIR '+tr14.rir.toFixed(1)+'.':'')+'</div>';
     }
     var dl=null; try{ dl=dsDeloadDue(); }catch(e){ftCaught(e,'renderBigPicture');}
-    if(dsDeloadActive()) h+='<div style="margin-top:6px;font-size:12px;line-height:1.55;color:#5eead4"><b>Deload week</b> \u2014 day '+(dsDeloadDaysElapsed()+1)+' of 7. Same exercises, about half the sets, stop 3\u20134 reps short of failure.</div>';
-    else if(dl) h+='<div style="margin-top:8px;padding:8px 10px;border:1px solid #5eead455;border-radius:10px;font-size:12px;line-height:1.5;color:#cfcfda"><b style="color:#5eead4">Deload due</b> \u2014 '+dl.why+'. One easy week now lets you come back stronger.<div style="margin-top:6px"><button type="button" onclick="dsStartDeloadFromNudge()" style="border:1px solid #5eead4;color:#5eead4;background:transparent;border-radius:8px;padding:5px 10px;font-size:11px;font-family:\'DM Mono\',monospace;cursor:pointer">Start deload week</button> <button type="button" onclick="dsDeloadAlreadyDone()" style="border:1px solid #444;color:#8b8b9c;background:transparent;border-radius:8px;padding:5px 10px;font-size:11px;font-family:\'DM Mono\',monospace;cursor:pointer;margin-left:4px">I deloaded recently</button></div></div>';
+    if(dsDeloadActive()) h+='<div style="margin-top:6px;font-size:12px;line-height:1.55;color:#6fcf97"><b>Deload week</b> \u2014 day '+(dsDeloadDaysElapsed()+1)+' of 7. Same exercises, about half the sets, stop 3\u20134 reps short of failure.</div>';
+    else if(dl) h+='<div style="margin-top:8px;padding:8px 10px;border:1px solid #6fcf9755;border-radius:10px;font-size:12px;line-height:1.5;color:#cfcfda"><b style="color:#6fcf97">Deload due</b> \u2014 '+dl.why+'. One easy week now lets you come back stronger.<div style="margin-top:6px"><button type="button" onclick="dsStartDeloadFromNudge()" style="border:1px solid #6fcf97;color:#6fcf97;background:transparent;border-radius:8px;padding:5px 10px;font-size:11px;font-family:\'DM Sans\',system-ui,-apple-system,\'Segoe UI\',sans-serif;cursor:pointer">Start deload week</button> <button type="button" onclick="dsDeloadAlreadyDone()" style="border:1px solid #444;color:#8b8b9c;background:transparent;border-radius:8px;padding:5px 10px;font-size:11px;font-family:\'DM Sans\',system-ui,-apple-system,\'Segoe UI\',sans-serif;cursor:pointer;margin-left:4px">I deloaded recently</button></div></div>';
     // Calories
     var tdr=null; try{ tdr=measuredTDEE(); }catch(e){ftCaught(e,'renderBigPicture');}
     h+='<div style="margin-top:4px;font-size:12px;line-height:1.55;color:#cfcfda"><b>Calories:</b> maintenance '+((tdr&&tdr.ok)?'≈':'est. ')+base+' · goal '+(gm.off===0?'±0':(gm.off>0?'+':'−')+Math.abs(gm.off))+' · today’s target <b style="color:#f0f0f0">'+tgt+'</b></div>';
@@ -2341,7 +2341,7 @@ function renderDash(){
   GOALS.cal = calGoalForKey(activeDate);
   var t=getTotals(), burned=getBurned(), netRem=GOALS.cal-t.cal;
   var netEl=document.getElementById("net-cal"); netEl.textContent=t.cal;
-  netEl.style.color = t.cal>GOALS.cal?"#ff6b6b":"#5eead4";
+  netEl.style.color = t.cal>GOALS.cal?"#ff6b6b":"#6fcf97";
   document.getElementById("eaten-lbl").textContent="🍽 "+t.cal+" eaten";
   document.getElementById("burned-lbl").textContent="🔥 "+burned+" burned";
   var timeSecs=dsDailyTrainingSeconds(activeDate);
@@ -2349,14 +2349,14 @@ function renderDash(){
   if(timeLbl) timeLbl.textContent="🕐 "+dsFormatTrainingTime(timeSecs)+" trained";
   var rem=document.getElementById("rem-lbl");
   rem.textContent = netRem>0?netRem+" left":Math.abs(netRem)+" over";
-  rem.style.color = netRem>0?"#5eead4":"#ff6b6b";
+  rem.style.color = netRem>0?"#6fcf97":"#ff6b6b";
   var bar=document.getElementById("cal-bar");
   bar.style.width=Math.min((t.cal/GOALS.cal)*100,100)+"%";
-  bar.style.background = t.cal>GOALS.cal?"#ff6b6b":"linear-gradient(90deg,#5eead4,#a78bfa)";
+  bar.style.background = t.cal>GOALS.cal?"#ff6b6b":"linear-gradient(90deg,#6fcf97,#a78bfa)";
   document.getElementById("cal-title").textContent = isToday()?"Today's Calories":prettyDate(activeDate)+" Calories";
 
   renderRadials([
-    {value:Math.round(t.protein),max:GOALS.protein,color:"#5eead4",label:"Protein",unit:"g"},
+    {value:Math.round(t.protein),max:GOALS.protein,color:"#6fcf97",label:"Protein",unit:"g"},
     {value:Math.round(t.carbs),max:GOALS.carbs,color:"#a78bfa",label:"Carbs",unit:"g"},
     {value:Math.round(t.fat),max:GOALS.fat,color:"#fbbf24",label:"Fat",unit:"g"},
     {value:Math.round(t.fiber),max:GOALS.fiber,color:"#4ade80",label:"Fiber",unit:"g"}
@@ -2374,10 +2374,10 @@ function renderDash(){
   // Averages strip (the simplified history)
   var s=statAverages();
   document.getElementById("dash-averages").innerHTML =
-    '<div class="hsum-stat"><div class="hsum-val" style="color:#5eead4">'+s.n+'</div><div class="hsum-lbl">Days Logged</div></div>'+
+    '<div class="hsum-stat"><div class="hsum-val" style="color:#6fcf97">'+s.n+'</div><div class="hsum-lbl">Days Logged</div></div>'+
     '<div class="hsum-stat"><div class="hsum-val" style="color:#a78bfa">'+(s.lost>0?"-"+s.lost.toFixed(1):"0")+'</div><div class="hsum-lbl">Lbs Lost</div></div>'+
     '<div class="hsum-stat"><div class="hsum-val" style="color:#fbbf24">'+s.avgCal+'</div><div class="hsum-lbl">Avg Cal</div></div>'+
-    '<div class="hsum-stat"><div class="hsum-val" style="color:#5eead4">'+s.avgProt+'g</div><div class="hsum-lbl">Avg Protein</div></div>';
+    '<div class="hsum-stat"><div class="hsum-val" style="color:#6fcf97">'+s.avgProt+'g</div><div class="hsum-lbl">Avg Protein</div></div>';
 
   // Water compact
   var oz=getDay().waterOz||0;
@@ -2410,7 +2410,7 @@ function renderDash(){
   var sup=day.supplements||{};
   document.getElementById("dash-supps").innerHTML = SUPPS.map(function(s){
     var on=!!sup[s.id];
-    return '<span class="tag" style="background:'+(on?"#5eead422":"#88888816")+';color:'+(on?"#5eead4":"#777")+';border:1px solid '+(on?"#5eead444":"#88888830")+'">'+s.emoji+' '+s.name+(on?" ✓":"")+'</span>';
+    return '<span class="tag" style="background:'+(on?"#6fcf9722":"#88888816")+';color:'+(on?"#6fcf97":"#777")+';border:1px solid '+(on?"#6fcf9744":"#88888830")+'">'+s.emoji+' '+s.name+(on?" ✓":"")+'</span>';
   }).join(" ");
 
   renderWeekSummary();
@@ -2427,11 +2427,11 @@ function renderRadials(items){
   document.getElementById("radials").innerHTML=items.map(function(it){
     var r=(SIZE-10)/2, circ=2*Math.PI*r, dash=Math.min(it.value/it.max,1)*circ, over=it.value>it.max, color=over?"#ff6b6b":it.color;
     return '<div class="radial-wrap"><svg width="'+SIZE+'" height="'+SIZE+'" style="transform:rotate(-90deg)">'+
-      '<circle cx="'+(SIZE/2)+'" cy="'+(SIZE/2)+'" r="'+r+'" fill="none" stroke="#1a1a2e" stroke-width="7"/>'+
+      '<circle cx="'+(SIZE/2)+'" cy="'+(SIZE/2)+'" r="'+r+'" fill="none" stroke="#232325" stroke-width="7"/>'+
       '<circle cx="'+(SIZE/2)+'" cy="'+(SIZE/2)+'" r="'+r+'" fill="none" stroke="'+color+'" stroke-width="7" stroke-dasharray="'+dash+' '+circ+'" stroke-linecap="round"/></svg>'+
       '<div style="text-align:center;margin-top:'+(-(SIZE*0.85))+'px;margin-bottom:'+(SIZE*0.7)+'px">'+
-      '<div style="font-size:13px;font-weight:800;color:'+(over?"#ff6b6b":"#f0f0f0")+';font-family:DM Mono,monospace">'+it.value+'<span style="font-size:11px;opacity:.7">'+it.unit+'</span></div>'+
-      '<div style="font-size:10px;color:#888;letter-spacing:1px;text-transform:uppercase;font-family:DM Mono,monospace">/'+it.max+it.unit+'</div></div>'+
+      '<div style="font-size:13px;font-weight:800;color:'+(over?"#ff6b6b":"#f0f0f0")+';font-family:DM Sans,system-ui,sans-serif">'+it.value+'<span style="font-size:11px;opacity:.7">'+it.unit+'</span></div>'+
+      '<div style="font-size:10px;color:#888;letter-spacing:1px;text-transform:uppercase;font-family:DM Sans,system-ui,sans-serif">/'+it.max+it.unit+'</div></div>'+
       '<div class="radial-lbl">'+it.label+'</div></div>';
   }).join("");
 }
@@ -2585,12 +2585,12 @@ function renderFoodLog(){
   document.getElementById("log-title").textContent=isToday()?"Today's Food Log":prettyDate(activeDate)+" Food";
   el.innerHTML = (!day.foods.length)?'<div class="empty">Nothing logged yet</div>':
     day.foods.map(function(f){return '<details class="log-row"><summary class="log-row-sum"><span class="log-row-name">'+f.name+'</span>'+
-      '<span class="log-row-sub">'+(f.mealTag?'<b style="color:#5eead4">'+f.mealTag+'</b> \u00b7 ':'')+f.cal+' kcal · '+(f.protein||0)+'g P · '+(f.carbs||0)+'g C · '+(f.fat||0)+'g F'+(+f.fiber?' · '+f.fiber+'g Fb':'')+(+f.sodium?' · '+Math.round(f.sodium)+'mg Na':'')+(+f.satfat?' · '+f.satfat+'g SatFat':'')+(+f.chol?' · '+Math.round(f.chol)+'mg Chol':'')+'</span></summary>'+
+      '<span class="log-row-sub">'+(f.mealTag?'<b style="color:#6fcf97">'+f.mealTag+'</b> \u00b7 ':'')+f.cal+' kcal · '+(f.protein||0)+'g P · '+(f.carbs||0)+'g C · '+(f.fat||0)+'g F'+(+f.fiber?' · '+f.fiber+'g Fb':'')+(+f.sodium?' · '+Math.round(f.sodium)+'mg Na':'')+(+f.satfat?' · '+f.satfat+'g SatFat':'')+(+f.chol?' · '+Math.round(f.chol)+'mg Chol':'')+'</span></summary>'+
       '<div class="log-row-actions"><button onclick="toggleFavById(\''+f.id+'\')" title="Favorite" style="font-size:20px;line-height:1;padding:4px 12px;border-radius:8px;background:'+(isFavObj(f)?"#fbbf2422":"transparent")+';border:1px solid '+(isFavObj(f)?"#fbbf24":"#3a3a58")+';color:'+(isFavObj(f)?"#fbbf24":"#6b6b80")+'">'+(isFavObj(f)?"★":"☆")+'</button><button class="bs" onclick="editFood(\''+f.id+'\')">Edit</button>'+
       '<button class="bd" onclick="removeFood(\''+f.id+'\')">Remove</button></div></details>';}).join("");
   var t=getTotals();
   document.getElementById("macro-bars").innerHTML=[
-    {k:"cal",l:"Calories",v:t.cal,g:GOALS.cal,c:"#5eead4",u:""},{k:"protein",l:"Protein",v:Math.round(t.protein),g:GOALS.protein,c:"#a78bfa",u:"g"},
+    {k:"cal",l:"Calories",v:t.cal,g:GOALS.cal,c:"#6fcf97",u:""},{k:"protein",l:"Protein",v:Math.round(t.protein),g:GOALS.protein,c:"#a78bfa",u:"g"},
     {k:"carbs",l:"Carbs",v:Math.round(t.carbs),g:GOALS.carbs,c:"#fbbf24",u:"g"},{k:"fat",l:"Fat",v:Math.round(t.fat),g:GOALS.fat,c:"#fb923c",u:"g"},
     {k:"fiber",l:"Fiber",v:Math.round(t.fiber*10)/10,g:GOALS.fiber,c:"#4ade80",u:"g",hi:true},
     {k:"sodium",l:"Sodium",v:Math.round(t.sodium),g:GOALS.sodium,c:"#f472b6",u:"mg"},
@@ -2598,7 +2598,7 @@ function renderFoodLog(){
     {k:"chol",l:"Cholesterol",v:Math.round(t.chol),g:GOALS.chol,c:"#fb7185",u:"mg"}
   ].map(function(m){var open=_macroOpen===m.k;return '<div class="mrow" onclick="toggleMacroSource(\''+m.k+'\')" style="cursor:pointer" title="Tap to see where this came from"><div class="mlrow"><span>'+m.l+' <span style="color:#6b6b80;font-size:10px">'+(open?'\u25B4':'\u25BE')+'</span></span><span>'+m.v+m.u+' / '+m.g+m.u+'</span></div>'+
     '<div class="mbar-wrap"><div class="mbar" style="width:'+Math.min((m.v/m.g)*100,100)+'%;background:'+(m.v>m.g&&!m.hi?"#ff6b6b":m.c)+'"></div></div>'+(open?macroSourceHtml(day,m):'')+'</div>';}).join("")+
-    '<div style="font-size:11px;color:#888;font-family:\'DM Mono\',monospace;margin-top:10px;text-align:center">Net carbs '+(Math.round(Math.max(0,t.carbs-t.fiber)*10)/10)+'g (carbs − fiber)</div>';
+    '<div style="font-size:11px;color:#888;font-family:\'DM Sans\',system-ui,-apple-system,\'Segoe UI\',sans-serif;margin-top:10px;text-align:center">Net carbs '+(Math.round(Math.max(0,t.carbs-t.fiber)*10)/10)+'g (carbs − fiber)</div>';
 }
 
 var CARDIO_RATES={walk:{perMin:4.3,label:"Walk"},ruck:{perMin:6.2,label:"Rucked Walk"},ride:{perMin:4.5,label:"Bike Ride"},run:{perMin:10.5,label:"Run"},
@@ -2715,7 +2715,7 @@ function renderWater(){
   var hint=document.getElementById("water-hint"), rem=WATER_GOAL-oz;
   if(!hint) return;
   if(oz===0){hint.textContent="Tap a button to log water";hint.style.color="#38bdf877";}
-  else if(oz>=WATER_GOAL){hint.textContent="✓ Daily water goal reached!";hint.style.color="#5eead4";}
+  else if(oz>=WATER_GOAL){hint.textContent="✓ Daily water goal reached!";hint.style.color="#6fcf97";}
   else{hint.textContent=rem+" oz ("+Math.ceil(rem/8)+" cups) to goal";hint.style.color="#38bdf877";}
 }
 
@@ -2881,7 +2881,7 @@ function renderBpHistory(){
 }
 function rhrCategory(bpm){
   if(bpm<60)  return {label:"Athletic",color:"#4ade80"};
-  if(bpm<=100)return {label:"Normal",color:"#5eead4"};
+  if(bpm<=100)return {label:"Normal",color:"#6fcf97"};
   if(bpm<=110)return {label:"Elevated",color:"#fbbf24"};
   return {label:"High",color:"#f87171"};
 }
@@ -2929,12 +2929,12 @@ function renderMeasurements(){
 function toggleSupp(id){ var d=getDay(); d.supplements=d.supplements||{}; d.supplements[id]=!d.supplements[id]; saveDay(d); renderSupps(); renderDash(); }
 function renderSupps(){
   var sup=getDay().supplements||{};
-  if(!SUPPS.length){ document.getElementById("supp-list").innerHTML='<div style="text-align:center;color:#8b8b9c;font-size:11px;font-family:\'DM Mono\',monospace;padding:10px 0">Add supplements in Settings below ↓</div>'; return; }
+  if(!SUPPS.length){ document.getElementById("supp-list").innerHTML='<div style="text-align:center;color:#8b8b9c;font-size:11px;font-family:\'DM Sans\',system-ui,-apple-system,\'Segoe UI\',sans-serif;padding:10px 0">Add supplements in Settings below ↓</div>'; return; }
   document.getElementById("supp-list").innerHTML=SUPPS.map(function(s){
     var on=!!sup[s.id];
     return '<div class="row" onclick="toggleSupp(\''+s.id+'\')" style="cursor:pointer">'+
       '<div><div class="row-name">'+s.emoji+' '+s.name+'</div><div class="row-sub">'+s.desc+'</div></div>'+
-      '<div style="width:26px;height:26px;border-radius:7px;border:1px solid '+(on?"#5eead4":"#2a2a45")+';background:'+(on?"#5eead4":"transparent")+';color:#0d0d1a;display:flex;align-items:center;justify-content:center;font-weight:900">'+(on?"✓":"")+'</div></div>';
+      '<div style="width:26px;height:26px;border-radius:7px;border:1px solid '+(on?"#6fcf97":"#38383a")+';background:'+(on?"#6fcf97":"transparent")+';color:#1a1a1c;display:flex;align-items:center;justify-content:center;font-weight:900">'+(on?"✓":"")+'</div></div>';
   }).join("");
 }
 
@@ -2964,7 +2964,7 @@ function trkTryRestore(){
     trk.distM=s.distM||0; trk.lastPt=s.lastPt||null; trk.startTs=Date.now(); trk.ruckLb=s.ruckLb||0;
     var rideBtn=document.getElementById("trk-ride"), walkBtn=document.getElementById("trk-walk"), ruckBtn=document.getElementById("trk-ruck"), runBtn=document.getElementById("trk-run");
     if(rideBtn&&walkBtn&&ruckBtn){ rideBtn.classList.toggle("sel",trk.activity==="ride"); walkBtn.classList.toggle("sel",trk.activity==="walk"); ruckBtn.classList.toggle("sel",trk.activity==="ruck"); if(runBtn) runBtn.classList.toggle("sel",trk.activity==="run"); }
-    var distEl=document.getElementById("trk-dist"); if(distEl) distEl.style.color = trk.activity==="ride" ? "#fb923c" : (trk.activity==="ruck" ? "#c4b5fd" : (trk.activity==="run" ? "#f472b6" : "#5eead4"));
+    var distEl=document.getElementById("trk-dist"); if(distEl) distEl.style.color = trk.activity==="ride" ? "#fb923c" : (trk.activity==="ruck" ? "#c4b5fd" : (trk.activity==="run" ? "#f472b6" : "#6fcf97"));
     var ruckLbEl=document.getElementById("trk-ruck-lb"); if(ruckLbEl){ ruckLbEl.style.display = trk.activity==="ruck" ? "block" : "none"; if(trk.ruckLb) ruckLbEl.value=trk.ruckLb; }
     var ivlPanelR=document.getElementById('ivl-panel'); if(ivlPanelR) ivlPanelR.style.display = (trk.activity==="ride"||trk.activity==="walk"||trk.activity==="run") ? "block" : "none";
     var startBtn=document.getElementById("trk-start"), pauseBtn=document.getElementById("trk-pause"), finishBtn=document.getElementById("trk-finish");
@@ -2983,7 +2983,7 @@ function setTrackActivity(a){
   document.getElementById("trk-walk").classList.toggle("sel",a==="walk");
   var ruckBtn=document.getElementById("trk-ruck"); if(ruckBtn) ruckBtn.classList.toggle("sel",a==="ruck");
   var runBtn=document.getElementById("trk-run"); if(runBtn) runBtn.classList.toggle("sel",a==="run");
-  document.getElementById("trk-dist").style.color = a==="ride" ? "#fb923c" : (a==="ruck" ? "#c4b5fd" : (a==="run" ? "#f472b6" : "#5eead4"));
+  document.getElementById("trk-dist").style.color = a==="ride" ? "#fb923c" : (a==="ruck" ? "#c4b5fd" : (a==="run" ? "#f472b6" : "#6fcf97"));
   var ruckLbEl=document.getElementById("trk-ruck-lb"); if(ruckLbEl) ruckLbEl.style.display = a==="ruck" ? "block" : "none";
   // Intervals apply to rides, plain walks, and runs (steady pace is the point of a ruck, so skip there)
   var ivlPanel=document.getElementById('ivl-panel'); if(ivlPanel) ivlPanel.style.display = (a==="ride"||a==="walk"||a==="run") ? "block" : "none";
@@ -3072,7 +3072,7 @@ function ivlRenderStatus(){
   var m=Math.floor(remain/60), s=remain%60;
   var tstr=m+':'+String(s).padStart(2,'0');
   if(ivl.phase==='work'){ el.textContent='\ud83d\udd25 PUSH \u2014 '+tstr+'  (round '+(ivl.roundsDone+1)+'/'+ivl.rounds+')'; el.style.color='#fb923c'; }
-  else { el.textContent='\ud83d\ude0c EASE \u2014 '+tstr+'  (round '+(ivl.roundsDone+1)+'/'+ivl.rounds+')'; el.style.color='#5eead4'; }
+  else { el.textContent='\ud83d\ude0c EASE \u2014 '+tstr+'  (round '+(ivl.roundsDone+1)+'/'+ivl.rounds+')'; el.style.color='#6fcf97'; }
 }
 
 function trkStatus(msg,color){ var s=document.getElementById('trk-status'); s.textContent=msg; s.style.color=color||'#666'; }
@@ -3119,7 +3119,7 @@ function trkOnPos(p){
     else if(spd>cap){ /* implausible jump — drop point, keep anchor */ }
     else { /* below floor = standing jitter — advance anchor, add no distance */ trk.lastPt=pt; }
   } else { trk.lastPt=pt; }
-  trkStatus("Tracking · GPS ±"+Math.round(acc)+"m","#5eead4");
+  trkStatus("Tracking · GPS ±"+Math.round(acc)+"m","#6fcf97");
   trkUpdate();
   trkPersist();
 }
@@ -3143,7 +3143,7 @@ function trkUpdate(){
 function trkTogglePause(){
   if(!trk.active) return;
   if(trk.paused){
-    trk.paused=false; trk.startTs=Date.now(); document.getElementById("trk-pause").textContent="Pause"; trkReqWake(); trkStatus("Resumed","#5eead4");
+    trk.paused=false; trk.startTs=Date.now(); document.getElementById("trk-pause").textContent="Pause"; trkReqWake(); trkStatus("Resumed","#6fcf97");
     if(trk.watchId==null && navigator.geolocation){ trk.watchId=navigator.geolocation.watchPosition(trkOnPos, trkOnErr, {enableHighAccuracy:true, maximumAge:1000, timeout:20000}); }
     if(!trk.ticker){ trk.ticker=setInterval(trkTick,1000); }
     ivlResume();
@@ -3177,7 +3177,7 @@ function trkFinish(){
   trkReset();
   ivlOff();
   var _lbl=trk.activity==="ride"?"ride":(trk.activity==="ruck"?"ruck":(trk.activity==="run"?"run":"walk"));
-  trkStatus("✓ Saved "+miles.toFixed(2)+" mi "+_lbl,"#5eead4");
+  trkStatus("✓ Saved "+miles.toFixed(2)+" mi "+_lbl,"#6fcf97");
   trk._finishing=false;
 }
 function trkReset(){ trk.distM=0; trk.elapsedMs=0; trk.lastPt=null; trkUpdate(); }
@@ -3193,7 +3193,7 @@ function trkSaveManual(){
   var zoneMsg="";
   if(avgHr && (trk.activity==="ride"||trk.activity==="run")){ var z=dsHrZone(avgHr); if(z) zoneMsg=" \u2014 "+z.zone+" ("+Math.round(z.pct)+"% max HR)"; }
   var _lbl=trk.activity==="ride"?"ride":(trk.activity==="ruck"?"ruck":(trk.activity==="run"?"run":"walk"));
-  trkStatus("✓ Saved "+miles.toFixed(2)+" mi "+_lbl+" (manual)"+zoneMsg,"#5eead4");
+  trkStatus("✓ Saved "+miles.toFixed(2)+" mi "+_lbl+" (manual)"+zoneMsg,"#6fcf97");
 }
 function trkCommit(miles,dur,source,avgHr,intervals){
   var day=getDay();
@@ -3249,7 +3249,7 @@ function renderTrackSummary(){
   var _dd=document.getElementById("dash-distance"); if(!_dd) return;
   _dd.innerHTML=
     '<div class="hsum-stat"><div class="hsum-val" style="color:#fb923c">'+rideMi.toFixed(1)+'</div><div class="hsum-lbl">Ride mi (7d)</div></div>'+
-    '<div class="hsum-stat"><div class="hsum-val" style="color:#5eead4">'+walkMi.toFixed(1)+'</div><div class="hsum-lbl">Walk mi (7d)</div></div>'+
+    '<div class="hsum-stat"><div class="hsum-val" style="color:#6fcf97">'+walkMi.toFixed(1)+'</div><div class="hsum-lbl">Walk mi (7d)</div></div>'+
     '<div class="hsum-stat"><div class="hsum-val" style="color:#c4b5fd">'+ruckMi.toFixed(1)+'</div><div class="hsum-lbl">Ruck mi (7d)</div></div>'+
     '<div class="hsum-stat"><div class="hsum-val" style="color:#a78bfa">'+(rideMi+walkMi+ruckMi).toFixed(1)+'</div><div class="hsum-lbl">Total mi (7d)</div></div>';
 }
@@ -3340,7 +3340,7 @@ function doBackup(){
     return;
   }
   btn.disabled=true; btn.textContent="Backing up...";
-  status.innerHTML='<span style="color:#5eead4">Sending to Google Sheets…</span>';
+  status.innerHTML='<span style="color:#6fcf97">Sending to Google Sheets…</span>';
   clearTimeout(_syncTimer);
   pushToSheets().then(function(){ return new Promise(function(r){setTimeout(r,1500);}); }).then(function(){
     store.set("ft_last_backup", new Date().toISOString());
@@ -3352,10 +3352,10 @@ function doBackup(){
       mergeRows(rows); 
       var tk=todayKey(), row=rows.filter(function(r){return (r["Date"]||"").trim()===tk;})[0];
       if(row){
-        status.innerHTML='<span style="color:#5eead4">✓ Backed up &amp; confirmed in the sheet.</span>';
+        status.innerHTML='<span style="color:#6fcf97">✓ Backed up &amp; confirmed in the sheet.</span>';
         showTodayRow(row);
       } else {
-        status.innerHTML='<span style="color:#5eead4">✓ Backup sent.</span> <span style="color:#888">No row for today yet — log something first.</span>';
+        status.innerHTML='<span style="color:#6fcf97">✓ Backup sent.</span> <span style="color:#888">No row for today yet — log something first.</span>';
         document.getElementById("bk-today-row").innerHTML="";
       }
       renderAll();
@@ -3373,7 +3373,7 @@ function showTodayRow(r){
     '<div class="hcard" style="margin-top:10px">'+
     '<div class="hdate">Today in the sheet — '+prettyDate(todayKey())+'</div>'+
     '<div class="hstats">'+
-      '<div class="hstat"><div class="hstat-lbl">Calories</div><div class="hstat-val" style="color:#5eead4">'+cal+'</div></div>'+
+      '<div class="hstat"><div class="hstat-lbl">Calories</div><div class="hstat-val" style="color:#6fcf97">'+cal+'</div></div>'+
       '<div class="hstat"><div class="hstat-lbl">Protein</div><div class="hstat-val" style="color:#fbbf24">'+prot+'g</div></div>'+
       '<div class="hstat"><div class="hstat-lbl">Water</div><div class="hstat-val" style="color:#38bdf8">'+water+'oz</div></div>'+
     '</div>'+
@@ -3416,7 +3416,7 @@ function ftApplyHiddenTabs(){
   document.querySelectorAll('.tab-btn').forEach(function(b){ b.style.display=hid.indexOf(b.dataset.tab)>=0?'none':''; });
   var cur=document.querySelector('.tab-btn.active'); if(cur&&hid.indexOf(cur.dataset.tab)>=0){ try{ switchTab('today'); }catch(e){ftCaught(e,'ftApplyHiddenTabs');} }
   var box=document.getElementById('ft-tabtoggles'); if(box) box.innerHTML=FT_HIDEABLE_TABS.map(function(t){ var off=hid.indexOf(t[0])>=0;
-    return '<button onclick="ftToggleTab(\''+t[0]+'\')" style="flex:1;min-width:90px;padding:9px 10px;border-radius:10px;cursor:pointer;font-size:12px;border:1px solid '+(off?'#ffffff2a':'#5eead4')+';background:'+(off?'transparent':'#5eead418')+';color:'+(off?'#888':'#5eead4')+'">'+(off?'Show ':'Hide ')+t[1]+'</button>'; }).join('');
+    return '<button onclick="ftToggleTab(\''+t[0]+'\')" style="flex:1;min-width:90px;padding:9px 10px;border-radius:10px;cursor:pointer;font-size:12px;border:1px solid '+(off?'#ffffff2a':'#6fcf97')+';background:'+(off?'transparent':'#6fcf9718')+';color:'+(off?'#888':'#6fcf97')+'">'+(off?'Show ':'Hide ')+t[1]+'</button>'; }).join('');
 }
 function ftToggleTab(t){ var hid=ftHiddenTabs(), i=hid.indexOf(t); if(i>=0) hid.splice(i,1); else hid.push(t); store.set('ft_hidden_tabs',JSON.stringify(hid)); ftApplyHiddenTabs(); }
 try{ ftApplyHiddenTabs(); }catch(e){ ftCaught(e,'startup'); }
@@ -3553,11 +3553,11 @@ function renderWeekSummary(){
     if(hasEx && dd.exercises.some(function(e){return e.type==="strength" || (e.sets && e.sets>0);})) strength++;
     rides += Math.max(dd.rides?dd.rides.length:0, hasEx?dd.exercises.filter(function(e){return /ride/i.test(e.name||"");}).length:0);
   });
-  if(!logged){ el.innerHTML='<div style="text-align:center;color:#8b8b9c;font-size:12px;font-family:\'DM Mono\',monospace;padding:12px 0">Nothing logged this week yet.</div>'; return; }
-  function tile(val,label,color){ return '<div style="text-align:center;padding:8px 4px"><div style="font-size:20px;font-weight:800;color:'+color+'">'+val+'</div><div style="font-size:11px;color:#888;font-family:\'DM Mono\',monospace;text-transform:uppercase;letter-spacing:1px;margin-top:3px">'+label+'</div></div>'; }
+  if(!logged){ el.innerHTML='<div style="text-align:center;color:#8b8b9c;font-size:12px;font-family:\'DM Sans\',system-ui,-apple-system,\'Segoe UI\',sans-serif;padding:12px 0">Nothing logged this week yet.</div>'; return; }
+  function tile(val,label,color){ return '<div style="text-align:center;padding:8px 4px"><div style="font-size:20px;font-weight:800;color:'+color+'">'+val+'</div><div style="font-size:11px;color:#888;font-family:\'DM Sans\',system-ui,-apple-system,\'Segoe UI\',sans-serif;text-transform:uppercase;letter-spacing:1px;margin-top:3px">'+label+'</div></div>'; }
   el.innerHTML='<div style="display:grid;grid-template-columns:repeat(3,1fr);gap:6px">'+
-    tile(logged+"/"+keys.length,"Days","#5eead4")+
-    tile(calDays?Math.round(calSum/calDays):"\u2014","Avg Cal","#5eead4")+
+    tile(logged+"/"+keys.length,"Days","#6fcf97")+
+    tile(calDays?Math.round(calSum/calDays):"\u2014","Avg Cal","#6fcf97")+
     tile(protDays?Math.round(protSum/protDays)+"g":"\u2014","Avg Protein","#fbbf24")+
     tile(fibDays?Math.round(fibSum/fibDays)+"g":"\u2014","Avg Fiber","#4ade80")+
     tile(strength,"Workouts","#a78bfa")+
@@ -3589,8 +3589,8 @@ function sparkSVG(series,opt){
   var pts=series.map(function(p){return sx(p.t).toFixed(1)+","+sy(p.v).toFixed(1);}).join(" ");
   var svg='<svg viewBox="0 0 '+W+' '+H+'" style="width:100%;height:auto;display:block">';
   if(opt.goal){ var gy=sy(opt.goal).toFixed(1);
-    svg+='<line x1="'+padL+'" y1="'+gy+'" x2="'+(W-padR)+'" y2="'+gy+'" stroke="#5eead4" stroke-width="1" stroke-dasharray="4 3" opacity="0.7"/>';
-    svg+='<text x="'+(W-padR)+'" y="'+(gy-3)+'" text-anchor="end" font-size="9" fill="#5eead4" font-family="monospace">goal '+opt.goal+'</text>';
+    svg+='<line x1="'+padL+'" y1="'+gy+'" x2="'+(W-padR)+'" y2="'+gy+'" stroke="#6fcf97" stroke-width="1" stroke-dasharray="4 3" opacity="0.7"/>';
+    svg+='<text x="'+(W-padR)+'" y="'+(gy-3)+'" text-anchor="end" font-size="9" fill="#6fcf97" font-family="monospace">goal '+opt.goal+'</text>';
   }
   if(projPts&&projPts.length>1){
     svg+='<polyline points="'+projPts.map(function(q){return sx(q.t).toFixed(1)+','+sy(q.v).toFixed(1);}).join(' ')+'" fill="none" stroke="#fbbf24" stroke-width="1.4" stroke-dasharray="5 4" opacity="0.85"/>';
@@ -3628,7 +3628,7 @@ function _trendTipHtml(m,series,i){
   if(d.exercises&&d.exercises.length){ var mins=0; try{ mins=Math.round(d.exercises.reduce(function(a,ex){return a+dsEstimateSeconds(ex);},0)/60); }catch(e){ftCaught(e,'_trendTipHtml');} ctx.push(d.exercises.length+" exercise"+(d.exercises.length>1?"s":"")+(mins?" · "+mins+" min":"")); }
   if(d.rides&&d.rides.length) ctx.push(d.rides.length+" ride"+(d.rides.length>1?"s":""));
   if(m.key!=="water" && d.waterOz>0) ctx.push(d.waterOz+" oz water");
-  if(ctx.length) h+='<div style="color:#8b8b9c;margin-top:3px;border-top:1px solid #2a2a45;padding-top:3px">'+ctx.join(" · ")+'</div>';
+  if(ctx.length) h+='<div style="color:#8b8b9c;margin-top:3px;border-top:1px solid #38383a;padding-top:3px">'+ctx.join(" · ")+'</div>';
   return h;
 }
 function _wireTrendHover(el,m,series,hv){
@@ -3636,7 +3636,7 @@ function _wireTrendHover(el,m,series,hv){
   var hit=svg.querySelector(".tt-hit"), guide=svg.querySelector(".tt-guide"), dot=svg.querySelector(".tt-dot");
   el.style.position="relative";
   var tip=document.createElement("div");
-  tip.style.cssText="position:absolute;pointer-events:none;display:none;z-index:20;background:#1b1b2b;border:1px solid #3a3a5a;border-radius:8px;padding:6px 9px;font:11px/1.45 'DM Mono',monospace;color:#ddd;box-shadow:0 4px 14px rgba(0,0,0,.5);max-width:230px;white-space:normal";
+  tip.style.cssText="position:absolute;pointer-events:none;display:none;z-index:20;background:#1b1b2b;border:1px solid #3a3a5a;border-radius:8px;padding:6px 9px;font:11px/1.45 'DM Sans',system-ui,-apple-system,'Segoe UI',sans-serif;color:#ddd;box-shadow:0 4px 14px rgba(0,0,0,.5);max-width:230px;white-space:normal";
   el.appendChild(tip);
   function show(ev){
     var r=svg.getBoundingClientRect(); if(!r.width) return;
@@ -3661,10 +3661,10 @@ function _wireTrendHover(el,m,series,hv){
 function _trendHdr(label,series,unit,dir){
   var f=series[0].v,l=series[series.length-1].v,c=l-f;
   var col,arr=(c<0?"\u25bc ":(c>0?"\u25b2 ":"\u2192 "));
-  if(dir==="higher") col=(c>=0?"#5eead4":"#fb923c");
-  else if(dir==="neutral") col="#5eead4";
-  else col=(c<=0?"#5eead4":"#fb923c"); // lower-is-better (default)
-  return '<div style="display:flex;justify-content:space-between;align-items:baseline;margin:0 0 4px"><span style="font-size:11px;color:#aaa;font-family:\'DM Mono\',monospace;letter-spacing:1px">'+label+'</span><span style="font-size:11px;color:'+col+';font-family:\'DM Mono\',monospace">'+arr+Math.abs(Math.round(c*10)/10)+" "+unit+'</span></div>';
+  if(dir==="higher") col=(c>=0?"#6fcf97":"#fb923c");
+  else if(dir==="neutral") col="#6fcf97";
+  else col=(c<=0?"#6fcf97":"#fb923c"); // lower-is-better (default)
+  return '<div style="display:flex;justify-content:space-between;align-items:baseline;margin:0 0 4px"><span style="font-size:11px;color:#aaa;font-family:\'DM Sans\',system-ui,-apple-system,\'Segoe UI\',sans-serif;letter-spacing:1px">'+label+'</span><span style="font-size:11px;color:'+col+';font-family:\'DM Sans\',system-ui,-apple-system,\'Segoe UI\',sans-serif">'+arr+Math.abs(Math.round(c*10)/10)+" "+unit+'</span></div>';
 }
 function _meas(d,k){ return (d.measurements&&d.measurements[k]!=null&&d.measurements[k]!=="")?parseFloat(d.measurements[k]):null; }
 function setTrendMetric(k){ store.set("ft_trend_metric",k); renderTrends(); }
@@ -3673,10 +3673,10 @@ function renderTrends(){
   var chips=document.getElementById("trend-chips");
   var avail=[];
   TREND_METRICS.forEach(function(m){ m._s=_series(m.get); if(m._s.length>=2) avail.push(m); });
-  if(!avail.length){ if(chips) chips.innerHTML=""; chartEl.innerHTML='<div style="font-size:11px;color:#8b8b9c;font-family:\'DM Mono\',monospace;padding:8px 0">Log a metric at least twice (weight, waist, food, water\u2026) and your trend appears here.</div>'; return; }
+  if(!avail.length){ if(chips) chips.innerHTML=""; chartEl.innerHTML='<div style="font-size:11px;color:#8b8b9c;font-family:\'DM Sans\',system-ui,-apple-system,\'Segoe UI\',sans-serif;padding:8px 0">Log a metric at least twice (weight, waist, food, water\u2026) and your trend appears here.</div>'; return; }
   var sel=store.get("ft_trend_metric")||"weight";
   if(!avail.some(function(m){return m.key===sel;})) sel=avail[0].key;
-  if(chips) chips.innerHTML='<select onchange="setTrendMetric(this.value)" style="width:100%;font-size:12px;padding:8px 10px;border-radius:10px;font-family:\'DM Mono\',monospace;border:1px solid #2a2a45;background:#14141f;color:#eee">'+
+  if(chips) chips.innerHTML='<select onchange="setTrendMetric(this.value)" style="width:100%;font-size:12px;padding:8px 10px;border-radius:10px;font-family:\'DM Sans\',system-ui,-apple-system,\'Segoe UI\',sans-serif;border:1px solid #38383a;background:#14141f;color:#eee">'+
     avail.map(function(m){ return '<option value="'+m.key+'"'+(m.key===sel?' selected':'')+'>'+m.label+'</option>'; }).join("")+
     '</select>';
   var m=avail.filter(function(x){return x.key===sel;})[0];
@@ -3822,7 +3822,7 @@ function fhAdd(i){
 }
 function toast(msg){
   var t=document.getElementById("ft-toast");
-  if(!t){ t=document.createElement("div"); t.id="ft-toast"; t.style.cssText="position:fixed;left:50%;bottom:88px;transform:translateX(-50%);background:#1f2937;color:#e6fffb;border:1px solid #5eead455;padding:10px 16px;border-radius:20px;font-size:13px;z-index:99999;opacity:0;transition:opacity .2s;pointer-events:none;max-width:80%;text-align:center;box-shadow:0 6px 20px rgba(0,0,0,.4)"; document.body.appendChild(t); }
+  if(!t){ t=document.createElement("div"); t.id="ft-toast"; t.style.cssText="position:fixed;left:50%;bottom:88px;transform:translateX(-50%);background:#1f2937;color:#e6fffb;border:1px solid #6fcf9755;padding:10px 16px;border-radius:20px;font-size:13px;z-index:99999;opacity:0;transition:opacity .2s;pointer-events:none;max-width:80%;text-align:center;box-shadow:0 6px 20px rgba(0,0,0,.4)"; document.body.appendChild(t); }
   t.textContent=msg; t.style.opacity="1"; clearTimeout(t._tm); t._tm=setTimeout(function(){ t.style.opacity="0"; }, 1500);
 }
 
@@ -3923,7 +3923,7 @@ function medRenderTime(){ var el=document.getElementById("med-time"); if(el) el.
 function medUpdateChips(){
   var el=document.getElementById("med-chips"); if(!el) return;
   el.innerHTML=MED_PRESETS.map(function(m){ var on=medTimer.dur===m*60;
-    return '<span onclick="medSetDur('+m+')" style="cursor:'+(medTimer.running?"default":"pointer")+';opacity:'+(medTimer.running?".35":"1")+';font-size:12px;padding:7px 13px;border-radius:16px;font-family:\'DM Mono\',monospace;border:1px solid '+(on?"#a78bfa":"#2a2a45")+';background:'+(on?"#a78bfa22":"transparent")+';color:'+(on?"#a78bfa":"#8b8ba0")+'">'+m+'m</span>';
+    return '<span onclick="medSetDur('+m+')" style="cursor:'+(medTimer.running?"default":"pointer")+';opacity:'+(medTimer.running?".35":"1")+';font-size:12px;padding:7px 13px;border-radius:16px;font-family:\'DM Sans\',system-ui,-apple-system,\'Segoe UI\',sans-serif;border:1px solid '+(on?"#a78bfa":"#38383a")+';background:'+(on?"#a78bfa22":"transparent")+';color:'+(on?"#a78bfa":"#8b8ba0")+'">'+m+'m</span>';
   }).join("");
 }
 function medUpdateBtns(){
@@ -4063,9 +4063,9 @@ function dsBrTick(){
 }
 function dsBrPaint(){ var el=document.getElementById('ds-br-run'); if(!el||!DS_BR_RUN) return;
   var p=DS_BACKRESET[DS_BR_RUN.i], nx=DS_BACKRESET[DS_BR_RUN.i+1], gp=DS_BR_RUN.gap;
-  el.innerHTML='<div style="font-size:11px;color:#888;font-family:\'DM Mono\',monospace">'+(gp?'GET INTO POSITION \u00b7 ':'')+(DS_BR_RUN.i+1)+' / '+DS_BACKRESET.length+'</div>'
+  el.innerHTML='<div style="font-size:11px;color:#888;font-family:\'DM Sans\',system-ui,-apple-system,\'Segoe UI\',sans-serif">'+(gp?'GET INTO POSITION \u00b7 ':'')+(DS_BR_RUN.i+1)+' / '+DS_BACKRESET.length+'</div>'
     +'<div style="font-weight:700;font-size:16px;margin-top:4px">'+p.n+'</div>'
-    +'<div style="font-size:34px;font-weight:700;color:'+(gp?'#7dd3fc':'#c9a96e')+';margin:6px 0;font-family:\'DM Mono\',monospace">'+DS_BR_RUN.left+'s</div>'
+    +'<div style="font-size:34px;font-weight:700;color:'+(gp?'#7dd3fc':'#c9a96e')+';margin:6px 0;font-family:\'DM Sans\',system-ui,-apple-system,\'Segoe UI\',sans-serif">'+DS_BR_RUN.left+'s</div>'
     +'<div style="font-size:12px;color:#aaa;line-height:1.5">'+p.c+'</div>'
     +((nx&&!gp)?'<div style="font-size:11px;color:#777;margin-top:8px">Next: '+nx.n+'</div>':'')
     +'<div style="display:flex;gap:8px;margin-top:10px"><button class="bs" style="flex:1" onclick="dsBrSkip()">Next ›</button><button class="bs" style="flex:1" onclick="dsBrStop()">Stop</button></div>';
@@ -4073,14 +4073,14 @@ function dsBrPaint(){ var el=document.getElementById('ds-br-run'); if(!el||!DS_B
 function dsBackResetCardHtml(){
   if(!ftIsOwner()) return '';
   var ok=!!DS_BR_DONE[activeDate];
-  var h='<div style="margin:0 0 14px;padding:14px;border-radius:12px;border:1px solid '+(ok?'#5eead455':'#c9a96e44')+';background:'+(ok?'#5eead411':'#c9a96e11')+'">'
+  var h='<div style="margin:0 0 14px;padding:14px;border-radius:12px;border:1px solid '+(ok?'#6fcf9755':'#c9a96e44')+';background:'+(ok?'#6fcf9711':'#c9a96e11')+'">'
     +'<div style="display:flex;justify-content:space-between;align-items:center;gap:10px">'
     +'<div style="min-width:0;cursor:pointer" onclick="dsBrToggleOpen()"><div style="font-weight:700;font-size:14px">'+(ok?'✓ ':'')+'🧘‍♂️ Daily Back Reset</div>'
     +'<div style="font-size:11px;color:#888;margin-top:3px">~'+dsBrMins()+' min · cat-cow, child’s pose, twists · every day '+(DS_BR_OPEN?'▾':'▸')+'</div></div>'
     +'<button class="bp" style="padding:10px 14px;font-size:12px;white-space:nowrap" onclick="dsBrStart()">'+(ok?'Again':'▷ Start')+'</button></div>';
   if(DS_BR_RUN) h+='<div id="ds-br-run" style="margin-top:12px;padding-top:12px;border-top:1px solid #ffffff14"></div>';
   else if(DS_BR_OPEN){
-    h+='<div style="margin-top:10px">'+DS_BACKRESET.map(function(p){ return '<div style="padding:7px 0;border-top:1px solid #ffffff10"><div style="display:flex;justify-content:space-between;font-size:13px"><b>'+p.n+'</b><span style="color:#888;font-family:\'DM Mono\',monospace">'+p.s+'s</span></div><div style="font-size:11px;color:#999;line-height:1.5;margin-top:2px">'+p.c+'</div></div>'; }).join('')
+    h+='<div style="margin-top:10px">'+DS_BACKRESET.map(function(p){ return '<div style="padding:7px 0;border-top:1px solid #ffffff10"><div style="display:flex;justify-content:space-between;font-size:13px"><b>'+p.n+'</b><span style="color:#888;font-family:\'DM Sans\',system-ui,-apple-system,\'Segoe UI\',sans-serif">'+p.s+'s</span></div><div style="font-size:11px;color:#999;line-height:1.5;margin-top:2px">'+p.c+'</div></div>'; }).join('')
       +'<button class="bs" style="width:100%;margin-top:8px" onclick="dsBrToggleDone()">'+(ok?'Mark not done':'Mark done (did it without the timer)')+'</button></div>';
   }
   return h+'</div>';
@@ -4088,7 +4088,7 @@ function dsBackResetCardHtml(){
 function dsMeditateCardHtml(){
   if(dsGuestMode()) return '';
   var done=medMinsForKey(activeDate), ok=done>0;
-  return '<div style="margin:0 0 14px;padding:14px;border-radius:12px;border:1px solid '+(ok?'#5eead455':'#a78bfa44')+';background:'+(ok?'#5eead411':'#a78bfa11')+'">'
+  return '<div style="margin:0 0 14px;padding:14px;border-radius:12px;border:1px solid '+(ok?'#6fcf9755':'#a78bfa44')+';background:'+(ok?'#6fcf9711':'#a78bfa11')+'">'
     +'<div style="display:flex;justify-content:space-between;align-items:center;gap:10px">'
     +'<div><div style="font-weight:700;font-size:14px">'+(ok?'\u2713 ':'')+'\ud83e\uddd8 Meditate</div>'
     +'<div style="font-size:11px;color:#888;margin-top:3px">'+(ok?(done+' min today \u00b7 streak '+medStreak()+' day'+(medStreak()===1?'':'s')):(MED_DAILY_TARGET+' min \u00b7 sit, breathe, let the exhale lead'))+'</div></div>'
@@ -4330,7 +4330,7 @@ function dsFlowDragEnd(){
 }
 function dsFlowEditRowHtml(id,idx,total){
   var raw=dsRawItem(id); var name=raw?raw.name:id;
-  return '<div class="ds-flow-row" style="display:flex;align-items:center;gap:8px;padding:10px 12px;margin-bottom:8px;background:#1a1a2e;border:1px solid #2a2a45;border-radius:12px;transition:transform .15s;">'
+  return '<div class="ds-flow-row" style="display:flex;align-items:center;gap:8px;padding:10px 12px;margin-bottom:8px;background:#232325;border:1px solid #38383a;border-radius:12px;transition:transform .15s;">'
     +'<div class="ds-flow-handle" style="touch-action:none;cursor:grab;color:#8b8b9c;font-size:16px;padding:4px;line-height:1;" onpointerdown="dsFlowDragStart(event,'+idx+')">\u22EE\u22EE</div>'
     +'<div style="flex:1;min-width:0;font-size:13px;color:#f0f0f0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;">'+(idx+1)+'. '+(name||id)+'</div>'
     +'<button onclick="dsFlowEditMove('+idx+',-1)" '+(idx===0?'disabled':'')+' style="background:transparent;border:1px solid #ffffff2a;color:#ccc;border-radius:8px;width:26px;height:26px;cursor:pointer;opacity:'+(idx===0?'.3':'1')+'">\u25B2</button>'
@@ -4345,11 +4345,11 @@ function dsRenderFlowEditor(){
   h+='<div style="font-size:11px;color:#888;margin-bottom:12px;">Drag \u22EE\u22EE, use the arrows, or remove a pose \u2014 then add from the pool below.</div>';
   h+='<div id="ds-floweditor-list">'+ids.map(function(id,i){return dsFlowEditRowHtml(id,i,ids.length);}).join('')+'</div>';
   if(!DS_FLOWEDIT_PICKER){
-    h+='<button onclick="dsFlowEditTogglePicker()" style="width:100%;margin-top:4px;padding:10px;border-radius:10px;border:1px solid #5eead440;background:#5eead410;color:#5eead4;font-size:12px;cursor:pointer;">+ Add a Pose</button>';
+    h+='<button onclick="dsFlowEditTogglePicker()" style="width:100%;margin-top:4px;padding:10px;border-radius:10px;border:1px solid #6fcf9740;background:#6fcf9710;color:#6fcf97;font-size:12px;cursor:pointer;">+ Add a Pose</button>';
   } else {
     var avail=DS_FLOW_POOL.filter(function(id){return ids.indexOf(id)<0;});
-    h+='<div style="margin-top:8px;padding:10px;border:1px solid #5eead440;border-radius:10px;background:#5eead408;">';
-    h+=avail.length?avail.map(function(id){ var r=dsRawItem(id); return '<button onclick="dsFlowEditAdd(\''+id+'\')" style="display:block;width:100%;text-align:left;padding:8px 10px;margin-bottom:6px;background:#1a1a2e;border:1px solid #2a2a45;border-radius:8px;color:#f0f0f0;font-size:12px;cursor:pointer;">+ '+(r?r.name:id)+'</button>'; }).join(''):'<div style="font-size:12px;color:#888;">Every pose in the pool is already in your flow.</div>';
+    h+='<div style="margin-top:8px;padding:10px;border:1px solid #6fcf9740;border-radius:10px;background:#6fcf9708;">';
+    h+=avail.length?avail.map(function(id){ var r=dsRawItem(id); return '<button onclick="dsFlowEditAdd(\''+id+'\')" style="display:block;width:100%;text-align:left;padding:8px 10px;margin-bottom:6px;background:#232325;border:1px solid #38383a;border-radius:8px;color:#f0f0f0;font-size:12px;cursor:pointer;">+ '+(r?r.name:id)+'</button>'; }).join(''):'<div style="font-size:12px;color:#888;">Every pose in the pool is already in your flow.</div>';
     h+='<button onclick="dsFlowEditTogglePicker()" style="width:100%;padding:8px;border-radius:8px;border:1px solid #ffffff2a;background:transparent;color:#888;font-size:12px;cursor:pointer;">Cancel</button>';
     h+='</div>';
   }
@@ -4474,7 +4474,7 @@ function dsFlowBarHtml(sk){
   return '<div class="card" id="ds-flowbar" style="border:1px solid #c9a96e55;background:#c9a96e0c;text-align:center">'
     +'<div style="font-size:11px;color:#999;margin-bottom:2px">Pose '+(DS_FLOW.idx+1)+' of '+n+'</div>'
     +'<div id="ds-flow-name" style="font-size:14px;color:#f0f0f0;font-weight:700;margin-bottom:6px">'+nm+'</div>'
-    +'<div id="ds-flow-time" style="font-size:28px;color:#c9a96e;font-weight:700;font-family:\'DM Mono\',monospace;margin-bottom:10px">'+dsMMSS(DS_FLOW.left)+'</div>'
+    +'<div id="ds-flow-time" style="font-size:28px;color:#c9a96e;font-weight:700;font-family:\'DM Sans\',system-ui,-apple-system,\'Segoe UI\',sans-serif;margin-bottom:10px">'+dsMMSS(DS_FLOW.left)+'</div>'
     +'<div style="display:flex;gap:8px">'
     +'<button id="ds-flow-pause" onclick="dsFlowPause()" style="flex:1;padding:10px;border-radius:10px;border:1px solid #c9a96e55;background:transparent;color:#c9a96e;font-weight:700;font-size:12px;cursor:pointer">'+(DS_FLOW.paused?'\u25B6 Resume':'\u23F8 Pause')+'</button>'
     +'<button onclick="dsFlowSkip()" style="flex:1;padding:10px;border-radius:10px;border:1px solid #ffffff2a;background:transparent;color:#aaa;font-weight:700;font-size:12px;cursor:pointer">\u23ED Skip</button>'
@@ -4820,9 +4820,9 @@ function dsHiddenPanelHtml(sk){
   var rows=hid.map(function(id){
     var nm=id, mv=(DS_SESSIONS[sk]&&DS_SESSIONS[sk].moves)||[];
     for(var i=0;i<mv.length;i++){ if(mv[i]&&mv[i].id===id){ nm=mv[i].name; break; } }
-    return '<div style="display:flex;justify-content:space-between;align-items:center;gap:8px;padding:6px 0;border-top:1px solid #1e1e35"><span style="font-size:12px;color:#aaa;min-width:0">'+String(nm).replace(/</g,'&lt;')+'</span><button onclick="dsRestoreMove(\''+sk+'\',\''+id+'\')" style="flex-shrink:0;border:1px solid #5eead440;background:transparent;color:#5eead4;font-size:11px;padding:4px 10px;border-radius:10px;cursor:pointer">Restore</button></div>';
+    return '<div style="display:flex;justify-content:space-between;align-items:center;gap:8px;padding:6px 0;border-top:1px solid #2c2c2e"><span style="font-size:12px;color:#aaa;min-width:0">'+String(nm).replace(/</g,'&lt;')+'</span><button onclick="dsRestoreMove(\''+sk+'\',\''+id+'\')" style="flex-shrink:0;border:1px solid #6fcf9740;background:transparent;color:#6fcf97;font-size:11px;padding:4px 10px;border-radius:10px;cursor:pointer">Restore</button></div>';
   }).join('');
-  return '<details style="margin:0 0 14px;padding:10px 14px;border:1px solid #ffffff1a;border-radius:12px"><summary style="font-size:12px;color:#8b8b9c;cursor:pointer;font-family:\'DM Mono\',monospace">'+hid.length+' removed from '+DS_DAYLABEL[sk]+' — tap to restore</summary><div style="margin-top:8px">'+rows
+  return '<details style="margin:0 0 14px;padding:10px 14px;border:1px solid #ffffff1a;border-radius:12px"><summary style="font-size:12px;color:#8b8b9c;cursor:pointer;font-family:\'DM Sans\',system-ui,-apple-system,\'Segoe UI\',sans-serif">'+hid.length+' removed from '+DS_DAYLABEL[sk]+' — tap to restore</summary><div style="margin-top:8px">'+rows
     +'<button onclick="dsRestoreAllMoves(\''+sk+'\')" style="width:100%;margin-top:8px;padding:9px;border-radius:10px;border:1px solid #ffffff2a;background:transparent;color:#aaa;font-size:12px;cursor:pointer">Restore all</button></div></details>';
 }
 // v292: the Wednesday list used to show every pose in the library (37) even though
@@ -5315,7 +5315,7 @@ DS_DEMOS.bridge=function(){return '<svg viewBox="0 0 200 150" xmlns="http://www.
   '<line x1="30" y1="124" x2="170" y2="124" stroke="#5F5E5A" stroke-width="3" stroke-linecap="round"/>'+
   '<circle cx="50" cy="114" r="8" fill="none" stroke="#9a9d8c" stroke-width="4"/>'+
   '<polyline points="59,118 128,118 138,96 138,122" fill="none" stroke="#9a9d8c" stroke-width="5" stroke-linecap="round" stroke-linejoin="round">'+dsS(2.4,'points','59,118 128,118 138,96 138,122; 59,118 118,92 138,90 138,122; 59,118 128,118 138,96 138,122')+'</polyline>'+
-  '<line x1="72" y1="118" x2="118" y2="118" stroke="#5eead4" stroke-width="3" stroke-linecap="round" opacity="0.9">'+dsS(2.4,'y1','118;100;118')+dsS(2.4,'y2','118;95;118')+'</line>'+
+  '<line x1="72" y1="118" x2="118" y2="118" stroke="#6fcf97" stroke-width="3" stroke-linecap="round" opacity="0.9">'+dsS(2.4,'y1','118;100;118')+dsS(2.4,'y2','118;95;118')+'</line>'+
   '</svg>';};
 DS_DEMOS.deadhang=function(){return '<svg viewBox="0 0 200 150" xmlns="http://www.w3.org/2000/svg">'+
   '<line x1="45" y1="26" x2="155" y2="26" stroke="#5F5E5A" stroke-width="5" stroke-linecap="round"/>'+
@@ -5333,7 +5333,7 @@ DS_DEMOS.clam=function(){return '<svg viewBox="0 0 200 150" xmlns="http://www.w3
   '<line x1="47" y1="106" x2="102" y2="112" stroke="#9a9d8c" stroke-width="5" stroke-linecap="round"/>'+
   '<polyline points="102,112 132,112 124,126" fill="none" stroke="#9a9d8c" stroke-width="5" stroke-linecap="round" stroke-linejoin="round"/>'+
   '<polyline points="102,110 132,108 124,124" fill="none" stroke="#9a9d8c" stroke-width="5" stroke-linecap="round" stroke-linejoin="round">'+dsS(2.4,'points','102,110 132,108 124,124; 102,110 122,80 124,124; 102,110 132,108 124,124')+'</polyline>'+
-  '<line x1="130" y1="110" x2="126" y2="106" stroke="#5eead4" stroke-width="3" stroke-linecap="round">'+dsS(2.4,'x2','126;122;126')+dsS(2.4,'y2','106;84;106')+'</line>'+
+  '<line x1="130" y1="110" x2="126" y2="106" stroke="#6fcf97" stroke-width="3" stroke-linecap="round">'+dsS(2.4,'x2','126;122;126')+dsS(2.4,'y2','106;84;106')+'</line>'+
   '</svg>';};
 DS_DEMOS.child=function(){return '<svg viewBox="0 0 200 150" xmlns="http://www.w3.org/2000/svg">'+
   '<line x1="25" y1="126" x2="175" y2="126" stroke="#5F5E5A" stroke-width="3" stroke-linecap="round"/>'+
@@ -5373,7 +5373,7 @@ DS_DEMOS.curl=function(){return '<svg viewBox="0 0 200 150" xmlns="http://www.w3
   '<line x1="99" y1="50" x2="120" y2="70" stroke="#9a9d8c" stroke-width="5" stroke-linecap="round"/>'+
   '<line x1="120" y1="70" x2="128" y2="102" stroke="#9a9d8c" stroke-width="5" stroke-linecap="round" transform="rotate(0 120 70)">'+
   '<animateTransform attributeName="transform" type="rotate" values="0 120 70;-118 120 70;0 120 70" keyTimes="0;0.5;1" dur="2.6s" repeatCount="indefinite" calcMode="spline" keySplines="0.4 0 0.2 1;0.4 0 0.2 1"/></line>'+
-  '<line x1="132" y1="124" x2="128" y2="102" stroke="#5eead4" stroke-width="3" stroke-linecap="round" opacity="0.9">'+
+  '<line x1="132" y1="124" x2="128" y2="102" stroke="#6fcf97" stroke-width="3" stroke-linecap="round" opacity="0.9">'+
   '<animate attributeName="x2" values="128;114;128" keyTimes="0;0.5;1" dur="2.6s" repeatCount="indefinite" calcMode="spline" keySplines="0.4 0 0.2 1;0.4 0 0.2 1"/>'+
   '<animate attributeName="y2" values="102;54;102" keyTimes="0;0.5;1" dur="2.6s" repeatCount="indefinite" calcMode="spline" keySplines="0.4 0 0.2 1;0.4 0 0.2 1"/></line>'+
   '</svg>';};
@@ -6038,7 +6038,7 @@ function dsPlanEditorOpen(){
   var ov=document.getElementById('ds-pe-overlay');
   if(!ov){
     ov=document.createElement('div'); ov.id='ds-pe-overlay';
-    ov.style.cssText='display:none;position:fixed;inset:0;background:#0d0d1a;z-index:9999;flex-direction:column;overflow-y:auto;-webkit-overflow-scrolling:touch';
+    ov.style.cssText='display:none;position:fixed;inset:0;background:#1a1a1c;z-index:9999;flex-direction:column;overflow-y:auto;-webkit-overflow-scrolling:touch';
     document.body.appendChild(ov);
   }
   ov.style.display='flex'; peRender(); ov.scrollTop=0;
@@ -6109,7 +6109,7 @@ function peLibListHtml(){
   var list=DS_GYM_LIBRARY.filter(function(m){ return !q || (m.name+' '+m.target+' '+m.slot+' '+m.equip).toLowerCase().indexOf(q)>=0; });
   if(!list.length) return '<div style="color:#8b8b9c;font-size:12px;padding:8px 0">No matches \u2014 use "+ Blank Exercise" instead.</div>';
   return list.map(function(m){
-    return '<div class="row" style="cursor:pointer" onclick="peAddFromLib(\''+m.id+'\')"><div style="flex:1;min-width:0"><div class="row-name">'+peEsc(m.name)+'</div><div class="row-sub">'+peEsc(m.target)+' \u00b7 '+peEsc(m.equip)+'</div></div><div style="color:#5eead4;font-size:18px">+</div></div>';
+    return '<div class="row" style="cursor:pointer" onclick="peAddFromLib(\''+m.id+'\')"><div style="flex:1;min-width:0"><div class="row-name">'+peEsc(m.name)+'</div><div class="row-sub">'+peEsc(m.target)+' \u00b7 '+peEsc(m.equip)+'</div></div><div style="color:#6fcf97;font-size:18px">+</div></div>';
   }).join('');
 }
 function peInp(i,k,val,ph,type){
@@ -6130,18 +6130,18 @@ function peMoveHtml(m,i,n){
       +'<div class="rlbl" style="margin-top:0">Name</div>'+peInp(i,'name',m.name,'e.g. Leg Press')
       +'<div class="rlbl">Prescription shown</div>'+peInp(i,'rx',m.rx,'e.g. 3×8–12')
       +'<div class="rlbl">How it\u2019s logged</div>'
-      +'<select onchange="peField('+i+',\'log\',this.value)" style="width:100%;margin-bottom:6px;background:#1a1a2e;border:1px solid #2a2a45;border-radius:10px;padding:10px 12px;color:#f0f0f0;font-size:13px">'
+      +'<select onchange="peField('+i+',\'log\',this.value)" style="width:100%;margin-bottom:6px;background:#232325;border:1px solid #38383a;border-radius:10px;padding:10px 12px;color:#f0f0f0;font-size:13px">'
       +[['setsreps','Sets × reps × weight'],['time','Timed hold / interval'],['cardio','Cardio minutes'],['done','Just check it off']].map(function(o){ return '<option value="'+o[0]+'"'+(m.log===o[0]?' selected':'')+'>'+o[1]+'</option>'; }).join('')+'</select>';
     if(m.log==='setsreps') h+='<div class="rlbl">Sets</div>'+peInp(i,'sets',m.sets,'3','number');
     if(m.log==='time') h+='<div class="rlbl">Seconds per set</div>'+peInp(i,'secs',m.secs,'40','number');
     if(m.log==='cardio') h+='<div class="g2"><div><div class="rlbl">kcal / min</div>'+peInp(i,'perMin',m.perMin,'8','number')+'</div><div><div class="rlbl">Default minutes</div>'+peInp(i,'defMin',m.defMin,'20','number')+'</div></div>';
     h+='<div class="g2"><div><div class="rlbl">Muscle group label</div>'+peInp(i,'slot',m.slot,'Horizontal Push')+'</div><div><div class="rlbl">Target</div>'+peInp(i,'target',m.target,'Chest')+'</div></div>'
       +'<div class="g2"><div><div class="rlbl">Equipment</div>'+peInp(i,'equip',m.equip,'Dumbbells')+'</div><div><div class="rlbl">Est. calories</div>'+peInp(i,'cal',m.cal,'30','number')+'</div></div>'
-      +'<div class="rlbl">Coaching cue</div><textarea oninput="peField('+i+',\'cue\',this.value)" rows="3" style="width:100%;margin-bottom:6px;font-size:13px;background:#1a1a2e;border:1px solid #2a2a45;border-radius:10px;padding:10px 12px;color:#f0f0f0;box-sizing:border-box">'+peEsc(m.cue||'')+'</textarea>'
+      +'<div class="rlbl">Coaching cue</div><textarea oninput="peField('+i+',\'cue\',this.value)" rows="3" style="width:100%;margin-bottom:6px;font-size:13px;background:#232325;border:1px solid #38383a;border-radius:10px;padding:10px 12px;color:#f0f0f0;box-sizing:border-box">'+peEsc(m.cue||'')+'</textarea>'
       +'<div class="rlbl">Muscles worked <span style="color:#8b8b9c">(tap: off \u2192 main \u2192 ½ secondary)</span></div><div style="display:flex;flex-wrap:wrap;gap:6px;margin:4px 0 10px">'
       +DS_MV_ORDER.map(function(mu){ var v=w[mu]||0;
-        var st=v===1?'background:#5eead4;color:#0d0d1a;border-color:#5eead4':(v?'background:#5eead433;color:#5eead4;border-color:#5eead4':'background:transparent;color:#888;border-color:#2a2a45');
-        return '<button onclick="peMuscle('+i+',\''+mu+'\')" style="padding:6px 10px;border-radius:14px;border:1px solid;font-size:11px;font-family:\'DM Mono\',monospace;'+st+'">'+mu+(v&&v<1?' ½':'')+'</button>'; }).join('')
+        var st=v===1?'background:#6fcf97;color:#1a1a1c;border-color:#6fcf97':(v?'background:#6fcf9733;color:#6fcf97;border-color:#6fcf97':'background:transparent;color:#888;border-color:#38383a');
+        return '<button onclick="peMuscle('+i+',\''+mu+'\')" style="padding:6px 10px;border-radius:14px;border:1px solid;font-size:11px;font-family:\'DM Sans\',system-ui,-apple-system,\'Segoe UI\',sans-serif;'+st+'">'+mu+(v&&v<1?' ½':'')+'</button>'; }).join('')
       +'</div><button class="bs bfull" style="color:#f87171;border-color:#f8717155" onclick="peDelete('+i+')">\u2715 Remove exercise</button></div>';
   }
   return h+'</div>';
@@ -6149,14 +6149,14 @@ function peMoveHtml(m,i,n){
 function peRender(){
   var ov=document.getElementById('ds-pe-overlay'); if(!ov||!PE) return;
   var sy=ov.scrollTop;
-  var h='<div style="position:sticky;top:0;background:#0d0d1a;border-bottom:1px solid #1e1e35;padding:12px 16px;display:flex;justify-content:space-between;align-items:center;z-index:2;gap:8px">'
+  var h='<div style="position:sticky;top:0;background:#1a1a1c;border-bottom:1px solid #2c2c2e;padding:12px 16px;display:flex;justify-content:space-between;align-items:center;z-index:2;gap:8px">'
     +'<button class="bs" onclick="dsPlanEditorClose()">\u2715 Cancel</button>'
     +'<div style="font-size:15px;font-weight:800;color:#f0f0f0">\uD83D\uDDD3\uFE0F Edit Plan</div>'
     +'<button class="bp" onclick="peSave()">Save</button></div>'
     +'<div style="padding:14px 16px 60px;max-width:560px;margin:0 auto;width:100%;box-sizing:border-box">'
     +'<div style="display:flex;gap:6px;overflow-x:auto;padding-bottom:6px;margin-bottom:12px">'
     +PE_DAYS.map(function(d){ var on=d===PE_DAY, rest=!PE[d]||!(PE[d].moves||[]).length;
-      return '<button onclick="peSetDay(\''+d+'\')" style="flex-shrink:0;padding:8px 12px;border-radius:14px;font-size:12px;font-family:\'DM Mono\',monospace;border:1px solid '+(on?'#5eead4':'#2a2a45')+';background:'+(on?'#5eead422':'transparent')+';color:'+(on?'#5eead4':(rest?'#555':'#ccc'))+'">'+PE_DAYNAME[d].slice(0,3)+(rest?' \u00b7 rest':'')+'</button>'; }).join('')
+      return '<button onclick="peSetDay(\''+d+'\')" style="flex-shrink:0;padding:8px 12px;border-radius:14px;font-size:12px;font-family:\'DM Sans\',system-ui,-apple-system,\'Segoe UI\',sans-serif;border:1px solid '+(on?'#6fcf97':'#38383a')+';background:'+(on?'#6fcf9722':'transparent')+';color:'+(on?'#6fcf97':(rest?'#555':'#ccc'))+'">'+PE_DAYNAME[d].slice(0,3)+(rest?' \u00b7 rest':'')+'</button>'; }).join('')
     +'</div>';
   if(peIsRest()){
     h+='<div class="card" style="text-align:center;color:#aaa;font-size:13px">'+PE_DAYNAME[PE_DAY]+' is a rest day.<br><br><button class="bp" onclick="peToggleRest()">+ Make it a training day</button></div>';
@@ -6165,7 +6165,7 @@ function peRender(){
     h+='<div class="card" style="margin-bottom:12px"><div class="rlbl" style="margin-top:0">Session title</div>'
       +'<input value="'+peEsc(s.title)+'" oninput="peDayField(\'title\',this.value)" placeholder="e.g. Upper Push" style="margin-bottom:6px"/>'
       +'<div class="rlbl">Subtitle</div><input value="'+peEsc(s.sub)+'" oninput="peDayField(\'sub\',this.value)" placeholder="e.g. Chest · Shoulders · Triceps" style="margin-bottom:6px"/>'
-      +'<div class="rlbl">Calorie day type</div><select onchange="peSetDayType(this.value)" style="width:100%;background:#1a1a2e;border:1px solid #2a2a45;border-radius:10px;padding:10px 12px;color:#f0f0f0;font-size:13px">'
+      +'<div class="rlbl">Calorie day type</div><select onchange="peSetDayType(this.value)" style="width:100%;background:#232325;border:1px solid #38383a;border-radius:10px;padding:10px 12px;color:#f0f0f0;font-size:13px">'
       +[['','Auto (training day)'],['active','Lift / training day'],['recovery','Active recovery'],['ride','Long cardio day'],['rest','Rest day']].map(function(o){ return '<option value="'+o[0]+'"'+((s.dayType||'')===o[0]?' selected':'')+'>'+o[1]+'</option>'; }).join('')+'</select>'
       +'<button class="bs bfull" style="margin-top:10px" onclick="peToggleRest()">Make this a rest day</button></div>'
       +'<div class="te-section-hdr">Exercises ('+n+')</div>'
@@ -6177,7 +6177,7 @@ function peRender(){
   }
   h+='<div class="te-section-hdr">Plan Options</div><div class="card" style="font-size:12px;color:#aaa;line-height:1.6">'
     +'<label style="display:flex;justify-content:space-between;align-items:center;gap:10px"><span>Days not in this plan are rest days</span>'
-    +'<input type="checkbox" '+(PE.replace===true?'checked ':'')+'onchange="PE.replace=this.checked" style="width:20px;height:20px;accent-color:#5eead4"/></label>'
+    +'<input type="checkbox" '+(PE.replace===true?'checked ':'')+'onchange="PE.replace=this.checked" style="width:20px;height:20px;accent-color:#6fcf97"/></label>'
     +'<div style="color:#8b8b9c;font-size:11px;margin-top:4px">Off = empty days fall back to the app\u2019s built-in sessions.</div>'
     +'<button class="bs bfull" style="margin-top:10px" onclick="peExport()">\u2B07 Download this plan as JSON (backup)</button></div></div>';
   ov.innerHTML=h;
@@ -6413,7 +6413,7 @@ function renderFruitGuide(targetId){
   var t=fruitTipOfDay();
   el.innerHTML='<div class="card-title" style="margin-bottom:8px">'+t.emoji+' Fruit Tip of the Day</div>'+
     '<div style="font-size:12px;color:#9a9d8c;line-height:1.5;margin-bottom:10px"><strong style="color:#f0f0f0">'+t.name+':</strong> '+t.tip+'</div>'+
-    '<details><summary style="font-size:11px;color:#5eead4;cursor:pointer;font-family:\'DM Mono\',monospace">See all fruit picks</summary>'+
+    '<details><summary style="font-size:11px;color:#6fcf97;cursor:pointer;font-family:\'DM Sans\',system-ui,-apple-system,\'Segoe UI\',sans-serif">See all fruit picks</summary>'+
     '<div style="margin-top:8px;display:flex;flex-direction:column;gap:6px">'+
     FRUIT_TIPS.map(function(f){return '<div style="font-size:11px;color:#9a9d8c;line-height:1.4">'+f.emoji+' <strong style="color:#ccc">'+f.name+':</strong> '+f.tip+'</div>';}).join("")+
     '</div></details>';
@@ -6428,7 +6428,7 @@ function renderVegGuide(targetId){
   var t=vegTipOfDay();
   el.innerHTML='<div class="card-title" style="margin-bottom:8px">'+t.emoji+' Vegetable Tip of the Day</div>'+
     '<div style="font-size:12px;color:#9a9d8c;line-height:1.5;margin-bottom:10px"><strong style="color:#f0f0f0">'+t.name+':</strong> '+t.tip+'</div>'+
-    '<details><summary style="font-size:11px;color:#5eead4;cursor:pointer;font-family:\'DM Mono\',monospace">See all vegetable picks</summary>'+
+    '<details><summary style="font-size:11px;color:#6fcf97;cursor:pointer;font-family:\'DM Sans\',system-ui,-apple-system,\'Segoe UI\',sans-serif">See all vegetable picks</summary>'+
     '<div style="margin-top:8px;display:flex;flex-direction:column;gap:6px">'+
     VEG_TIPS.map(function(f){return '<div style="font-size:11px;color:#9a9d8c;line-height:1.4">'+f.emoji+' <strong style="color:#ccc">'+f.name+':</strong> '+f.tip+'</div>';}).join("")+
     '</div></details>';
@@ -6443,7 +6443,7 @@ function renderNutGuide(targetId){
   var t=nutTipOfDay();
   el.innerHTML='<div class="card-title" style="margin-bottom:8px">'+t.emoji+' Nut Tip of the Day</div>'+
     '<div style="font-size:12px;color:#9a9d8c;line-height:1.5;margin-bottom:10px"><strong style="color:#f0f0f0">'+t.name+':</strong> '+t.tip+'</div>'+
-    '<details><summary style="font-size:11px;color:#5eead4;cursor:pointer;font-family:\'DM Mono\',monospace">See all nut picks</summary>'+
+    '<details><summary style="font-size:11px;color:#6fcf97;cursor:pointer;font-family:\'DM Sans\',system-ui,-apple-system,\'Segoe UI\',sans-serif">See all nut picks</summary>'+
     '<div style="margin-top:8px;display:flex;flex-direction:column;gap:6px">'+
     NUT_TIPS.map(function(f){return '<div style="font-size:11px;color:#9a9d8c;line-height:1.4">'+f.emoji+' <strong style="color:#ccc">'+f.name+':</strong> '+f.tip+'</div>';}).join("")+
     '</div></details>';
@@ -6458,7 +6458,7 @@ function renderMythGuide(targetId){
   var t=mythTipOfDay();
   el.innerHTML='<div class="card-title" style="margin-bottom:8px">'+t.emoji+' Nutrition Myth of the Day</div>'+
     '<div style="font-size:12px;color:#9a9d8c;line-height:1.5;margin-bottom:10px"><strong style="color:#f0f0f0">'+t.name+':</strong> '+t.tip+'</div>'+
-    '<details><summary style="font-size:11px;color:#5eead4;cursor:pointer;font-family:\'DM Mono\',monospace">See all myths</summary>'+
+    '<details><summary style="font-size:11px;color:#6fcf97;cursor:pointer;font-family:\'DM Sans\',system-ui,-apple-system,\'Segoe UI\',sans-serif">See all myths</summary>'+
     '<div style="margin-top:8px;display:flex;flex-direction:column;gap:6px">'+
     MYTH_TIPS.map(function(f){return '<div style="font-size:11px;color:#9a9d8c;line-height:1.4">'+f.emoji+' <strong style="color:#ccc">'+f.name+':</strong> '+f.tip+'</div>';}).join("")+
     '</div></details>';
@@ -6483,7 +6483,7 @@ function renderWowGuide(targetId){
   var el=document.getElementById(targetId||"meals-wow-guide"); if(!el) return;
   function rows(a,c){ return a.map(function(x){return '<div style="font-size:12px;color:#9a9d8c;line-height:1.5;margin-top:6px"><strong style="color:'+c+'">'+x.n+':</strong> '+x.t+'</div>';}).join(""); }
   el.innerHTML =
-    '<div class="card" style="border-left:4px solid #5eead4">'+
+    '<div class="card" style="border-left:4px solid #6fcf97">'+
       '<div class="card-title">Word of Wisdom <span style="font-size:11px;color:#888;font-weight:400">— D&amp;C 89</span></div>'+
       '<div style="font-size:12px;color:#9a9d8c;line-height:1.5;margin-top:4px">A health code from the Church of Jesus Christ of Latter-day Saints. Every meal idea, drink suggestion, and grocery item in this app is built to fit it.</div>'+
     '</div>'+
@@ -6493,7 +6493,7 @@ function renderWowGuide(targetId){
       '<div style="font-size:12px;color:#9a9d8c;line-height:1.5;margin-top:6px">Your ~170g protein target does not require heavy meat. Spreading it across eggs, Greek yogurt, cottage cheese, milk, beans, lentils, tofu, tuna, and tilapia, with chicken or lean beef at one or two meals, keeps you inside the guidance. Use the <b>meat-light</b> filter under Meal Ideas to see options with no poultry, beef, pork, or deli meat.</div>'+
       '<div style="font-size:12px;color:#9a9d8c;line-height:1.5;margin-top:6px">The scripture also mentions eating meat more in winter or in times of cold. Some members follow that more closely than others, so how you apply it in colder months is up to you.</div>'+
     '</div>'+
-    '<div class="card" style="margin-top:10px;border-left:4px solid #5eead4"><div class="card-title">Drinks that fit</div>'+
+    '<div class="card" style="margin-top:10px;border-left:4px solid #6fcf97"><div class="card-title">Drinks that fit</div>'+
       '<div style="margin-top:6px;display:flex;flex-direction:column;gap:5px">'+WOW_POINTS.drinks.map(function(d){return '<div style="font-size:12px;color:#9a9d8c;line-height:1.4">• '+d+'</div>';}).join("")+'</div>'+
       '<div style="font-size:12px;color:#9a9d8c;line-height:1.5;margin-top:8px">The Church names coffee and tea specifically and does not list other caffeine sources, so whether to use caffeine from elsewhere (and before training) is a personal decision. See the Caffeine card under Supplements.</div>'+
     '</div>'+
@@ -6556,7 +6556,7 @@ function renderGrocery(targetId){
   if(cu.length) body += '<div style="font-size:12px;font-weight:700;letter-spacing:.08em;text-transform:uppercase;color:#9a9d8c;margin:14px 0 2px">Added by you</div>'+cu.map(function(n){ return row(n,grKey(n),true); }).join("");
   el.innerHTML =
     '<div class="card">'+
-      '<div style="font-size:11px;color:#888;font-family:\'DM Mono\',monospace;margin-bottom:10px">Weekly staples for a family of five that fit the Word of Wisdom and your meal ideas. Check items off as you shop; your checks stay on this device.</div>'+
+      '<div style="font-size:11px;color:#888;font-family:\'DM Sans\',system-ui,-apple-system,\'Segoe UI\',sans-serif;margin-bottom:10px">Weekly staples for a family of five that fit the Word of Wisdom and your meal ideas. Check items off as you shop; your checks stay on this device.</div>'+
       '<div style="display:flex;gap:8px;flex-wrap:wrap;align-items:center;margin-bottom:6px">'+
         '<span class="tag" style="background:#4ade8016;color:#4ade80;border:1px solid #4ade8040">'+done+' / '+total+' checked</span>'+
         '<button class="bs" id="gr-copy-btn" onclick="grCopy()">Copy unchecked</button>'+
@@ -6647,7 +6647,7 @@ function rlCard(r){
   return '<details class="card" style="margin-bottom:8px"><summary style="cursor:pointer;list-style:none">'+
     '<div style="display:flex;justify-content:space-between;gap:10px;align-items:flex-start">'+
       '<div><div class="card-title" style="margin-bottom:2px">'+esc(r.name)+'</div>'+
-      '<div style="font-size:11px;color:#9a9d8c;font-family:\'DM Mono\',monospace">'+r.cal+' cal · '+r.protein+'P · '+r.fat+'F · '+r.cr+(r.net?' net C':'C')+(r.fiber!=null&&r.src!=='plan'?' · ~'+r.fiber+' fiber':'')+(r.per?' · '+esc(r.per):'')+'</div></div>'+
+      '<div style="font-size:11px;color:#9a9d8c;font-family:\'DM Sans\',system-ui,-apple-system,\'Segoe UI\',sans-serif">'+r.cal+' cal · '+r.protein+'P · '+r.fat+'F · '+r.cr+(r.net?' net C':'C')+(r.fiber!=null&&r.src!=='plan'?' · ~'+r.fiber+' fiber':'')+(r.per?' · '+esc(r.per):'')+'</div></div>'+
       '<span style="color:#888;font-size:12px;flex-shrink:0">▸</span></div></summary>'+
     '<div style="margin-top:10px;font-size:12px;line-height:1.55;color:#ccc">'+
       '<div style="color:#9a9d8c;font-style:italic;margin-bottom:8px">'+esc(r.why)+'</div>'+
@@ -6656,11 +6656,11 @@ function rlCard(r){
       (r.famIng?'<div style="font-weight:700;margin-bottom:2px">Ingredients · weekend, whole family (5)</div><ul style="margin:0 0 8px 18px;padding:0">'+r.famIng.map(function(i){return '<li>'+esc(i)+'</li>';}).join("")+'</ul>':'')+
       '<div style="font-weight:700;margin-bottom:2px">Directions</div><ol style="margin:0 0 8px 18px;padding:0">'+r.steps.map(function(s){return '<li>'+esc(s)+'</li>';}).join("")+'</ol>'+
       (r.serve?'<div style="margin-bottom:6px"><b>Serve with:</b> '+esc(r.serve)+'</div>':'')+
-      (r.family?'<div style="margin-bottom:6px;color:#5eead4"><b>Family:</b> '+esc(r.family)+'</div>':'')+
+      (r.family?'<div style="margin-bottom:6px;color:#6fcf97"><b>Family:</b> '+esc(r.family)+'</div>':'')+
       (r.picky?'<div style="margin-bottom:6px;color:#9a9d8c"><b>Picky plate:</b> '+esc(r.picky)+'</div>':'')+
-      (r.me?'<div class="owner-only" style="margin:8px 0;padding:8px 10px;border:1px solid #5eead433;border-radius:8px;background:#5eead40a">'+
-        '<div style="font-weight:700;color:#5eead4;margin-bottom:2px">Your portion</div>'+
-        '<div style="font-size:11px;color:#9a9d8c;font-family:\'DM Mono\',monospace;margin-bottom:4px">'+r.me.cal+' cal · '+r.me.protein+'P · '+r.me.carbs+'C · '+r.me.fat+'F · '+r.me.fiber+' fiber</div>'+
+      (r.me?'<div class="owner-only" style="margin:8px 0;padding:8px 10px;border:1px solid #6fcf9733;border-radius:8px;background:#6fcf970a">'+
+        '<div style="font-weight:700;color:#6fcf97;margin-bottom:2px">Your portion</div>'+
+        '<div style="font-size:11px;color:#9a9d8c;font-family:\'DM Sans\',system-ui,-apple-system,\'Segoe UI\',sans-serif;margin-bottom:4px">'+r.me.cal+' cal · '+r.me.protein+'P · '+r.me.carbs+'C · '+r.me.fat+'F · '+r.me.fiber+' fiber</div>'+
         '<ul style="margin:0 0 6px 18px;padding:0">'+r.me.items.map(function(i){return '<li>'+esc(i)+'</li>';}).join("")+'</ul>'+
         '<button class="bs" onclick="rlLog(\''+r.id+'\',1)">Log my portion</button></div>':'')+
       (r.src==='plan'?'':'<button class="bs" onclick="rlLog(\''+r.id+'\')">Log book serving</button>')+
@@ -6806,7 +6806,7 @@ function mpTopups(gap){
 }
 function mpStatLine(s,goal){
   return '<span style="color:#d8d8d0">'+s.cal+'</span>'+(goal?'<span style="color:#888"> / '+goal+'</span>':'')+' kcal · '+
-    '<span style="color:#5eead4">'+s.protein+'g P</span> · '+s.carbs+'g C · '+s.fat+'g F · <span style="color:#4ade80">'+s.fiber+'g fiber</span>';
+    '<span style="color:#6fcf97">'+s.protein+'g P</span> · '+s.carbs+'g C · '+s.fat+'g F · <span style="color:#4ade80">'+s.fiber+'g fiber</span>';
 }
 function mpRenderToday(){
   var el=document.getElementById("mp-today-card"); if(!el) return;
@@ -6822,7 +6822,7 @@ function mpRenderToday(){
       '<div style="display:flex;justify-content:space-between;align-items:center;gap:8px">'+
         '<div style="min-width:0"><div style="font-size:11px;color:#9a9d8c;text-transform:uppercase;letter-spacing:.06em">'+x.slot+(x.swapped?' · swapped':'')+'</div>'+
         '<div style="font-size:14px;color:#e8e8e0;font-weight:600">'+m.name+'</div>'+
-        '<div style="font-size:11px;color:#888">'+am.cal+' kcal · '+am.protein+'g P · '+am.fiber+'g fiber'+(am.cut.length?' <span style="color:#5eead4">· trimmed '+(m.cal-am.cal)+'</span>':'')+'</div>'+
+        '<div style="font-size:11px;color:#888">'+am.cal+' kcal · '+am.protein+'g P · '+am.fiber+'g fiber'+(am.cut.length?' <span style="color:#6fcf97">· trimmed '+(m.cal-am.cal)+'</span>':'')+'</div>'+
         mpPlateHtml(m,x.slot,trims,key)+'</div>'+
         (done?'<span class="tag" style="background:#4ade8022;color:#4ade80;border:1px solid #4ade8055;flex-shrink:0">✓ Logged</span>'
              :'<button class="bs" style="flex-shrink:0" onclick="mpLog(\''+m.id+'\',\''+x.slot+'\')">Log</button>')+
@@ -6843,9 +6843,9 @@ function mpRenderToday(){
   } else if(gap<-120){
     tu='<div style="margin-top:10px;font-size:12px;color:#fbbf24">Plan is '+(-gap)+' kcal over today\'s target'+(nTrim?' even with the trims above':'')+'. Tap more add-ons to skip them, or eat a smaller dinner portion.</div>';
   }
-  if(nTrim) tu='<div style="margin-top:8px;font-size:11px;color:#5eead4">Trimmed '+nTrim+' add-on'+(nTrim>1?'s':'')+' to fit your target with protein still at goal. Tap any add-on to skip it or add it back.</div>'+tu;
+  if(nTrim) tu='<div style="margin-top:8px;font-size:11px;color:#6fcf97">Trimmed '+nTrim+' add-on'+(nTrim>1?'s':'')+' to fit your target with protein still at goal. Tap any add-on to skip it or add it back.</div>'+tu;
   el.innerHTML='<div class="card-title" style="margin-bottom:2px">📋 Today\'s Meal Plan</div>'+
-    '<div style="font-size:11px;color:#888;font-family:\'DM Mono\',monospace;margin-bottom:4px">Week '+(pos.week+1)+' · '+MP_DOW[pos.day]+' · '+calGoalLabelForKey(key)+'</div>'+
+    '<div style="font-size:11px;color:#888;font-family:\'DM Sans\',system-ui,-apple-system,\'Segoe UI\',sans-serif;margin-bottom:4px">Week '+(pos.week+1)+' · '+MP_DOW[pos.day]+' · '+calGoalLabelForKey(key)+'</div>'+
     rows+
     '<div style="font-size:12px;margin-top:8px;color:#9a9d8c">Plan total: '+mpStatLine(s,goal)+'</div>'+tu;
   try{ mpRenderTomorrow(); }catch(e){ftCaught(e,'mpRenderToday');}
@@ -6869,7 +6869,7 @@ function mpRenderTomorrow(){
   }).join("");
   var din=list.filter(function(x){return x.slot==="Dinner";})[0];
   el.innerHTML='<div class="card-title" style="margin-bottom:2px">🌙 Prep for Tomorrow</div>'+
-    '<div style="font-size:11px;color:#888;font-family:\'DM Mono\',monospace;margin-bottom:4px">'+MP_DOW[pos.day]+' · Week '+(pos.week+1)+'</div>'+rows+
+    '<div style="font-size:11px;color:#888;font-family:\'DM Sans\',system-ui,-apple-system,\'Segoe UI\',sans-serif;margin-bottom:4px">'+MP_DOW[pos.day]+' · Week '+(pos.week+1)+'</div>'+rows+
     (din?'<div style="font-size:12px;color:#9a9d8c;margin-top:8px">Dinner tomorrow: <b style="color:#d8d8d0">'+din.meal.name+'</b> — thaw or marinate tonight if needed.</div>':'');
 }
 function mpSetView(w,d){ if(w!=null) mpViewWeek=w; if(d!=null) mpViewDay=d; mpRenderPlan(); }
@@ -6899,7 +6899,7 @@ function rvOpen(id,weekend){
   var h='<div class="rv-sheet"><div class="rv-top"><button class="rv-close" onclick="rvClose()" aria-label="Close">✕</button></div>'+
     '<div class="rv-title">'+esc(r.name)+'</div>'+
     (r.why?'<div class="rv-why">'+esc(r.why)+'</div>':'')+
-    ((owner&&r.me)?'<div class="rv-box"><div class="rv-h" style="color:#5eead4">Your portion · '+r.me.cal+' kcal · '+r.me.protein+'g P · '+r.me.carbs+'g C · '+r.me.fat+'g F</div><ul>'+r.me.items.map(function(i){return '<li>'+esc(i)+'</li>';}).join('')+'</ul></div>':'')+
+    ((owner&&r.me)?'<div class="rv-box"><div class="rv-h" style="color:#6fcf97">Your portion · '+r.me.cal+' kcal · '+r.me.protein+'g P · '+r.me.carbs+'g C · '+r.me.fat+'g F</div><ul>'+r.me.items.map(function(i){return '<li>'+esc(i)+'</li>';}).join('')+'</ul></div>':'')+
     ((RL_SERVES[r.id]&&!r.famIng)?'<div class="rv-serves">\ud83c\udf7d Makes: <b>'+esc(RL_SERVES[r.id])+'</b></div>':'')+
     (function(){
       var li=function(arr){ return '<ul>'+arr.map(function(i){return '<li>'+esc(i)+'</li>';}).join('')+'</ul>'; };
@@ -6937,14 +6937,14 @@ function mpRenderPlan(){
     return '<div class="card" style="margin-top:10px">'+
       '<div style="font-size:11px;color:#9a9d8c;text-transform:uppercase;letter-spacing:.06em">'+x.slot+'</div>'+
       '<div class="card-title" style="margin:2px 0 4px">'+m.name+'</div>'+
-      '<div style="font-size:11px;color:#888;margin-bottom:6px">'+am.cal+' kcal · '+am.protein+'g P · '+am.carbs+'g C · '+am.fat+'g F · '+am.fiber+'g fiber'+(am.cut.length?' <span style="color:#5eead4">· trimmed '+(m.cal-am.cal)+'</span>':'')+'</div>'+
+      '<div style="font-size:11px;color:#888;margin-bottom:6px">'+am.cal+' kcal · '+am.protein+'g P · '+am.carbs+'g C · '+am.fat+'g F · '+am.fiber+'g fiber'+(am.cut.length?' <span style="color:#6fcf97">· trimmed '+(m.cal-am.cal)+'</span>':'')+'</div>'+
       mpPlateHtml(m,x.slot,trims,null)+
       (m.family?'<div style="font-size:12px;color:#9a9d8c;line-height:1.5;margin-top:4px"><b style="color:#d8d8d0">Family:</b> '+m.family+'</div>':'')+
       (m.picky?'<div style="font-size:12px;color:#9a9d8c;line-height:1.5;margin-top:4px"><b style="color:#d8d8d0">Picky plate:</b> '+m.picky+'</div>':'')+
       mpRecipeBlock(m.id,d>=5)+
     '</div>'; }).join("");
   el.innerHTML='<div class="card">'+
-      '<div style="font-size:11px;color:#888;font-family:\'DM Mono\',monospace;margin-bottom:10px">Two-week rotation from the Recipe Library. Breakfast and dinner feed the family; weekday lunch is for you and Adri, weekend lunch for the whole family; snacks are yours. Numbers are your portion. Log meals from the Log tab.</div>'+
+      '<div style="font-size:11px;color:#888;font-family:\'DM Sans\',system-ui,-apple-system,\'Segoe UI\',sans-serif;margin-bottom:10px">Two-week rotation from the Recipe Library. Breakfast and dinner feed the family; weekday lunch is for you and Adri, weekend lunch for the whole family; snacks are yours. Numbers are your portion. Log meals from the Log tab.</div>'+
       '<div style="display:flex;gap:6px;flex-wrap:wrap;margin-bottom:8px">'+wk+'</div>'+
       '<div style="display:flex;gap:6px;flex-wrap:wrap">'+dy+'</div>'+
       '<div style="font-size:12px;color:#9a9d8c;margin-top:10px">Day total: '+mpStatLine(s,vGoal)+'</div>'+
@@ -6979,7 +6979,7 @@ function dsCustomRenderDayPicker(){
   var el=document.getElementById("ds-custom-daypicker"); if(!el) return;
   el.innerHTML=DS_ORDER.map(function(d){
     var on=!!DS_CUSTOM_DAYS[d];
-    return '<button class="bs" style="padding:8px 14px;'+(on?'background:#5eead422;border-color:#5eead4;color:#5eead4':'')+'" onclick="dsCustomToggleDay(\''+d+'\')">'+DS_DAYLABEL[d]+'</button>';
+    return '<button class="bs" style="padding:8px 14px;'+(on?'background:#6fcf9722;border-color:#6fcf97;color:#6fcf97':'')+'" onclick="dsCustomToggleDay(\''+d+'\')">'+DS_DAYLABEL[d]+'</button>';
   }).join("");
 }
 function dsCustomToggleDay(d){
@@ -6989,7 +6989,7 @@ function dsCustomToggleDay(d){
 function dsCustomRenderSelected(){
   var el=document.getElementById("ds-custom-selected"), cnt=document.getElementById("ds-custom-count");
   if(cnt) cnt.textContent=DS_CUSTOM_PICK.length?("("+DS_CUSTOM_PICK.length+")"):"";
-  if(!DS_CUSTOM_PICK.length){ el.innerHTML='<div style="text-align:center;color:#8b8b9c;font-size:12px;font-family:\'DM Mono\',monospace;padding:14px 0">No exercises picked yet — add from the library below.</div>'; return; }
+  if(!DS_CUSTOM_PICK.length){ el.innerHTML='<div style="text-align:center;color:#8b8b9c;font-size:12px;font-family:\'DM Sans\',system-ui,-apple-system,\'Segoe UI\',sans-serif;padding:14px 0">No exercises picked yet — add from the library below.</div>'; return; }
   el.innerHTML=DS_CUSTOM_PICK.map(function(id,i){
     var m=dsPickResolve(id); if(!m) return "";
     return '<div class="row"><div style="flex:1;min-width:0"><div class="row-name">'+m.name+'</div><div class="row-sub">'+(m.target||"")+(m.equip?(" · "+m.equip):"")+'</div></div>'+
@@ -7025,7 +7025,7 @@ function dsCustomRenderLibrary(){
     var _want={w:'warmup',m:'main',c:'core'}[DS_LAYOUT_SEC];
     var _n0=pool.length;
     pool=pool.filter(function(m){ var b=dsSectionBucket(m); if(b==='main'&&/^prep\b/i.test(m.slot||'')) b='warmup'; return b===_want; }); // Prep moves (bird dog, clamshell, hinge drill) count as warm-up here
-    _secNote='<div style="font-size:11px;color:#8b8b9c;font-family:\'DM Mono\',monospace;margin:4px 0 6px">Showing '+({w:'warm-up',m:'main',c:'core'}[DS_LAYOUT_SEC])+' moves only · <span style="color:#5eead4;cursor:pointer;text-decoration:underline" onclick="DS_LAYOUT_SHOWALL=true;dsCustomRenderLibrary()">show all '+_n0+'</span></div>';
+    _secNote='<div style="font-size:11px;color:#8b8b9c;font-family:\'DM Sans\',system-ui,-apple-system,\'Segoe UI\',sans-serif;margin:4px 0 6px">Showing '+({w:'warm-up',m:'main',c:'core'}[DS_LAYOUT_SEC])+' moves only · <span style="color:#6fcf97;cursor:pointer;text-decoration:underline" onclick="DS_LAYOUT_SHOWALL=true;dsCustomRenderLibrary()">show all '+_n0+'</span></div>';
   }
   if(q) pool=pool.filter(function(m){ return (m.name+" "+(m.target||"")+" "+(m.slot||"")).toLowerCase().indexOf(q)!==-1; });
   if(q && DS_CUSTOM_MODE==='today'){
@@ -7033,15 +7033,15 @@ function dsCustomRenderLibrary(){
     dsMasterPool().forEach(function(m){ (m.variants||[]).forEach(function(v,i){ if(String(v.name).toLowerCase().indexOf(q)!==-1) _vr.push({id:m.id+'#'+(i+1),name:v.name,target:m.target,equip:v.equip||m.equip,lib:0,_of:m.name}); }); });
     pool=pool.concat(_vr);
   }
-  if(!pool.length){ el.innerHTML=_secNote+'<div style="text-align:center;color:#8b8b9c;font-size:12px;font-family:\'DM Mono\',monospace;padding:14px 0">No matches.</div>'; return; }
+  if(!pool.length){ el.innerHTML=_secNote+'<div style="text-align:center;color:#8b8b9c;font-size:12px;font-family:\'DM Sans\',system-ui,-apple-system,\'Segoe UI\',sans-serif;padding:14px 0">No matches.</div>'; return; }
   var _lastGrp=null;
   el.innerHTML=_secNote+pool.map(function(m){
     var picked=DS_CUSTOM_PICK.indexOf(m.id)!==-1;
     var grp=m.lib?'Gym Exercise Ideas':'From Your Plan & Extras', hdr='';
-    if(!q && grp!==_lastGrp){ _lastGrp=grp; hdr='<div style="font-size:11px;letter-spacing:.08em;text-transform:uppercase;color:#5eead4;font-family:\'DM Mono\',monospace;margin:12px 0 4px">'+grp+'</div>'; }
+    if(!q && grp!==_lastGrp){ _lastGrp=grp; hdr='<div style="font-size:11px;letter-spacing:.08em;text-transform:uppercase;color:#6fcf97;font-family:\'DM Sans\',system-ui,-apple-system,\'Segoe UI\',sans-serif;margin:12px 0 4px">'+grp+'</div>'; }
     return hdr+'<div class="row" style="cursor:pointer" onclick="'+(picked?'dsCustomRemove':'dsCustomAdd')+'(\''+m.id+'\')">'+
       '<div style="flex:1;min-width:0"><div class="row-name">'+m.name+'</div><div class="row-sub">'+(m._of?('Variant of '+m._of+' · '):'')+(m.target||"")+(m.equip?(" · "+m.equip):"")+'</div></div>'+
-      '<div style="flex-shrink:0;font-size:18px;color:'+(picked?"#5eead4":"#555")+'">'+(picked?"✓":"+")+'</div></div>';
+      '<div style="flex-shrink:0;font-size:18px;color:'+(picked?"#6fcf97":"#555")+'">'+(picked?"✓":"+")+'</div></div>';
   }).join("");
 }
 function dsComputeActualSecs(item, st){
@@ -7205,6 +7205,22 @@ function dsLastTime(id){ var sid="sess_"+id; var local=null;
   return local ? {reps:local.reps,load:local.load,rir:local.rir} : null;
 }
 // ── PROGRESSIVE OVERLOAD SUGGESTIONS ─────────────────────────────────────
+// v537: per-set table (mockup style). Read-only view of the same data the stepper + Log set
+// button already write; the logging flow itself is unchanged.
+function dsSetTableHtml(item,lt,st,target){
+  var uni=lt&&lt.repsL!=null&&lt.repsR!=null&&lt.repsL!==''&&lt.repsR!=='';
+  var sp=function(v){ return (v==null||v==='')?[]:String(v).split('/'); };
+  var pL=uni?sp(lt.repsL):[], pR=uni?sp(lt.repsR):[], pA=lt?sp(lt.reps):[];
+  var n=Math.max(target,st.sets.length), rows='';
+  for(var i=0;i<n;i++){
+    var prev=uni?((pL[i]||'\u2013')+' / '+(pR[i]||'\u2013')):(pA[i]||'\u2013');
+    var s=st.sets[i], done=!!s, cur=done?((s.repsL!=null&&s.repsR!=null)?(s.repsL+' / '+s.repsR):s.reps):'';
+    rows+='<div class="ds-strow'+(done?' done':'')+(i===st.sets.length?' next':'')+'"><span>'+(i+1)+'</span><span class="ds-stprev">'+prev+'</span><span class="ds-stcur">'+(done?cur:(i===st.sets.length?'up next':''))+'</span><span class="ds-stchk">'+(done?'\u2713':'')+'</span></div>';
+  }
+  var planned=0; st.sets.forEach(function(x){ planned+=(+x.reps||0); });
+  return '<div class="ds-settable"><div class="ds-strow ds-sthead"><span>Set</span><span>Previous</span><span>Reps</span><span>Done</span></div>'+rows
+    +'<div class="ds-stfoot"><span>'+Math.min(st.sets.length,target)+' of '+target+' sets complete</span>'+(planned?'<span class="ds-sttot">'+planned+' reps logged</span>':'')+'</div></div>';
+}
 function dsParseLastRir(lt){
   if(!lt||lt.rir==null||lt.rir==='') return null;
   var parts=(''+lt.rir).split('/').map(function(x){return x==='4+'?4:parseFloat(x);}).filter(function(x){return !isNaN(x);});
@@ -7309,7 +7325,7 @@ function dsProteinMealRowsHtml(pm){
     var v=pm[w.label]||0;
     var pct=total? (v/total*100) : 0;
     var flag = total>0 && pct>50;
-    var color = flag?'#fbbf24':'#5eead4';
+    var color = flag?'#fbbf24':'#6fcf97';
     return '<div style="display:flex;align-items:center;gap:8px;margin-bottom:6px">'
       +'<div style="width:78px;font-size:11px;color:#ccc;flex:0 0 auto">'+w.label+'</div>'
       +'<div style="flex:1;height:8px;background:#ffffff10;border-radius:4px;overflow:hidden"><div style="width:'+Math.min(pct,100)+'%;height:100%;background:'+color+'"></div></div>'
@@ -7320,7 +7336,7 @@ function dsProteinMealRowsHtml(pm){
       var maxW=DS_MEAL_WINDOWS.reduce(function(a,w){return (pm[w.label]||0)>(pm[a.label]||0)?w:a;},DS_MEAL_WINDOWS[0]);
       var maxPct = pm[maxW.label]/total*100;
       if(maxPct>50) return '<div style="font-size:11px;color:#fbbf24;margin-top:6px">'+Math.round(maxPct)+'% of today\u2019s protein is in '+maxW.label+' \u2014 spreading into 3\u20134 doses improves the muscle-protein-synthesis response vs back-loading it into one meal</div>';
-      return '<div style="font-size:11px;color:#5eead4;margin-top:6px">Protein looks reasonably spread across meals today</div>';
+      return '<div style="font-size:11px;color:#6fcf97;margin-top:6px">Protein looks reasonably spread across meals today</div>';
     })() : '<div style="font-size:11px;color:#888;margin-top:6px">No food logged yet today</div>');
 }
 function dsRenderProteinMeal(){
@@ -7358,7 +7374,7 @@ function dsRenderMuscleVolume(){
     var missing=flagged.filter(function(r){return !r.covered;});
     var scheduled=flagged.filter(function(r){return r.covered;});
     if(!flagged.length){
-      naHost.innerHTML='<div class="card" style="border:1px solid #5eead440"><div style="font-size:12px;font-weight:700;color:#5eead4">\u2713 Every muscle is at or above its minimum this week</div></div>';
+      naHost.innerHTML='<div class="card" style="border:1px solid #6fcf9740"><div style="font-size:12px;font-weight:700;color:#6fcf97">\u2713 Every muscle is at or above its minimum this week</div></div>';
     } else {
       var h='';
       if(missing.length){
@@ -7475,7 +7491,7 @@ function dsPic(panels,notes){
     if(p.band2) s+='<path d="'+path(p.band2)+'" fill="none" stroke="#2dd4a7" stroke-width="'+(p.bw||3)+'" stroke-linecap="round" stroke-linejoin="round"/>';
     if(p.anchor) s+='<rect x="'+(p.anchor[0]-9)+'" y="'+p.anchor[1]+'" width="18" height="5" rx="2" fill="#2dd4a7"/>';
     if(p.hand) s+='<circle cx="'+p.hand[0]+'" cy="'+p.hand[1]+'" r="5" fill="#ff8a5b"/>';
-    if(p.elbow) s+='<circle cx="'+p.elbow[0]+'" cy="'+p.elbow[1]+'" r="3.5" fill="#1a1a2e" stroke="#ff8a5b" stroke-width="2"/>';
+    if(p.elbow) s+='<circle cx="'+p.elbow[0]+'" cy="'+p.elbow[1]+'" r="3.5" fill="#232325" stroke="#ff8a5b" stroke-width="2"/>';
     if(!_th){
       /* v377 auto label placement: nudge any tag/label that would sit on the body, band, props or another label */
       var _ob=[];
@@ -7505,15 +7521,15 @@ function dsPic(panels,notes){
         _placed.push(best[2]); return [best[0],best[1]];
       }
       (p.tags||[]).forEach(function(t){ var q=_place(t,''); s+='<text x="'+q[0]+'" y="'+q[1]+'" fill="#2dd4a7" style="font:500 11px system-ui,sans-serif">'+t[2]+'</text>'; });
-      (p.labels||[]).forEach(function(t){ var q=_place(t,t[3]||''); s+='<text x="'+q[0]+'" y="'+q[1]+'" fill="#a8a8c0"'+(t[3]?' text-anchor="'+t[3]+'"':'')+' style="font:500 11px system-ui,sans-serif">'+t[2]+'</text>'; });
+      (p.labels||[]).forEach(function(t){ var q=_place(t,t[3]||''); s+='<text x="'+q[0]+'" y="'+q[1]+'" fill="#a8a8ad"'+(t[3]?' text-anchor="'+t[3]+'"':'')+' style="font:500 11px system-ui,sans-serif">'+t[2]+'</text>'; });
     }
   });
   if(!_th && panels[0] && panels[0].arrow){
-    s+='<defs><marker id="dsarr" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto"><path d="M2 1L8 5L2 9" fill="none" stroke="#a8a8c0" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/></marker></defs>'
-      +'<line x1="174" y1="100" x2="206" y2="100" stroke="#a8a8c0" stroke-width="1.6" marker-end="url(#dsarr)"/>'
-      +'<text x="190" y="90" text-anchor="middle" fill="#a8a8c0" style="font:500 11px system-ui,sans-serif">'+(panels[0].arrowLabel||'Curl')+'</text>';
+    s+='<defs><marker id="dsarr" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto"><path d="M2 1L8 5L2 9" fill="none" stroke="#a8a8ad" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/></marker></defs>'
+      +'<line x1="174" y1="100" x2="206" y2="100" stroke="#a8a8ad" stroke-width="1.6" marker-end="url(#dsarr)"/>'
+      +'<text x="190" y="90" text-anchor="middle" fill="#a8a8ad" style="font:500 11px system-ui,sans-serif">'+(panels[0].arrowLabel||'Curl')+'</text>';
   }
-  notes.forEach(function(n,i){ s+='<text x="8" y="'+(292+i*18)+'" fill="#a8a8c0" style="font:500 12px system-ui,sans-serif">'+n+'</text>'; });
+  notes.forEach(function(n,i){ s+='<text x="8" y="'+(292+i*18)+'" fill="#a8a8ad" style="font:500 12px system-ui,sans-serif">'+n+'</text>'; });
   return s+'</svg>';
 }
 // DS_SETUPPICS lives in data-figures.js
@@ -8347,7 +8363,7 @@ function dsRenderItem(rawItem,idx,accent){
   var idxLabel=done?'\u2713':(idx==null?'\u2022':idx);
   var _isAnchor=dsIsAnchorSet(item.id); var _isComp=dsIsCompound(item);
   var h='<div class="'+cls+(_isAnchor?' ds-anchor-card':'')+(_isComp?' ds-compound':'')+'" id="ds-move-'+item.id+'"'+(accent?' style="border-left:4px solid '+accent+'"':'')+'><div class="ds-mhead" onclick="dsToggleCard(\''+item.id+'\')">';
-  h+='<div class="ds-midx">'+idxLabel+'</div><div class="ds-minfo"><div class="ds-mname">'+dsHi(item.name,_q)+(_isAnchor?' <span class="ds-anchor-tag">\ud83c\udfaf Anchor Set</span>':'')+(dsReadyToProgress(item.id)?' <span class="ds-ready-tag" style="display:inline-block;font-size:10px;font-weight:700;color:#0b1220;background:#5eead4;border-radius:999px;padding:1px 7px;margin-left:4px;vertical-align:middle">\u25B2 Ready to progress</span>':'')+(dsNeedsPush(item.id)?' <span class="ds-push-tag">\ud83d\udd25 Push closer to failure</span>':'')+'</div>';
+  h+='<div class="ds-midx">'+idxLabel+'</div><div class="ds-minfo"><div class="ds-mname">'+dsHi(item.name,_q)+(_isAnchor?' <span class="ds-anchor-tag">\ud83c\udfaf Anchor Set</span>':'')+(dsReadyToProgress(item.id)?' <span class="ds-ready-tag" style="display:inline-block;font-size:10px;font-weight:700;color:#0b1220;background:#6fcf97;border-radius:999px;padding:1px 7px;margin-left:4px;vertical-align:middle">\u25B2 Ready to progress</span>':'')+(dsNeedsPush(item.id)?' <span class="ds-push-tag">\ud83d\udd25 Push closer to failure</span>':'')+'</div>';
   var _target=item.target||'';
   var _equip=item.equip||'';
   var _rx=item.rx||'';
@@ -8415,6 +8431,7 @@ function dsRenderItem(rawItem,idx,accent){
         _box+='<div class="ds-progline" style="font-size:11px;color:#c084fc;margin:2px 0 6px;line-height:1.4">\u21BB This week\u2019s plan: range is '+_prng.lo+'\u2013'+_prng.hi+'. The number is a minimum \u2014 keep going until you have 0\u20132 reps left, and log what you actually did.</div>';
       }
     }
+    h+=dsSetTableHtml(item,lt,st,target); // v537: Set / Previous / Reps / Done table
     var _deloadFill = dsDeloadActive() && st._load && !st._loadTouched;
     var loadFld = dsWantsLoad(item) ? '<input class="ds-wt'+(_deloadFill?' ds-wt-deload':'')+'" id="ds-load-'+item.id+'" placeholder="band / lb" title="'+(_deloadFill?'Suggested \u2014 ~30% below last session for deload week':'')+'" value="'+(st._load||'')+'" oninput="dsRememberLoad(\''+item.id+'\')">'+(dsIsElasticBand(item)?dsBandPickerHTML(item.id):'') : '';
     if(dsIsUnilateral(item)){
@@ -8964,11 +8981,11 @@ function dsSetGuestExtras(on){ try{ store.set('ds_guest_extras', on?'1':'0'); }c
 function dsExtrasHidden(){ return dsGuestMode() && !dsGuestShowExtras(); }
 function dsRenderExtras(){
   if(dsExtrasHidden()){
-    return '<div class="card" style="font-size:12px;color:#aaa;font-family:\'DM Mono\',monospace;line-height:1.6">'
+    return '<div class="card" style="font-size:12px;color:#aaa;font-family:\'DM Sans\',system-ui,-apple-system,\'Segoe UI\',sans-serif;line-height:1.6">'
       +'The built-in extras (home band, mobility and bodyweight routines) are hidden while a custom plan is active.<br><br>'
-      +'To add gym exercises to a day, use <span style="color:#5eead4;text-decoration:underline;cursor:pointer" onclick="dsCustomOpen()">Custom Exercise Set</span>, '
+      +'To add gym exercises to a day, use <span style="color:#6fcf97;text-decoration:underline;cursor:pointer" onclick="dsCustomOpen()">Custom Exercise Set</span>, '
       +'or edit the plan itself in Settings \u2192 Exercise Plan \u2192 Edit Plan.<br><br>'
-      +'<span style="color:#5eead4;text-decoration:underline;cursor:pointer" onclick="dsSetGuestExtras(true)">Show the built-in extras anyway</span></div>';
+      +'<span style="color:#6fcf97;text-decoration:underline;cursor:pointer" onclick="dsSetGuestExtras(true)">Show the built-in extras anyway</span></div>';
   }
   var html=dsRenderSection('Morning Activation',DS_MORNING.meta,DS_MORNING.accent,DS_MORNING.moves,DS_MORNING.blurb);
   html+=dsRenderSection('Pre-Workout',DS_PRE.meta,DS_PRE.accent,DS_PRE.moves,DS_PRE.blurb);
@@ -9176,7 +9193,7 @@ function dsMvBreakdownHtml(muscle){
   var byDate={}; rows.forEach(function(r){ (byDate[r.date]=byDate[r.date]||[]).push(r); });
   var allDays=dsMVDateKeysRolling().sort().reverse(); // newest first
   var h='<div style="padding:8px 0 2px;font-size:11px;color:#8b8b9c">Rolling 7-day window ('+allDays[allDays.length-1]+' through '+allDays[0]+'). '+rows.length+' logged item'+(rows.length===1?'':'s')+' across '+Object.keys(byDate).length+' of those 7 days contribute to '+escH(muscle)+' = '+total+' total. Each item counted once per day (highest of device/sheet/cloud), never added across sources.</div>';
-  h+='<div style="padding:4px 0 2px;font-size:11px;color:'+(mismatch?'#ff6b6b':'#5eead4')+'">'
+  h+='<div style="padding:4px 0 2px;font-size:11px;color:'+(mismatch?'#ff6b6b':'#6fcf97')+'">'
     +(mismatch?'\u26A0 Bar shows '+barTotal+', items below total '+total+' \u2014 mismatch of '+(Math.round((barTotal-total)*10)/10)+'.':'\u2713 Matches the bar above ('+barTotal+').')
     +'</div>';
   h+='<div style="margin-top:4px;max-height:280px;overflow-y:auto;padding-right:6px">';
@@ -9214,7 +9231,7 @@ function dsGoLogSteps(){
     +'<div style="font-size:11px;color:#8b8b9c;margin-bottom:10px">'+(activeDate===todayKey()?'Today':prettyDate(activeDate))+'</div>'
     +'<input id="ds-steps-pop-in" type="number" inputmode="numeric" placeholder="e.g. 7200" value="'+cur+'" style="width:100%;box-sizing:border-box;font-size:20px;padding:10px;margin-bottom:12px" onkeydown="if(event.key===\'Enter\')dsStepsPopSave()">'
     +'<div style="display:flex;gap:8px"><button onclick="dsStepsPopClose()" style="flex:1;padding:10px;border-radius:10px;border:1px solid #ffffff2a;background:transparent;color:#aaa;cursor:pointer">Cancel</button>'
-    +'<button onclick="dsStepsPopSave()" style="flex:1;padding:10px;border-radius:10px;border:none;background:#5eead4;color:#0a0a12;font-weight:700;cursor:pointer">Save</button></div></div>';
+    +'<button onclick="dsStepsPopSave()" style="flex:1;padding:10px;border-radius:10px;border:none;background:#6fcf97;color:#0a0a12;font-weight:700;cursor:pointer">Save</button></div></div>';
   setTimeout(function(){ var i=document.getElementById('ds-steps-pop-in'); if(i){ try{ i.focus(); i.select(); }catch(e){} } },50);
 }
 function dsStepsPopClose(){ var o=document.getElementById('ds-steps-pop'); if(o) o.remove(); }
@@ -9269,24 +9286,24 @@ function dsRender(){
     var _moves=DS_TIME_CRUNCH?_allMoves.filter(dsTcKeep):_allMoves;
     if(!_moves.length)_moves=_allMoves;  // no compounds to isolate (e.g. core/yoga day) -> show full
     var _estFull=dsEstMin(_allMoves), _estNow=dsEstMin(_moves), _tcOn=DS_TIME_CRUNCH;
-    var _tcBtn='<div style="margin:0 0 14px;"><button onclick="dsToggleTimeCrunch()" style="width:100%;padding:11px 14px;border-radius:12px;font-family:\'DM Mono\',monospace;font-size:12px;letter-spacing:.04em;cursor:pointer;border:1px solid '+(_tcOn?'#e8c98a':'#ffffff1a')+';background:'+(_tcOn?'#e8c98a18':'transparent')+';color:'+(_tcOn?'#e8c98a':'#888')+';">'+(_tcOn?'\u26A1 Time Crunch ON \u2014 compounds only \u00b7 ~'+_estNow+' min  (tap for full)':'\u26A1 Time Crunch \u2014 full session ~'+_estFull+' min  (tap to trim)')+'</button></div>';
+    var _tcBtn='<div style="margin:0 0 14px;"><button onclick="dsToggleTimeCrunch()" style="width:100%;padding:11px 14px;border-radius:12px;font-family:\'DM Sans\',system-ui,-apple-system,\'Segoe UI\',sans-serif;font-size:12px;letter-spacing:.04em;cursor:pointer;border:1px solid '+(_tcOn?'#e8c98a':'#ffffff1a')+';background:'+(_tcOn?'#e8c98a18':'transparent')+';color:'+(_tcOn?'#e8c98a':'#888')+';">'+(_tcOn?'\u26A1 Time Crunch ON \u2014 compounds only \u00b7 ~'+_estNow+' min  (tap for full)':'\u26A1 Time Crunch \u2014 full session ~'+_estFull+' min  (tap to trim)')+'</button></div>';
     var _satHeatBtn='';
     var _od=dsOneDayOn();
     var _utBtn='';
     if(ftIsOwner() && !_od && !dsDayIsCustom(sk)){
       var _utOn=(DS_UT_ON[activeDate]===true), _usOn=(DS_UT_ON[activeDate]==='short');
-      _utBtn='<div style="margin:0 0 14px;"><button onclick="dsToggleUpperTotal()" style="width:100%;padding:11px 14px;border-radius:12px;font-family:\'DM Mono\',monospace;font-size:12px;letter-spacing:.04em;cursor:pointer;border:1px solid '+(_utOn?'#a78bfa':'#ffffff1a')+';background:'+(_utOn?'#a78bfa18':'transparent')+';color:'+(_utOn?'#a78bfa':'#888')+';">'+(_utOn?'\ud83d\udcaa Upper Total ON \u2014 every upper muscle today (tap to go back to the plan)':'\ud83d\udcaa Swap today for Upper Total (every upper muscle, one session)')+'</button>'+((!_utOn&&(sk==='tue'||sk==='fri'))?'<div style="font-size:11px;color:#777;margin-top:6px;">Heads-up: this is a lower day \u2014 swapping it skips your leg work this week.</div>':'')+'</div>';
-      _utBtn+='<div style="margin:0 0 14px;"><button onclick="dsToggleUpperShort()" style="width:100%;padding:11px 14px;border-radius:12px;font-family:\'DM Mono\',monospace;font-size:12px;letter-spacing:.04em;cursor:pointer;border:1px solid '+(_usOn?'#a78bfa':'#ffffff1a')+';background:'+(_usOn?'#a78bfa18':'transparent')+';color:'+(_usOn?'#a78bfa':'#888')+';">'+(_usOn?'\u23f1 Upper Short ON \u2014 6 moves, ~30 min (tap to go back to the plan)':(sk==='wed'?'\u23f1 Add Upper Short before today\'s yoga (6 moves, ~30 min)':'\u23f1 Swap today for Upper Short (6 moves, ~30 min)'))+'</button></div>';
+      _utBtn='<div style="margin:0 0 14px;"><button onclick="dsToggleUpperTotal()" style="width:100%;padding:11px 14px;border-radius:12px;font-family:\'DM Sans\',system-ui,-apple-system,\'Segoe UI\',sans-serif;font-size:12px;letter-spacing:.04em;cursor:pointer;border:1px solid '+(_utOn?'#a78bfa':'#ffffff1a')+';background:'+(_utOn?'#a78bfa18':'transparent')+';color:'+(_utOn?'#a78bfa':'#888')+';">'+(_utOn?'\ud83d\udcaa Upper Total ON \u2014 every upper muscle today (tap to go back to the plan)':'\ud83d\udcaa Swap today for Upper Total (every upper muscle, one session)')+'</button>'+((!_utOn&&(sk==='tue'||sk==='fri'))?'<div style="font-size:11px;color:#777;margin-top:6px;">Heads-up: this is a lower day \u2014 swapping it skips your leg work this week.</div>':'')+'</div>';
+      _utBtn+='<div style="margin:0 0 14px;"><button onclick="dsToggleUpperShort()" style="width:100%;padding:11px 14px;border-radius:12px;font-family:\'DM Sans\',system-ui,-apple-system,\'Segoe UI\',sans-serif;font-size:12px;letter-spacing:.04em;cursor:pointer;border:1px solid '+(_usOn?'#a78bfa':'#ffffff1a')+';background:'+(_usOn?'#a78bfa18':'transparent')+';color:'+(_usOn?'#a78bfa':'#888')+';">'+(_usOn?'\u23f1 Upper Short ON \u2014 6 moves, ~30 min (tap to go back to the plan)':(sk==='wed'?'\u23f1 Add Upper Short before today\'s yoga (6 moves, ~30 min)':'\u23f1 Swap today for Upper Short (6 moves, ~30 min)'))+'</button></div>';
     }
     if(ftIsOwner() && !_od && !dsDayIsCustom(sk)){
       var _ltOn=!!DS_LT_ON[activeDate];
-      _utBtn+='<div style="margin:0 0 14px;"><button onclick="dsToggleLowerTotal()" style="width:100%;padding:11px 14px;border-radius:12px;font-family:\'DM Mono\',monospace;font-size:12px;letter-spacing:.04em;cursor:pointer;border:1px solid '+(_ltOn?'#34d399':'#ffffff1a')+';background:'+(_ltOn?'#34d39918':'transparent')+';color:'+(_ltOn?'#34d399':'#888')+';">'+(_ltOn?'\ud83e\uddb5 Lower Total ON \u2014 lighter all-legs session today (tap to go back to the plan)':'\ud83e\uddb5 Swap today for Lower Total (lighter, every lower muscle)')+'</button></div>';
+      _utBtn+='<div style="margin:0 0 14px;"><button onclick="dsToggleLowerTotal()" style="width:100%;padding:11px 14px;border-radius:12px;font-family:\'DM Sans\',system-ui,-apple-system,\'Segoe UI\',sans-serif;font-size:12px;letter-spacing:.04em;cursor:pointer;border:1px solid '+(_ltOn?'#34d399':'#ffffff1a')+';background:'+(_ltOn?'#34d39918':'transparent')+';color:'+(_ltOn?'#34d399':'#888')+';">'+(_ltOn?'\ud83e\uddb5 Lower Total ON \u2014 lighter all-legs session today (tap to go back to the plan)':'\ud83e\uddb5 Swap today for Lower Total (lighter, every lower muscle)')+'</button></div>';
     }
     var _flowBar=(_od||(SS&&(SS._ut||SS._lt)))?'':dsFlowBarHtml(sk);
     var _flowEdit=(!_od&&!(SS&&(SS._ut||SS._lt))&&dsFlowDay(sk)&&DS_FLOWEDIT_OPEN)?dsRenderFlowEditor():'';
     var _odBtn='';
     if(activeDate===todayKey() && !DS_DAY_OVERRIDE){
-      var _bs='padding:11px 14px;border-radius:12px;font-family:\'DM Mono\',monospace;font-size:12px;letter-spacing:.04em;cursor:pointer;';
+      var _bs='padding:11px 14px;border-radius:12px;font-family:\'DM Sans\',system-ui,-apple-system,\'Segoe UI\',sans-serif;font-size:12px;letter-spacing:.04em;cursor:pointer;';
       if(_od){
         _odBtn='<div style="margin:0 0 14px;padding:12px 14px;border-radius:12px;border:1px solid #fbbf2466;background:#fbbf2410;">'
           +'<div style="font-size:12px;color:#fbbf24;font-weight:700;margin-bottom:8px;">\u26a1 Custom session \u2014 today only</div>'
@@ -9296,7 +9313,7 @@ function dsRender(){
         _odBtn='<div style="margin:0 0 14px;"><button onclick="dsOneDayOpen()" style="width:100%;'+_bs+'border:1px solid #fbbf2466;background:#fbbf2410;color:#fbbf24;">\u26a1 Build today\u2019s workout (today only)</button></div>';
       }
     }
-    var _editBtn='<div style="margin:0 0 14px;"><button onclick="dsToggleEditMode()" style="width:100%;padding:11px 14px;border-radius:12px;font-family:\'DM Mono\',monospace;font-size:12px;letter-spacing:.04em;cursor:pointer;border:1px solid '+(DS_EDIT_MODE?'#5eead4':'#ffffff1a')+';background:'+(DS_EDIT_MODE?'#5eead418':'transparent')+';color:'+(DS_EDIT_MODE?'#5eead4':'#888')+';">'+(DS_EDIT_MODE?'\u2713 Done editing':(SS&&SS._layout?'\u270E Edit day \u2014 remove exercises':'\u270E Edit exercises \u2014 remove or add'))+'</button></div>';
+    var _editBtn='<div style="margin:0 0 14px;"><button onclick="dsToggleEditMode()" style="width:100%;padding:11px 14px;border-radius:12px;font-family:\'DM Sans\',system-ui,-apple-system,\'Segoe UI\',sans-serif;font-size:12px;letter-spacing:.04em;cursor:pointer;border:1px solid '+(DS_EDIT_MODE?'#6fcf97':'#ffffff1a')+';background:'+(DS_EDIT_MODE?'#6fcf9718':'transparent')+';color:'+(DS_EDIT_MODE?'#6fcf97':'#888')+';">'+(DS_EDIT_MODE?'\u2713 Done editing':(SS&&SS._layout?'\u270E Edit day \u2014 remove exercises':'\u270E Edit exercises \u2014 remove or add'))+'</button></div>';
     // v481: every "change today" option lives in one collapsed menu so a normal day shows just the plan.
     // The menu opens itself when one of them is switched on, so it's always one tap to undo.
     html=(SS&&SS._layout?_editBtn:(_odBtn+_utBtn+_satHeatBtn+_tcBtn+_editBtn))+_flowBar+_flowEdit;
@@ -9307,8 +9324,8 @@ function dsRender(){
       var _so=SS._secOf||{}, _acc={w:DS_SEC_ACCENT_WARMUP,m:DS_SEC_ACCENT_MAIN,c:DS_SEC_ACCENT_CORE};
       DS_LAYOUT_SECS.forEach(function(p){
         var its=_allMoves.filter(function(m){ return _so[m.id]===p[0]; });
-        html+=its.length?dsRenderSection(p[1],'',_acc[p[0]],its,''):('<div class="ds-sec-label" style="margin:14px 0 6px;font-size:12px;letter-spacing:.08em;text-transform:uppercase;color:'+_acc[p[0]]+';font-family:\'DM Mono\',monospace">'+p[1]+'</div><div style="font-size:12px;color:#8b8b9c;margin:0 0 6px">Nothing added yet.</div>');
-        html+='<div style="margin:0 0 16px;"><button onclick="dsLayoutAdd(\''+p[0]+'\')" style="width:100%;padding:9px 14px;border-radius:12px;font-family:\'DM Mono\',monospace;font-size:12px;cursor:pointer;border:1px dashed '+_acc[p[0]]+'66;background:transparent;color:'+_acc[p[0]]+';">+ Add to '+p[1]+'</button></div>';
+        html+=its.length?dsRenderSection(p[1],'',_acc[p[0]],its,''):('<div class="ds-sec-label" style="margin:14px 0 6px;font-size:12px;letter-spacing:.08em;text-transform:uppercase;color:'+_acc[p[0]]+';font-family:\'DM Sans\',system-ui,-apple-system,\'Segoe UI\',sans-serif">'+p[1]+'</div><div style="font-size:12px;color:#8b8b9c;margin:0 0 6px">Nothing added yet.</div>');
+        html+='<div style="margin:0 0 16px;"><button onclick="dsLayoutAdd(\''+p[0]+'\')" style="width:100%;padding:9px 14px;border-radius:12px;font-family:\'DM Sans\',system-ui,-apple-system,\'Segoe UI\',sans-serif;font-size:12px;cursor:pointer;border:1px dashed '+_acc[p[0]]+'66;background:transparent;color:'+_acc[p[0]]+';">+ Add to '+p[1]+'</button></div>';
       });
       if(DS_EDIT_MODE&&DS_LAYOUT[sk]) html+='<div style="margin:0 0 14px;text-align:center"><button onclick="dsLayoutReset(\''+sk+'\')" style="border:none;background:transparent;color:#8b8b9c;font-size:11px;text-decoration:underline;cursor:pointer">Reset '+DS_DAYLABEL[sk]+' to the original program</button></div>';
     } else if((_splitDays[sk]||_od||_totOn) && !dsDayIsCustom(sk)){
@@ -9332,29 +9349,29 @@ function dsRender(){
     }
     var _userMoves=(DS_USERMOVES[sk]||[]);
     if(_userMoves.length){
-      html+=dsRenderSection('Your Custom Exercises',_userMoves.length+' added \u00b7 '+DS_DAYLABEL[sk],'#5eead4',_userMoves,'');
+      html+=dsRenderSection('Your Custom Exercises',_userMoves.length+' added \u00b7 '+DS_DAYLABEL[sk],'#6fcf97',_userMoves,'');
       html+='<div style="margin:-6px 0 14px;display:flex;flex-wrap:wrap;gap:8px">'+_userMoves.map(function(m){return '<button onclick="dsDeleteUserMove(\''+sk+'\',\''+m.id+'\')" style="border:1px solid #ffffff1a;background:transparent;color:#888;font-size:11px;padding:4px 10px;border-radius:10px;cursor:pointer">Remove &ldquo;'+m.name+'&rdquo;</button>';}).join('')+'</div>';
     }
     DS_ITEM_CTX=null;
     if(DS_EDIT_MODE&&!SS._layout) html+=dsHiddenPanelHtml(sk);
-    if(DS_EDIT_MODE&&!SS._layout) html+='<div style="margin:0 0 10px;"><button onclick="dsAddFromLibrary()" style="width:100%;padding:11px 14px;border-radius:12px;font-family:\'DM Mono\',monospace;font-size:12px;letter-spacing:.04em;cursor:pointer;border:1px solid #fbbf2466;background:#fbbf2410;color:#fbbf24;">+ Add from exercise library — '+(_od?'today only':DS_DAYLABEL[sk])+'</button></div>';
+    if(DS_EDIT_MODE&&!SS._layout) html+='<div style="margin:0 0 10px;"><button onclick="dsAddFromLibrary()" style="width:100%;padding:11px 14px;border-radius:12px;font-family:\'DM Sans\',system-ui,-apple-system,\'Segoe UI\',sans-serif;font-size:12px;letter-spacing:.04em;cursor:pointer;border:1px solid #fbbf2466;background:#fbbf2410;color:#fbbf24;">+ Add from exercise library — '+(_od?'today only':DS_DAYLABEL[sk])+'</button></div>';
     if(SS._layout){ /* v490: blank custom form removed; add from the library per section */ } else if(!DS_USERADD_OPEN){
-      html+='<div style="margin:0 0 18px;"><button onclick="dsUserAddToggle()" style="width:100%;padding:11px 14px;border-radius:12px;font-family:\'DM Mono\',monospace;font-size:12px;letter-spacing:.04em;cursor:pointer;border:1px solid #5eead440;background:#5eead410;color:#5eead4;">+ Add Custom Exercise to '+DS_DAYLABEL[sk]+'</button></div>';
+      html+='<div style="margin:0 0 18px;"><button onclick="dsUserAddToggle()" style="width:100%;padding:11px 14px;border-radius:12px;font-family:\'DM Sans\',system-ui,-apple-system,\'Segoe UI\',sans-serif;font-size:12px;letter-spacing:.04em;cursor:pointer;border:1px solid #6fcf9740;background:#6fcf9710;color:#6fcf97;">+ Add Custom Exercise to '+DS_DAYLABEL[sk]+'</button></div>';
     } else {
-      html+='<div style="margin:0 0 18px;padding:14px;border:1px solid #5eead440;border-radius:12px;background:#5eead408;">'
-        +'<div style="font-size:12px;color:#5eead4;font-weight:700;margin-bottom:10px;">Add Custom Exercise \u2014 '+DS_DAYLABEL[sk]+'</div>'
-        +'<input type="text" id="ua-name" placeholder="Exercise name" style="width:100%;margin-bottom:8px;background:#1a1a2e;border:1px solid #2a2a45;border-radius:10px;padding:10px 12px;color:#f0f0f0;font-size:13px;outline:none;box-sizing:border-box">'
+      html+='<div style="margin:0 0 18px;padding:14px;border:1px solid #6fcf9740;border-radius:12px;background:#6fcf9708;">'
+        +'<div style="font-size:12px;color:#6fcf97;font-weight:700;margin-bottom:10px;">Add Custom Exercise \u2014 '+DS_DAYLABEL[sk]+'</div>'
+        +'<input type="text" id="ua-name" placeholder="Exercise name" style="width:100%;margin-bottom:8px;background:#232325;border:1px solid #38383a;border-radius:10px;padding:10px 12px;color:#f0f0f0;font-size:13px;outline:none;box-sizing:border-box">'
         +'<div style="display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-bottom:8px">'
-        +'<input type="text" id="ua-target" placeholder="Target (e.g. Biceps)" style="background:#1a1a2e;border:1px solid #2a2a45;border-radius:10px;padding:10px 12px;color:#f0f0f0;font-size:13px;outline:none;box-sizing:border-box">'
-        +'<input type="text" id="ua-equip" placeholder="Equipment" style="background:#1a1a2e;border:1px solid #2a2a45;border-radius:10px;padding:10px 12px;color:#f0f0f0;font-size:13px;outline:none;box-sizing:border-box">'
+        +'<input type="text" id="ua-target" placeholder="Target (e.g. Biceps)" style="background:#232325;border:1px solid #38383a;border-radius:10px;padding:10px 12px;color:#f0f0f0;font-size:13px;outline:none;box-sizing:border-box">'
+        +'<input type="text" id="ua-equip" placeholder="Equipment" style="background:#232325;border:1px solid #38383a;border-radius:10px;padding:10px 12px;color:#f0f0f0;font-size:13px;outline:none;box-sizing:border-box">'
         +'</div>'
         +'<div style="display:grid;grid-template-columns:1fr 1fr 1fr;gap:8px;margin-bottom:10px">'
-        +'<input type="number" inputmode="decimal" id="ua-sets" placeholder="Sets" value="3" style="background:#1a1a2e;border:1px solid #2a2a45;border-radius:10px;padding:10px 12px;color:#f0f0f0;font-size:13px;outline:none;box-sizing:border-box">'
-        +'<input type="text" id="ua-reps" placeholder="Reps (e.g. 10-12)" style="background:#1a1a2e;border:1px solid #2a2a45;border-radius:10px;padding:10px 12px;color:#f0f0f0;font-size:13px;outline:none;box-sizing:border-box">'
-        +'<input type="number" inputmode="decimal" id="ua-cal" placeholder="Cal/set" value="20" style="background:#1a1a2e;border:1px solid #2a2a45;border-radius:10px;padding:10px 12px;color:#f0f0f0;font-size:13px;outline:none;box-sizing:border-box">'
+        +'<input type="number" inputmode="decimal" id="ua-sets" placeholder="Sets" value="3" style="background:#232325;border:1px solid #38383a;border-radius:10px;padding:10px 12px;color:#f0f0f0;font-size:13px;outline:none;box-sizing:border-box">'
+        +'<input type="text" id="ua-reps" placeholder="Reps (e.g. 10-12)" style="background:#232325;border:1px solid #38383a;border-radius:10px;padding:10px 12px;color:#f0f0f0;font-size:13px;outline:none;box-sizing:border-box">'
+        +'<input type="number" inputmode="decimal" id="ua-cal" placeholder="Cal/set" value="20" style="background:#232325;border:1px solid #38383a;border-radius:10px;padding:10px 12px;color:#f0f0f0;font-size:13px;outline:none;box-sizing:border-box">'
         +'</div>'
         +'<div style="display:flex;gap:8px">'
-        +'<button onclick="dsUserAddSubmit()" style="flex:1;padding:10px;border-radius:10px;border:none;background:#5eead4;color:#0a0a12;font-weight:700;font-size:13px;cursor:pointer">Add to '+DS_DAYLABEL[sk]+'</button>'
+        +'<button onclick="dsUserAddSubmit()" style="flex:1;padding:10px;border-radius:10px;border:none;background:#6fcf97;color:#0a0a12;font-weight:700;font-size:13px;cursor:pointer">Add to '+DS_DAYLABEL[sk]+'</button>'
         +'<button onclick="dsUserAddToggle()" style="padding:10px 16px;border-radius:10px;border:1px solid #ffffff2a;background:transparent;color:#888;font-size:13px;cursor:pointer">Cancel</button>'
         +'</div></div>';
     }
@@ -9718,7 +9735,7 @@ function ygPanel(sp,cx,title,ty){
   f.limbs.filter(function(l){return l.far;}).forEach(function(l){ s+='<path d="'+path(l.pts)+'" '+dim+'/>'; });
   s+='<path d="'+path([f.hip,f.mid,f.sh])+'" '+bright+'/>';
   f.limbs.filter(function(l){return !l.far;}).forEach(function(l){ s+='<path d="'+path(l.pts)+'" '+bright+'/>'; });
-  s+='<circle cx="'+(f.head[0]+dx).toFixed(1)+'" cy="'+f.head[1].toFixed(1)+'" r="12" fill="#1a1a2e" stroke="#e8e8f0" stroke-width="5"/>';
+  s+='<circle cx="'+(f.head[0]+dx).toFixed(1)+'" cy="'+f.head[1].toFixed(1)+'" r="12" fill="#232325" stroke="#e8e8f0" stroke-width="5"/>';
   if(sc<1) s+='</g>';
   return s;
 }
@@ -9731,7 +9748,7 @@ function ygPic(A,B,ta,tb,notes){
   s+='<line x1="8" y1="'+YG_GY+'" x2="372" y2="'+YG_GY+'" stroke="#3a3a5a" stroke-width="2"/>';
   s+='<line x1="190" y1="'+(vt+30)+'" x2="190" y2="'+YG_GY+'" stroke="#3a3a5a" stroke-width="2" stroke-dasharray="3 5"/>';
   s+=pa+pb;
-  notes.forEach(function(n,i){ s+='<text x="8" y="'+(YG_GY+26+i*18)+'" fill="#a8a8c0" style="font:500 12px system-ui,sans-serif">'+n+'</text>'; });
+  notes.forEach(function(n,i){ s+='<text x="8" y="'+(YG_GY+26+i*18)+'" fill="#a8a8ad" style="font:500 12px system-ui,sans-serif">'+n+'</text>'; });
   return s+'</svg>';
 }
 var YG_PICS={};
@@ -9815,7 +9832,7 @@ YG_PICS['supine-twist']=function(){
     var y=196, s='';
     s+=ygLine(cx-52,y-46,cx-52,y+46,YG_WS,4);                      // arms in a T
     s+=ygLine(cx-64,y,cx-22,y);                                      // torso
-    s+='<circle cx="'+(cx-77)+'" cy="'+y+'" r="11" fill="#1a1a2e" stroke="#e8e8f0" stroke-width="5"/>';
+    s+='<circle cx="'+(cx-77)+'" cy="'+y+'" r="11" fill="#232325" stroke="#e8e8f0" stroke-width="5"/>';
     if(!twist){ s+=ygLine(cx-22,y-3,cx+70,y-3)+ygLine(cx-22,y+3,cx+70,y+3,YG_WS); }
     else { s+='<path d="M'+(cx-22)+' '+y+' L'+(cx+4)+' '+(y+44)+' L'+(cx-32)+' '+(y+56)+'" fill="none" stroke="#e8e8f0" stroke-width="5" stroke-linecap="round" stroke-linejoin="round"/>';
            s+='<path d="M'+(cx-22)+' '+y+' L'+(cx+10)+' '+(y+40)+' L'+(cx-26)+' '+(y+58)+'" fill="none" stroke="'+YG_WS+'" stroke-width="5" stroke-linecap="round" stroke-linejoin="round"/>'; }
@@ -9924,7 +9941,7 @@ YG_PICS['frog']=function(){
   var B='fill="none" stroke="#e8e8f0" stroke-width="5" stroke-linecap="round" stroke-linejoin="round"';
   var T='fill="#2dd4a7" style="font:500 11px system-ui,sans-serif"';
   function P(pts,dx){ return '<path d="'+pts.map(function(p,i){ return (i?'L':'M')+(p[0]+dx)+' '+p[1]; }).join(' ')+'" '+B+'/>'; }
-  function H(x,y){ return '<circle cx="'+x+'" cy="'+y+'" r="12" fill="#1a1a2e" stroke="#e8e8f0" stroke-width="5"/>'; }
+  function H(x,y){ return '<circle cx="'+x+'" cy="'+y+'" r="12" fill="#232325" stroke="#e8e8f0" stroke-width="5"/>'; }
   var side={rawTop:150,raw:function(cx){ var d=cx;
     return P([[-80,259],[-50,259],[-48,226]],d)+P([[-48,226],[30,216]],d)+P([[30,216],[32,256],[78,258]],d)+H(d-70,212)
       +'<text x="'+(d-88)+'" y="180" '+T+'>Forearms down</text><text x="'+(d-4)+'" y="200" '+T+'>Hips over knees</text>'; }};
@@ -10355,7 +10372,7 @@ function dsUnlockAudio() {
 
 function dsTestSound() {
   var el = document.getElementById('ds-sound-status');
-  function say(msg, ok) { if (el) { el.textContent = msg; el.style.color = ok ? '#5eead4' : '#f87171'; } }
+  function say(msg, ok) { if (el) { el.textContent = msg; el.style.color = ok ? '#6fcf97' : '#f87171'; } }
   try {
     var Ctx = window.AudioContext || window.webkitAudioContext;
     if (!Ctx) { say('This browser has no Web Audio support.', false); return; }
@@ -10943,7 +10960,7 @@ function qtUpdateFab() {
   } else {
     fabTime.textContent='';
     fabIcon.textContent='⏱';
-    if(fabInline){fabInline.style.color='#5eead4';}
+    if(fabInline){fabInline.style.color='#6fcf97';}
   }
 }
 function qtTogglePause() {
@@ -11765,13 +11782,13 @@ function dsRenderStepsCard(){
   var st=dsAvgSteps(14), f=dsFormulaMaint();
   el.innerHTML='<div class="rlbl" style="margin-top:0">Steps for '+(activeDate===todayKey()?'today':prettyDate(activeDate))+'</div>'
     +'<div style="display:flex;gap:8px"><input type="number" inputmode="numeric" id="steps-in" value="'+cur+'" placeholder="e.g. 7200" style="flex:1;margin-bottom:0"/><button class="bp" onclick="dsSaveStepsToday()">Save</button></div>'
-    +'<div style="font-size:11px;color:#8b8b9c;font-family:\'DM Mono\',monospace;margin-top:6px">14-day average: '+(st?st.avg.toLocaleString()+' ('+st.n+' days logged)':'log at least 5 days')+'</div>'
+    +'<div style="font-size:11px;color:#8b8b9c;font-family:\'DM Sans\',system-ui,-apple-system,\'Segoe UI\',sans-serif;margin-top:6px">14-day average: '+(st?st.avg.toLocaleString()+' ('+st.n+' days logged)':'log at least 5 days')+'</div>'
     +'<div class="rlbl">Paste a step list</div>'
-    +'<textarea id="steps-paste" rows="3" placeholder="Nov 09, 2026: 4,679 steps \u2022 Nov 08, 2026: 4,037 steps \u2026" style="width:100%;box-sizing:border-box;font-family:\'DM Mono\',monospace;font-size:11px"></textarea>'
+    +'<textarea id="steps-paste" rows="3" placeholder="Nov 09, 2026: 4,679 steps \u2022 Nov 08, 2026: 4,037 steps \u2026" style="width:100%;box-sizing:border-box;font-family:\'DM Sans\',system-ui,-apple-system,\'Segoe UI\',sans-serif;font-size:11px"></textarea>'
     +'<button class="bw" style="width:100%;margin-top:6px" onclick="dsImportSteps()">Import steps</button>'
     +'<div class="rlbl">Height &amp; age (for the maintenance sanity check)</div>'
     +'<div style="display:flex;gap:8px"><input type="number" id="ft-height-ft" placeholder="ft" value="'+(hIn?Math.floor(hIn/12):'')+'" style="flex:1;margin-bottom:0"/><input type="number" id="ft-height-inch" placeholder="in" value="'+(hIn?Math.round(hIn%12):'')+'" style="flex:1;margin-bottom:0"/><input type="number" id="ft-age2" placeholder="age" value="'+(store.get('ft_age')||'')+'" style="flex:1;margin-bottom:0"/><button class="bp" onclick="dsSaveBodyBasics()">Save</button></div>'
-    +(f?'<div style="font-size:11px;color:#8b8b9c;font-family:\'DM Mono\',monospace;margin-top:6px">Size/steps maintenance estimate: <b style="color:#ddd">'+f.tdee+' kcal</b> (BMR '+f.bmr+' \u00d7 '+f.pal+' + '+f.trainKcal+' training)</div>':'');
+    +(f?'<div style="font-size:11px;color:#8b8b9c;font-family:\'DM Sans\',system-ui,-apple-system,\'Segoe UI\',sans-serif;margin-top:6px">Size/steps maintenance estimate: <b style="color:#ddd">'+f.tdee+' kcal</b> (BMR '+f.bmr+' \u00d7 '+f.pal+' + '+f.trainKcal+' training)</div>':'');
 }
 (function(){ // seed David's basics once (from chat, Nov 10 2026)
   try{ if((store.get('ft_name')||'')==='David' && !store.get('ft_height_in')){ store.set('ft_height_in',72); if(!store.get('ft_age')) store.set('ft_age',45); } }catch(e){ftCaught(e,'startup');}
@@ -11812,10 +11829,10 @@ function dsProjAt(p, t){ // t = ms timestamp → projected weight
 function dsProjStatusHtml(p){
   var a=null; try{ a=weightAvgWindow(7); }catch(e){ftCaught(e,'dsProjStatusHtml');} if(!a||!a.avg) return '';
   var exp=dsProjAt(p, new Date(todayKey()+'T00:00:00').getTime()), d=a.avg-exp;
-  var col=Math.abs(d)<=1?'#5eead4':(d>0?'#fb923c':'#5eead4');
+  var col=Math.abs(d)<=1?'#6fcf97':(d>0?'#fb923c':'#6fcf97');
   var txt=Math.abs(d)<=1?'on plan':(d>0?Math.abs(d).toFixed(1)+' lb behind plan':Math.abs(d).toFixed(1)+' lb ahead of plan');
   var eta=''; if(GOAL_WEIGHT){ var t=new Date(p.start+'T00:00:00').getTime(); for(var i=0;i<730;i+=7){ if(dsProjAt(p,t+i*864e5)<=GOAL_WEIGHT+0.05){ var dd=new Date(t+i*864e5); eta=' \u00b7 goal '+GOAL_WEIGHT+' ~'+['Jan','Feb','Mar','Apr','May','Jun','Jul','Aug','Sep','Oct','Nov','Dec'][dd.getMonth()]+' '+dd.getFullYear(); break; } } }
-  return '<div style="font-size:11px;font-family:\'DM Mono\',monospace;color:#8b8b9c;margin:0 0 4px">Plan (dashed): '+exp.toFixed(1)+' today \u00b7 7-day avg '+a.avg.toFixed(1)+' \u00b7 <span style="color:'+col+'">'+txt+'</span>'+eta
+  return '<div style="font-size:11px;font-family:\'DM Sans\',system-ui,-apple-system,\'Segoe UI\',sans-serif;color:#8b8b9c;margin:0 0 4px">Plan (dashed): '+exp.toFixed(1)+' today \u00b7 7-day avg '+a.avg.toFixed(1)+' \u00b7 <span style="color:'+col+'">'+txt+'</span>'+eta
     +' \u00b7 <a href="#" onclick="if(confirm(\'Restart the plan line from today\\\'s 7-day average?\'))dsProjStart();renderTrends();return false;" style="color:#a78bfa">restart</a></div>';
 }
 (function(){ // seed David's projection once (fat-loss plan agreed Nov 10, 2026)

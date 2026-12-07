@@ -6,14 +6,14 @@
 <meta name="apple-mobile-web-app-capable" content="yes"/>
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent"/>
 <meta name="apple-mobile-web-app-title" content="Health Tracker"/>
-<meta name="theme-color" content="#0d0d1a"/>
+<meta name="theme-color" content="#1a1a1c"/>
 <link rel="manifest" href="manifest.webmanifest"/>
 <link rel="apple-touch-icon" href="icon-192.png"/>
 <title>Health Tracker</title>
 <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,300;0,400;0,600;1,300;1,400&family=DM+Sans:wght@400;500;700;900&family=DM+Mono:wght@400;700&display=swap" rel="stylesheet"/>
 
 
-<link rel="stylesheet" href="styles.css?v=536">
+<link rel="stylesheet" href="styles.css?v=537">
 <script>(function(){try{var t=localStorage.getItem('ft_theme');if(t==='light'||t==='gray'){document.documentElement.className+=' th-pending';document.documentElement.style.background=t==='light'?'#f6f6f8':'#27272b';}}catch(e){}})();</script>
 <style>html.th-pending body{visibility:hidden}</style>
 </head>
@@ -44,7 +44,7 @@
     <div class="header-top">
       <div>
         <div class="greeting" id="greeting">Good Morning</div>
-        <div style="display:flex;align-items:center;gap:8px"><div class="hname" id="hname">Athlete 💪</div><span id="ds-deload-badge" style="display:none;font-size:11px;font-family:'DM Mono',monospace;color:#0d0d1a;background:#cfe84f;padding:2px 7px;border-radius:10px;font-weight:700;white-space:nowrap"></span><button id="qt-fab-inline" onclick="qtOpen()" title="Timer" aria-label="Timer" style="background:transparent;border:none;color:#5eead4;font-size:17px;cursor:pointer;padding:0 2px;line-height:1;display:flex;align-items:center;gap:3px;"><span id="qt-fab-icon">⏱</span><span id="qt-fab-time" style="font-size:11px;font-family:'DM Mono',monospace;font-weight:700;color:#cfe84f;"></span></button><span id="header-refresh-dash" style="display:none"><button onclick="doRefresh('dash')" title="Refresh" aria-label="Refresh" style="background:transparent;border:none;color:#5eead4;font-size:17px;cursor:pointer;padding:0 2px;line-height:1"><span id="refresh-icon-dash">↻</span></button></span></div>
+        <div style="display:flex;align-items:center;gap:8px"><div class="hname" id="hname">Athlete 💪</div><span id="ds-deload-badge" style="display:none;font-size:11px;font-family:'DM Sans',system-ui,-apple-system,'Segoe UI',sans-serif;color:#1a1a1c;background:#cfe84f;padding:2px 7px;border-radius:10px;font-weight:700;white-space:nowrap"></span><button id="qt-fab-inline" onclick="qtOpen()" title="Timer" aria-label="Timer" style="background:transparent;border:none;color:#6fcf97;font-size:17px;cursor:pointer;padding:0 2px;line-height:1;display:flex;align-items:center;gap:3px;"><span id="qt-fab-icon">⏱</span><span id="qt-fab-time" style="font-size:11px;font-family:'DM Sans',system-ui,-apple-system,'Segoe UI',sans-serif;font-weight:700;color:#cfe84f;"></span></button><span id="header-refresh-dash" style="display:none"><button onclick="doRefresh('dash')" title="Refresh" aria-label="Refresh" style="background:transparent;border:none;color:#6fcf97;font-size:17px;cursor:pointer;padding:0 2px;line-height:1"><span id="refresh-icon-dash">↻</span></button></span></div>
       </div>
       <div class="date-nav">
         <div class="date-nav-row">
@@ -103,20 +103,20 @@
         <div style="text-align:center;margin:6px 0 10px">
           <div style="display:flex;align-items:flex-end;justify-content:center;gap:8px">
             <div class="big-num" id="trk-dist" style="color:#fb923c;font-size:48px">0.00</div>
-            <div style="font-size:14px;color:#8b8b9c;margin-bottom:10px;font-family:'DM Mono',monospace">mi</div>
+            <div style="font-size:14px;color:#8b8b9c;margin-bottom:10px;font-family:'DM Sans',system-ui,-apple-system,'Segoe UI',sans-serif">mi</div>
           </div>
-          <div style="display:flex;justify-content:center;gap:22px;margin-top:4px;font-family:'DM Mono',monospace;font-size:12px;color:#aaa">
+          <div style="display:flex;justify-content:center;gap:22px;margin-top:4px;font-family:'DM Sans',system-ui,-apple-system,'Segoe UI',sans-serif;font-size:12px;color:#aaa">
             <span>⏱ <span id="trk-time">0:00</span></span>
             <span id="trk-pace">— /mi</span>
           </div>
         </div>
         <div style="display:flex;gap:8px">
           <button class="bp" style="flex:1" id="trk-start" onclick="trkStart()">Start</button>
-          <button id="trk-pause" onclick="trkTogglePause()" style="flex:1;display:none;background:#fbbf24;color:#0d0d1a;font-size:15px;padding:11px 14px;border-radius:10px">Pause</button>
+          <button id="trk-pause" onclick="trkTogglePause()" style="flex:1;display:none;background:#fbbf24;color:#1a1a1c;font-size:15px;padding:11px 14px;border-radius:10px">Pause</button>
           <button class="bw" style="flex:1;display:none" id="trk-finish" onclick="trkFinish()">Finish</button>
         </div>
-        <div id="trk-status" style="font-size:11px;color:#8b8b9c;font-family:'DM Mono',monospace;text-align:center;margin-top:10px;min-height:14px">GPS ready · keep the screen on while tracking</div>
-        <div style="font-size:11px;color:#8b8b9c;font-family:'DM Mono',monospace;text-align:center;margin-top:2px">Walks auto-add estimated steps to today's count (cadence-based, calibrate in Settings)</div>
+        <div id="trk-status" style="font-size:11px;color:#8b8b9c;font-family:'DM Sans',system-ui,-apple-system,'Segoe UI',sans-serif;text-align:center;margin-top:10px;min-height:14px">GPS ready · keep the screen on while tracking</div>
+        <div style="font-size:11px;color:#8b8b9c;font-family:'DM Sans',system-ui,-apple-system,'Segoe UI',sans-serif;text-align:center;margin-top:2px">Walks auto-add estimated steps to today's count (cadence-based, calibrate in Settings)</div>
       </div>
   </div>
 
@@ -144,10 +144,10 @@
       <div class="card">
         <div class="card-title" id="cal-title">Today's Calories</div>
         <div style="display:flex;align-items:flex-end;gap:8px;margin-bottom:6px">
-          <div class="big-num" id="net-cal" style="color:#5eead4">0</div>
-          <div style="font-size:13px;color:#8b8b9c;margin-bottom:8px;font-family:'DM Mono',monospace">net kcal</div>
+          <div class="big-num" id="net-cal" style="color:#6fcf97">0</div>
+          <div style="font-size:13px;color:#8b8b9c;margin-bottom:8px;font-family:'DM Sans',system-ui,-apple-system,'Segoe UI',sans-serif">net kcal</div>
         </div>
-        <div class="cal-meta"><span id="eaten-lbl">🍽 0 eaten</span><span id="burned-lbl">🔥 0 burned</span><span id="rem-lbl" style="color:#5eead4">— left</span><span id="time-lbl">🕐 0 min trained</span></div>
+        <div class="cal-meta"><span id="eaten-lbl">🍽 0 eaten</span><span id="burned-lbl">🔥 0 burned</span><span id="rem-lbl" style="color:#6fcf97">— left</span><span id="time-lbl">🕐 0 min trained</span></div>
         <div class="pbar-wrap"><div class="pbar" id="cal-bar" style="width:0%"></div></div>
         <div class="bar-lbls"><span>eaten</span><span id="dash-cal-goal">Goal: --</span></div>
       </div>
@@ -171,7 +171,7 @@
         <div class="card-title" style="color:#38bdf8">💧 Water</div>
         <div style="display:flex;align-items:flex-end;gap:8px;margin-bottom:8px">
           <div class="big-num" id="dash-water-oz" style="color:#38bdf8;font-size:32px">0</div>
-          <div style="font-size:12px;color:#8b8b9c;margin-bottom:6px;font-family:'DM Mono',monospace" id="dash-water-goal">oz · goal --</div>
+          <div style="font-size:12px;color:#8b8b9c;margin-bottom:6px;font-family:'DM Sans',system-ui,-apple-system,'Segoe UI',sans-serif" id="dash-water-goal">oz · goal --</div>
         </div>
         <div class="water-bar-wrap"><div class="water-bar" id="dash-water-bar" style="width:0%"></div></div>
       </div>
@@ -192,11 +192,11 @@
         <div class="card-title" style="color:#fb923c">🏃 Weekly Activity</div>
         <div style="display:flex;align-items:flex-end;gap:8px;margin-bottom:8px">
           <div class="big-num" id="dash-activity-min" style="color:#fb923c;font-size:32px">0</div>
-          <div style="font-size:12px;color:#8b8b9c;margin-bottom:6px;font-family:'DM Mono',monospace" id="dash-activity-goal">min · goal 300</div>
+          <div style="font-size:12px;color:#8b8b9c;margin-bottom:6px;font-family:'DM Sans',system-ui,-apple-system,'Segoe UI',sans-serif" id="dash-activity-goal">min · goal 300</div>
         </div>
         <div class="water-bar-wrap"><div class="water-bar" id="dash-activity-bar" style="width:0%;background:linear-gradient(90deg,#fb923c,#fbbf24)"></div></div>
-        <div style="font-size:11px;color:#8b8b9c;font-family:'DM Mono',monospace;margin-top:6px" id="dash-activity-window">This week (Mon–Sun) · lift + bike + yoga</div>
-        <div style="font-size:11px;color:#8b8b9c;font-family:'DM Mono',monospace;margin-top:2px" id="dash-activity-rolling">Rolling 7 days: 0 min</div>
+        <div style="font-size:11px;color:#8b8b9c;font-family:'DM Sans',system-ui,-apple-system,'Segoe UI',sans-serif;margin-top:6px" id="dash-activity-window">This week (Mon–Sun) · lift + bike + yoga</div>
+        <div style="font-size:11px;color:#8b8b9c;font-family:'DM Sans',system-ui,-apple-system,'Segoe UI',sans-serif;margin-top:2px" id="dash-activity-rolling">Rolling 7 days: 0 min</div>
       </div>
 </div>
 <div class="dash-item" id="dj-thisweek">
@@ -208,9 +208,9 @@
 <div class="dash-item" id="dj-streaks" style="display:none">
       <div class="card">
         <div class="card-title">Streaks</div>
-        <div style="font-size:11px;color:#888;font-family:'DM Mono',monospace;margin-bottom:2px">🔥 Protein</div>
+        <div style="font-size:11px;color:#888;font-family:'DM Sans',system-ui,-apple-system,'Segoe UI',sans-serif;margin-bottom:2px">🔥 Protein</div>
         <div id="dash-protein-streak" style="font-size:12px;line-height:1.5"></div>
-        <div style="font-size:11px;color:#888;font-family:'DM Mono',monospace;margin:10px 0 2px">🧘 Meditation</div>
+        <div style="font-size:11px;color:#888;font-family:'DM Sans',system-ui,-apple-system,'Segoe UI',sans-serif;margin:10px 0 2px">🧘 Meditation</div>
         <div id="dash-med-streak" style="font-size:12px;line-height:1.5"></div>
       </div>
 </div>
@@ -243,10 +243,10 @@
         </div>
         <div style="display:flex;gap:16px;align-items:baseline">
           <div class="big-num" id="dash-wt" style="color:#a78bfa;font-size:36px">--</div>
-          <div style="font-size:13px;color:#8b8b9c;font-family:'DM Mono',monospace">lbs</div>
-          <div style="font-size:11px;color:#5eead4;font-family:'DM Mono',monospace" id="dash-lost"></div>
+          <div style="font-size:13px;color:#8b8b9c;font-family:'DM Sans',system-ui,-apple-system,'Segoe UI',sans-serif">lbs</div>
+          <div style="font-size:11px;color:#6fcf97;font-family:'DM Sans',system-ui,-apple-system,'Segoe UI',sans-serif" id="dash-lost"></div>
         </div>
-        <div style="font-size:11px;color:#8b8b9c;margin-top:6px;font-family:'DM Mono',monospace" id="weight-targets">Start: -- · Goal: --</div>
+        <div style="font-size:11px;color:#8b8b9c;margin-top:6px;font-family:'DM Sans',system-ui,-apple-system,'Segoe UI',sans-serif" id="weight-targets">Start: -- · Goal: --</div>
       </div>
 </div>
 <div class="dash-item" id="dj-wtrend">
@@ -496,96 +496,96 @@
       <details class="info-sec" data-sec="basics">
         <summary class="info-sec-hd"><span>Exercise Science Basics</span><span class="info-sec-chev">▸</span></summary>
         <div class="info-sec-body">
-      <div style="font-size:11px;color:#888;font-family:'DM Mono',monospace;margin-bottom:10px;line-height:1.5">The core ideas behind how training works. For what the research says about <i>how much</i> and <i>how hard</i>, see <b>Muscle Growth — What the Science Says</b> below.</div>
+      <div style="font-size:11px;color:#888;font-family:'DM Sans',system-ui,-apple-system,'Segoe UI',sans-serif;margin-bottom:10px;line-height:1.5">The core ideas behind how training works. For what the research says about <i>how much</i> and <i>how hard</i>, see <b>Muscle Growth — What the Science Says</b> below.</div>
 
-      <div class="card" style="margin-top:10px;border-left:4px solid #5eead4">
+      <div class="card" style="margin-top:10px;border-left:4px solid #6fcf97">
         <div class="card-title">1 · What hypertrophy actually is</div>
         <div style="font-size:13px;line-height:1.5">Hypertrophy is muscle growth: individual muscle fibers get <b>thicker</b> as they pack in more contractile protein (actin and myosin). Adults grow muscle almost entirely by enlarging the fibers they have, not by making new ones. Satellite cells (muscle stem cells) donate extra nuclei to growing fibers, which is part of why muscle comes back faster after a layoff.</div>
         <div style="font-size:13px;line-height:1.5;margin-top:6px">Muscle is constantly being built (<b>muscle protein synthesis</b>) and broken down. Training plus adequate protein tips that balance toward building for roughly 24–48 hours after a session. Growth is the sum of many of those small positive windows over weeks and months.</div>
         <div style="font-size:13px;line-height:1.5;margin-top:6px"><b>In your plan:</b> Hitting each muscle about twice a week keeps reopening that window. Daily protein keeps the building side supplied.</div>
-        <details style="margin-top:8px"><summary style="font-size:11px;color:#5eead4;cursor:pointer;font-family:'DM Mono',monospace">Evidence</summary>
+        <details style="margin-top:8px"><summary style="font-size:11px;color:#6fcf97;cursor:pointer;font-family:'DM Sans',system-ui,-apple-system,'Segoe UI',sans-serif">Evidence</summary>
           <div style="font-size:11px;color:#888;line-height:1.5;margin-top:6px">Schoenfeld 2010, <i>J Strength Cond Res</i> (review, mechanisms of hypertrophy) · MacDougall et al. 1995, <i>Can J Appl Physiol</i> (protein synthesis elevated ~36 h post-training) · Phillips 2014, <i>Sports Med</i> (review, protein synthesis and hypertrophy) · Bruusgaard et al. 2010, <i>PNAS</i> (myonuclei retained after detraining)</div></details>
       </div>
 
-      <div class="card" style="margin-top:10px;border-left:4px solid #5eead4">
+      <div class="card" style="margin-top:10px;border-left:4px solid #6fcf97">
         <div class="card-title">2 · What triggers growth: mechanical tension</div>
         <div style="font-size:13px;line-height:1.5">The main signal is <b>mechanical tension</b>, meaning force on muscle fibers while they contract. Fibers sense that tension and switch on growth signaling (the mTOR pathway). The highest tension on a given fiber comes when it is recruited <i>and</i> contracting slowly against hard resistance, which is exactly what happens in the last few reps of a hard set.</div>
         <div style="font-size:13px;line-height:1.5;margin-top:6px">"The burn" (metabolic stress) and soreness (muscle damage) often come along with effective training, but neither is the goal on its own. A set can burn a lot and still be easy, and soreness mostly reflects how <i>new</i> a movement is.</div>
         <div style="font-size:13px;line-height:1.5;margin-top:6px"><b>In your plan:</b> Judge a session by effort and log progress, not by pump or how sore you are the next day.</div>
-        <details style="margin-top:8px"><summary style="font-size:11px;color:#5eead4;cursor:pointer;font-family:'DM Mono',monospace">Evidence</summary>
+        <details style="margin-top:8px"><summary style="font-size:11px;color:#6fcf97;cursor:pointer;font-family:'DM Sans',system-ui,-apple-system,'Segoe UI',sans-serif">Evidence</summary>
           <div style="font-size:11px;color:#888;line-height:1.5;margin-top:6px">Wackerhage et al. 2019, <i>J Appl Physiol</i> (review, stimuli and sensors of hypertrophy) · Damas et al. 2016, <i>J Physiol</i> (muscle damage doesn't explain growth) · Schoenfeld 2010, <i>J Strength Cond Res</i></div></details>
       </div>
 
-      <div class="card" style="margin-top:10px;border-left:4px solid #5eead4">
+      <div class="card" style="margin-top:10px;border-left:4px solid #6fcf97">
         <div class="card-title">3 · Motor units and the size principle</div>
         <div style="font-size:13px;line-height:1.5">Muscles are controlled in groups of fibers called <b>motor units</b>. They are recruited small-to-large as demand rises (Henneman's size principle). The largest, highest-growth-potential units only join in when the effort is high, either from heavy load or from a lighter set that has become hard through fatigue.</div>
         <div class="owner-only" style="font-size:13px;line-height:1.5;margin-top:6px"><b>In your plan:</b> This is the mechanism behind "bands work if the set gets hard." The final 3–5 reps before failure are the ones that reach the big motor units, so stopping at 8 when you had 15 in you leaves most of the stimulus on the table.</div>
-        <details style="margin-top:8px"><summary style="font-size:11px;color:#5eead4;cursor:pointer;font-family:'DM Mono',monospace">Evidence</summary>
+        <details style="margin-top:8px"><summary style="font-size:11px;color:#6fcf97;cursor:pointer;font-family:'DM Sans',system-ui,-apple-system,'Segoe UI',sans-serif">Evidence</summary>
           <div style="font-size:11px;color:#888;line-height:1.5;margin-top:6px">Henneman 1957, <i>Science</i> (size principle) · Mitchell et al. 2012, <i>J Appl Physiol</i> (30% vs. 80% 1RM to failure, similar growth) · Morton et al. 2019, <i>J Physiol</i> (fiber recruitment with light vs. heavy loads)</div></details>
       </div>
 
-      <div class="card" style="margin-top:10px;border-left:4px solid #5eead4">
+      <div class="card" style="margin-top:10px;border-left:4px solid #6fcf97">
         <div class="card-title">4 · Strength vs. size vs. endurance</div>
         <div style="font-size:13px;line-height:1.5">These overlap heavily but aren't the same adaptation:</div>
         <div style="font-size:13px;line-height:1.5;margin-top:6px"><b>Size</b> comes from hard sets across a wide rep range (~6–30). <b>Strength</b> is size <i>plus</i> skill: the nervous system learning to recruit and coordinate muscle, which is specific to heavy loads and the exact movement. <b>Muscular endurance</b> is mostly better local blood supply and fatigue tolerance from high-rep work.</div>
         <div style="font-size:13px;line-height:1.5;margin-top:6px">In the first 4–8 weeks of training (or after a break), strength jumps mostly from <b>neural adaptation</b>, before much visible size change. Measurable growth tends to show up after that.</div>
         <div style="font-size:13px;line-height:1.5;margin-top:6px"><b>In your plan:</b> Fast early strength gains are real progress, even if the tape measure hasn't moved yet. Supercompensation leans toward endurance and metabolic stress.</div>
-        <details style="margin-top:8px"><summary style="font-size:11px;color:#5eead4;cursor:pointer;font-family:'DM Mono',monospace">Evidence</summary>
+        <details style="margin-top:8px"><summary style="font-size:11px;color:#6fcf97;cursor:pointer;font-family:'DM Sans',system-ui,-apple-system,'Segoe UI',sans-serif">Evidence</summary>
           <div style="font-size:11px;color:#888;line-height:1.5;margin-top:6px">Moritani &amp; deVries 1979, <i>Am J Phys Med</i> (neural vs. muscular contributions to early strength) · Schoenfeld et al. 2021, <i>Sports</i> (review, the loading continuum) · Damas et al. 2016, <i>J Physiol</i> (early growth estimates inflated by swelling)</div></details>
       </div>
 
-      <div class="card" style="margin-top:10px;border-left:4px solid #5eead4">
+      <div class="card" style="margin-top:10px;border-left:4px solid #6fcf97">
         <div class="card-title">5 · Stimulus → fatigue → adaptation</div>
         <div style="font-size:13px;line-height:1.5">Training doesn't make you stronger during the workout; it makes you temporarily <i>weaker</i>. Adaptation happens during recovery. This is the <b>stimulus–recovery–adaptation (SRA)</b> cycle: apply a stimulus, recover from the fatigue, and come back slightly above where you started (often called supercompensation).</div>
         <div style="font-size:13px;line-height:1.5;margin-top:6px">Some fatigue clears in a day or two; some (joints, connective tissue, general systemic fatigue) builds slowly across weeks. If it keeps accumulating, performance flattens or drops even though you're working hard.</div>
         <div style="font-size:13px;line-height:1.5;margin-top:6px"><b>In your plan:</b> This is why the 13-week wave ends with a deload. It clears the slow-building fatigue so the next wave starts from a higher baseline. Tendons and ligaments adapt more slowly than muscle, which matters for the elbow and SI work.</div>
-        <details style="margin-top:8px"><summary style="font-size:11px;color:#5eead4;cursor:pointer;font-family:'DM Mono',monospace">Evidence</summary>
+        <details style="margin-top:8px"><summary style="font-size:11px;color:#6fcf97;cursor:pointer;font-family:'DM Sans',system-ui,-apple-system,'Segoe UI',sans-serif">Evidence</summary>
           <div style="font-size:11px;color:#888;line-height:1.5;margin-top:6px">Zatsiorsky &amp; Kraemer, <i>Science and Practice of Strength Training</i> (fitness–fatigue model) · Magnusson, Langberg &amp; Kjaer 2010, <i>Nat Rev Rheumatol</i> (tendon adaptation is slow) · Bell et al. 2023, <i>Sports Med Open</i> (deloading practices)</div></details>
       </div>
 
-      <div class="card" style="margin-top:10px;border-left:4px solid #5eead4">
+      <div class="card" style="margin-top:10px;border-left:4px solid #6fcf97">
         <div class="card-title">6 · Measuring effort: RPE and RIR</div>
         <div style="font-size:13px;line-height:1.5"><b>RIR (reps in reserve)</b> is how many more clean reps you could have done when you stopped. <b>RPE (rate of perceived exertion)</b> is the same idea on a 1–10 scale: RPE 10 = 0 RIR (nothing left), RPE 9 = 1 RIR, RPE 8 = 2 RIR, RPE 7 = 3 RIR.</div>
         <div style="font-size:13px;line-height:1.5;margin-top:6px">They let one program work across different loads and days. A load that's "right" on a good day and too hard on a bad night both get judged by how close to failure the set ended. Accuracy improves with practice and is worst on high-rep sets, where people tend to stop too early.</div>
         <div style="font-size:13px;line-height:1.5;margin-top:6px"><b>In your plan:</b> Every phase target in the Phase Guide is written in RPE. The weekly anchor set to true failure is what keeps your RIR estimates honest.</div>
-        <details style="margin-top:8px"><summary style="font-size:11px;color:#5eead4;cursor:pointer;font-family:'DM Mono',monospace">Evidence</summary>
+        <details style="margin-top:8px"><summary style="font-size:11px;color:#6fcf97;cursor:pointer;font-family:'DM Sans',system-ui,-apple-system,'Segoe UI',sans-serif">Evidence</summary>
           <div style="font-size:11px;color:#888;line-height:1.5;margin-top:6px">Zourdos et al. 2016, <i>J Strength Cond Res</i> (RIR-based RPE scale) · Helms et al. 2016, <i>Strength Cond J</i> (applying RIR in practice) · Halperin et al. 2022, <i>Sports Med</i> (meta-analysis, RIR accuracy is worse further from failure)</div></details>
       </div>
 
-      <div class="card" style="margin-top:10px;border-left:4px solid #5eead4">
+      <div class="card" style="margin-top:10px;border-left:4px solid #6fcf97">
         <div class="card-title">7 · Volume landmarks: MV, MEV, MAV, MRV</div>
         <div style="font-size:13px;line-height:1.5">Counting <b>hard sets per muscle per week</b>, Renaissance Periodization uses four landmarks:</div>
         <div style="font-size:13px;line-height:1.5;margin-top:6px"><b>MV (maintenance volume)</b> — enough to hold onto what you have. <b>MEV (minimum effective volume)</b> — the least that produces growth. <b>MAV (maximum adaptive volume)</b> — the range that gives the best growth. <b>MRV (maximum recoverable volume)</b> — the most you can recover from; past it, progress reverses.</div>
         <div style="font-size:13px;line-height:1.5;margin-top:6px">These are practical coaching estimates rather than lab-measured constants, and they shift with sleep, stress, diet, and training age.</div>
         <div style="font-size:13px;line-height:1.5;margin-top:6px"><b>In your plan:</b> Start a muscle near MEV and add sets while performance keeps rising. Joint aches, stalled reps, or poor sleep are signs you're nearing MRV.</div>
-        <details style="margin-top:8px"><summary style="font-size:11px;color:#5eead4;cursor:pointer;font-family:'DM Mono',monospace">Evidence</summary>
+        <details style="margin-top:8px"><summary style="font-size:11px;color:#6fcf97;cursor:pointer;font-family:'DM Sans',system-ui,-apple-system,'Segoe UI',sans-serif">Evidence</summary>
           <div style="font-size:11px;color:#888;line-height:1.5;margin-top:6px">Israetel, Hoffmann &amp; Smith 2021, <i>Scientific Principles of Hypertrophy Training</i> (RP; source of the landmarks — coaching framework, not directly tested) · Schoenfeld, Ogborn &amp; Krieger 2017, <i>J Sports Sci</i> (meta-analysis, weekly sets)</div></details>
       </div>
 
-      <div class="card" style="margin-top:10px;border-left:4px solid #5eead4">
+      <div class="card" style="margin-top:10px;border-left:4px solid #6fcf97">
         <div class="card-title">8 · Concentric, eccentric, isometric</div>
         <div style="font-size:13px;line-height:1.5">Every rep has phases. <b>Concentric:</b> the muscle shortens while lifting (curling up). <b>Eccentric:</b> the muscle lengthens under control while lowering. <b>Isometric:</b> the muscle produces force without moving (holding a plank or a paused rep).</div>
         <div style="font-size:13px;line-height:1.5;margin-top:6px">You're roughly 20–50% stronger eccentrically than concentrically, and eccentric work is especially effective at loading tendons and building tissue tolerance. It also causes the most soreness when it's new. Isometrics can reduce tendon pain in the short term and let you load a joint at one safe angle.</div>
         <div style="font-size:13px;line-height:1.5;margin-top:6px"><b>In your plan:</b> This is why the elbow rehab is eccentric-focused, and why a controlled 2–3 second lowering is cued on most lifts.</div>
         <div class="owner-only" style="font-size:13px;line-height:1.5;margin-top:6px">With bands, resisting the snap-back on the way down is the eccentric.</div>
-        <details style="margin-top:8px"><summary style="font-size:11px;color:#5eead4;cursor:pointer;font-family:'DM Mono',monospace">Evidence</summary>
+        <details style="margin-top:8px"><summary style="font-size:11px;color:#6fcf97;cursor:pointer;font-family:'DM Sans',system-ui,-apple-system,'Segoe UI',sans-serif">Evidence</summary>
           <div style="font-size:11px;color:#888;line-height:1.5;margin-top:6px">Hollander et al. 2007, <i>J Strength Cond Res</i> (eccentric vs. concentric strength) · Roig et al. 2009, <i>Br J Sports Med</i> (meta-analysis, eccentric training) · Cullinane et al. 2014, <i>Clin Rehabil</i> (systematic review, eccentric work for lateral elbow pain) · Rio et al. 2015, <i>Br J Sports Med</i> (isometrics and tendon pain; later trials mixed)</div></details>
       </div>
 
-      <div class="card" style="margin-top:10px;border-left:4px solid #5eead4">
+      <div class="card" style="margin-top:10px;border-left:4px solid #6fcf97">
         <div class="card-title">9 · Specificity and the strength curve</div>
         <div style="font-size:13px;line-height:1.5"><b>Specificity:</b> you adapt to what you train. Muscles grow from the ranges and angles they're loaded in, and skill transfers best to similar movements.</div>
         <div style="font-size:13px;line-height:1.5;margin-top:6px">Every exercise has a <b>resistance curve</b> (where it's hardest). Dumbbells are hardest where the arm is perpendicular to gravity. <b>Bands get harder as they stretch</b>, so they load the top (shortened position) most and can go slack at the bottom.</div>
         <div class="owner-only" style="font-size:13px;line-height:1.5;margin-top:6px"><b>In your plan:</b> Anchor placement and stance distance are how you reshape the band curve. Setting up so the band is already taut at the stretched position keeps tension where it helps growth most (see "Train muscles in the stretched position" in Muscle Growth below).</div>
-        <details style="margin-top:8px"><summary style="font-size:11px;color:#5eead4;cursor:pointer;font-family:'DM Mono',monospace">Evidence</summary>
+        <details style="margin-top:8px"><summary style="font-size:11px;color:#6fcf97;cursor:pointer;font-family:'DM Sans',system-ui,-apple-system,'Segoe UI',sans-serif">Evidence</summary>
           <div style="font-size:11px;color:#888;line-height:1.5;margin-top:6px">Morrissey, Harman &amp; Johnson 1995, <i>Med Sci Sports Exerc</i> (review, training specificity) · McMaster, Cronin &amp; McGuigan 2009, <i>Strength Cond J</i> (band and chain resistance curves) · Pedrosa et al. 2022, <i>Eur J Sport Sci</i> (lengthened-position training)</div></details>
       </div>
 
-      <div class="card" style="margin-top:10px;border-left:4px solid #5eead4">
+      <div class="card" style="margin-top:10px;border-left:4px solid #6fcf97">
         <div class="card-title">10 · Energy systems in brief</div>
         <div style="font-size:13px;line-height:1.5">Muscles run on three overlapping fuel systems. <b>Phosphagen (ATP-PC):</b> instant, all-out power for ~10 seconds — a heavy single or a sprint. <b>Glycolytic:</b> fast but fatiguing, dominant from ~10 s to ~2 min — a hard set of 10–20 reps, which is where the burn comes from. <b>Aerobic (oxidative):</b> slower and sustainable for long efforts — walking, steady riding, recovery between sets.</div>
         <div style="font-size:13px;line-height:1.5;margin-top:6px"><b>In your plan:</b> Lifting sets live mostly in the first two; walk-run intervals and bike rides train the aerobic system. Better aerobic fitness also speeds recovery between sets. Fitbit heart rate zones are a rough window into which system is doing the work.</div>
-        <details style="margin-top:8px"><summary style="font-size:11px;color:#5eead4;cursor:pointer;font-family:'DM Mono',monospace">Evidence</summary>
+        <details style="margin-top:8px"><summary style="font-size:11px;color:#6fcf97;cursor:pointer;font-family:'DM Sans',system-ui,-apple-system,'Segoe UI',sans-serif">Evidence</summary>
           <div style="font-size:11px;color:#888;line-height:1.5;margin-top:6px">Gastin 2001, <i>Sports Med</i> (review, energy system interaction) · Baker, McCormick &amp; Robergs 2010, <i>J Nutr Metab</i> (review, interaction of energy systems)</div></details>
       </div>
 
@@ -596,14 +596,14 @@
       <details class="info-sec" data-sec="hyper">
         <summary class="info-sec-hd"><span>Muscle Growth — What the Science Says</span><span class="info-sec-chev">▸</span></summary>
         <div class="info-sec-body">
-      <div style="font-size:11px;color:#888;font-family:'DM Mono',monospace;margin-bottom:10px;line-height:1.5">Only findings backed by multiple studies or meta-analyses. Each card is rated:<br>
+      <div style="font-size:11px;color:#888;font-family:'DM Sans',system-ui,-apple-system,'Segoe UI',sans-serif;margin-bottom:10px;line-height:1.5">Only findings backed by multiple studies or meta-analyses. Each card is rated:<br>
         <span style="color:#4ade80">● Strong</span> — several meta-analyses agree &nbsp;·&nbsp; <span style="color:#fbbf24">● Promising</span> — consistent studies, details still being refined &nbsp;·&nbsp; <span style="color:#f87171">● Not supported</span> — popular, but the evidence says no</div>
 
       <div class="card" style="margin-top:10px;border-left:4px solid #4ade80">
         <div class="card-title">1 · Effort matters more than load <span style="font-size:11px;color:#4ade80;font-weight:400">— Strong</span></div>
         <div style="font-size:13px;line-height:1.5">Light and heavy loads build roughly the same muscle, anywhere from about 6 to 30+ reps, <b>as long as sets end close to failure</b>. Mechanical tension on the fibers is the driver, and a lighter weight gets there by recruiting more fibers as the set gets hard. Resistance bands produce strength gains comparable to free weights and machines.</div>
         <div class="owner-only" style="font-size:13px;line-height:1.5;margin-top:6px"><b>In your plan:</b> Bands are a legitimate tool, not a compromise. If a band feels "too light," push the set closer to failure before assuming you need a heavier one.</div>
-        <details style="margin-top:8px"><summary style="font-size:11px;color:#5eead4;cursor:pointer;font-family:'DM Mono',monospace">Evidence</summary>
+        <details style="margin-top:8px"><summary style="font-size:11px;color:#6fcf97;cursor:pointer;font-family:'DM Sans',system-ui,-apple-system,'Segoe UI',sans-serif">Evidence</summary>
           <div style="font-size:11px;color:#888;line-height:1.5;margin-top:6px">Schoenfeld et al. 2017, <i>J Strength Cond Res</i> (meta-analysis, low vs. high load) · Lopez et al. 2021, <i>Med Sci Sports Exerc</i> (meta-analysis) · Lopes et al. 2019, <i>SAGE Open Med</i> (meta-analysis, elastic bands vs. conventional)</div></details>
       </div>
 
@@ -611,7 +611,7 @@
         <div class="card-title">2 · Get close to failure, but you don't have to reach it <span style="font-size:11px;color:#4ade80;font-weight:400">— Strong</span></div>
         <div style="font-size:13px;line-height:1.5">Growth increases as sets get closer to failure, so sets stopped with many reps left do little. Taking every set all the way to failure adds little extra growth, though, and costs a lot more fatigue. Ending most sets with about 0–3 reps left gets nearly all the benefit.</div>
         <div style="font-size:13px;line-height:1.5;margin-top:6px"><b>In your plan:</b> This is why most sets target 1–3 RIR. People routinely underestimate how many reps they have left, which is why the plan includes a weekly anchor set taken to true failure.</div>
-        <details style="margin-top:8px"><summary style="font-size:11px;color:#5eead4;cursor:pointer;font-family:'DM Mono',monospace">Evidence</summary>
+        <details style="margin-top:8px"><summary style="font-size:11px;color:#6fcf97;cursor:pointer;font-family:'DM Sans',system-ui,-apple-system,'Segoe UI',sans-serif">Evidence</summary>
           <div style="font-size:11px;color:#888;line-height:1.5;margin-top:6px">Refalo et al. 2023, <i>Sports Med</i> (meta-analysis, failure vs. non-failure) · Robinson et al. 2024, <i>Sports Med</i> (meta-regression, reps in reserve vs. hypertrophy) · Grgic et al. 2022, <i>J Sport Health Sci</i> (meta-analysis)</div></details>
       </div>
 
@@ -619,7 +619,7 @@
         <div class="card-title">3 · Weekly volume has a dose-response <span style="font-size:11px;color:#4ade80;font-weight:400">— Strong</span></div>
         <div style="font-size:13px;line-height:1.5">More hard sets per muscle per week produce more growth, with diminishing returns. Around 10+ weekly sets per muscle reliably beats fewer than 5. Each additional set adds a little less than the one before, and the right amount varies by person and by how well you're recovering.</div>
         <div style="font-size:13px;line-height:1.5;margin-top:6px"><b>In your plan:</b> The MEV/MAV/MRV landmarks put this into practice. Their per-muscle numbers are coaching estimates, not measured thresholds, so treat them as a starting point. Add sets when progress stalls and recovery is good, and hold or cut them back when joints or sleep suffer.</div>
-        <details style="margin-top:8px"><summary style="font-size:11px;color:#5eead4;cursor:pointer;font-family:'DM Mono',monospace">Evidence</summary>
+        <details style="margin-top:8px"><summary style="font-size:11px;color:#6fcf97;cursor:pointer;font-family:'DM Sans',system-ui,-apple-system,'Segoe UI',sans-serif">Evidence</summary>
           <div style="font-size:11px;color:#888;line-height:1.5;margin-top:6px">Schoenfeld, Ogborn &amp; Krieger 2017, <i>J Sports Sci</i> (meta-analysis, weekly sets) · Krieger 2010, <i>J Strength Cond Res</i> (meta-analysis, single vs. multiple sets) · Pelland et al. 2024 (meta-regression, diminishing returns; preprint)</div></details>
       </div>
 
@@ -628,7 +628,7 @@
         <div style="font-size:13px;line-height:1.5">Muscle adapts to what you ask of it, so the stimulus has to keep rising over months: more reps, more load, or more sets at the same effort. Beginners and people returning after a break progress fastest, and gains slow as training age increases.</div>
         <div style="font-size:13px;line-height:1.5;margin-top:6px"><b>In your plan:</b> The log is what makes overload possible. The rule is to move up once you hit the top of the rep range at your target RIR for 2 sessions in a row.</div>
         <div class="owner-only" style="font-size:13px;line-height:1.5;margin-top:6px">With bands, keep your stance distance consistent (tape-mark it), or the numbers stop meaning anything.</div>
-        <details style="margin-top:8px"><summary style="font-size:11px;color:#5eead4;cursor:pointer;font-family:'DM Mono',monospace">Evidence</summary>
+        <details style="margin-top:8px"><summary style="font-size:11px;color:#6fcf97;cursor:pointer;font-family:'DM Sans',system-ui,-apple-system,'Segoe UI',sans-serif">Evidence</summary>
           <div style="font-size:11px;color:#888;line-height:1.5;margin-top:6px">ACSM Position Stand, <i>Med Sci Sports Exerc</i> 2009 · Plotkin et al. 2022, <i>PeerJ</i> (load vs. repetition progression — both work)</div></details>
       </div>
 
@@ -636,7 +636,7 @@
         <div class="card-title">5 · Frequency is mostly a way to spread volume <span style="font-size:11px;color:#4ade80;font-weight:400">— Strong</span></div>
         <div style="font-size:13px;line-height:1.5">When total weekly sets are equal, training a muscle once, twice, or three times a week produces similar growth. Splitting sets across more days mainly keeps each session shorter and the quality of each set higher.</div>
         <div style="font-size:13px;line-height:1.5;margin-top:6px"><b>In your plan:</b> Hitting each muscle about twice a week (Upper A/B/C, Lower Push/Pull) is a practical way to fit the volume in, not a magic number.</div>
-        <details style="margin-top:8px"><summary style="font-size:11px;color:#5eead4;cursor:pointer;font-family:'DM Mono',monospace">Evidence</summary>
+        <details style="margin-top:8px"><summary style="font-size:11px;color:#6fcf97;cursor:pointer;font-family:'DM Sans',system-ui,-apple-system,'Segoe UI',sans-serif">Evidence</summary>
           <div style="font-size:11px;color:#888;line-height:1.5;margin-top:6px">Schoenfeld, Grgic &amp; Krieger 2019, <i>J Sports Sci</i> (meta-analysis, frequency) · Pelland et al. 2024 (meta-regression; frequency effect negligible once volume is accounted for; preprint)</div></details>
       </div>
 
@@ -644,7 +644,7 @@
         <div class="card-title">6 · Protein: total daily intake, ~1.6 g/kg <span style="font-size:11px;color:#4ade80;font-weight:400">— Strong</span></div>
         <div style="font-size:13px;line-height:1.5">Extra protein boosts muscle gain from training, and the benefit levels off around <b>1.6 g/kg/day</b>. Going up to about 2.2 g/kg covers people who respond more strongly and helps preserve muscle in a deficit. Total daily intake matters far more than timing; the "30-minute anabolic window" is not supported.</div>
         <div style="font-size:13px;line-height:1.5;margin-top:6px"><b>In your plan:</b> This is why the protein target scales with body weight. Spreading it across 3–4 meals is sensible, but hitting the daily number is what counts.</div>
-        <details style="margin-top:8px"><summary style="font-size:11px;color:#5eead4;cursor:pointer;font-family:'DM Mono',monospace">Evidence</summary>
+        <details style="margin-top:8px"><summary style="font-size:11px;color:#6fcf97;cursor:pointer;font-family:'DM Sans',system-ui,-apple-system,'Segoe UI',sans-serif">Evidence</summary>
           <div style="font-size:11px;color:#888;line-height:1.5;margin-top:6px">Morton et al. 2018, <i>Br J Sports Med</i> (meta-analysis, 49 RCTs) · Schoenfeld, Aragon &amp; Krieger 2013, <i>J Int Soc Sports Nutr</i> (meta-analysis, protein timing) · Jäger et al. 2017, ISSN Position Stand</div></details>
       </div>
 
@@ -652,7 +652,7 @@
         <div class="card-title">7 · Energy balance sets the ceiling <span style="font-size:11px;color:#4ade80;font-weight:400">— Strong</span></div>
         <div style="font-size:13px;line-height:1.5">Recomposition (losing fat and gaining muscle at the same time) is well documented, especially in people returning to training or carrying extra body fat. Larger deficits blunt muscle gain, with lean-mass gains noticeably reduced around a ~500 kcal/day deficit. Eating at maintenance or slightly above gives the most room to build.</div>
         <div style="font-size:13px;line-height:1.5;margin-top:6px"><b>In your plan:</b> This backs the current choice to eat at maintenance or in a small surplus while prioritizing chest, arm, and leg growth.</div>
-        <details style="margin-top:8px"><summary style="font-size:11px;color:#5eead4;cursor:pointer;font-family:'DM Mono',monospace">Evidence</summary>
+        <details style="margin-top:8px"><summary style="font-size:11px;color:#6fcf97;cursor:pointer;font-family:'DM Sans',system-ui,-apple-system,'Segoe UI',sans-serif">Evidence</summary>
           <div style="font-size:11px;color:#888;line-height:1.5;margin-top:6px">Murphy &amp; Koehler 2022, <i>Scand J Med Sci Sports</i> (meta-analysis, energy deficit vs. lean mass) · Barakat et al. 2020, <i>Strength Cond J</i> (review, body recomposition)</div></details>
       </div>
 
@@ -660,7 +660,7 @@
         <div class="card-title">8 · Cardio doesn't kill gains <span style="font-size:11px;color:#4ade80;font-weight:400">— Strong</span></div>
         <div style="font-size:13px;line-height:1.5">Adding endurance work to resistance training doesn't meaningfully reduce muscle growth or maximal strength. The "interference effect" mostly shows up in explosive power, and when very high cardio volumes crowd out recovery.</div>
         <div style="font-size:13px;line-height:1.5;margin-top:6px"><b>In your plan:</b> The walk-run intervals and bike rides are compatible with building muscle. Keeping hard cardio away from your hardest leg sessions is a sensible buffer.</div>
-        <details style="margin-top:8px"><summary style="font-size:11px;color:#5eead4;cursor:pointer;font-family:'DM Mono',monospace">Evidence</summary>
+        <details style="margin-top:8px"><summary style="font-size:11px;color:#6fcf97;cursor:pointer;font-family:'DM Sans',system-ui,-apple-system,'Segoe UI',sans-serif">Evidence</summary>
           <div style="font-size:11px;color:#888;line-height:1.5;margin-top:6px">Schumann et al. 2022, <i>Sports Med</i> (meta-analysis, concurrent training)</div></details>
       </div>
 
@@ -668,7 +668,7 @@
         <div class="card-title">9 · Sleep protects muscle <span style="font-size:11px;color:#4ade80;font-weight:400">— Strong</span></div>
         <div style="font-size:13px;line-height:1.5">Sleep loss lowers muscle protein synthesis. In a calorie deficit, short sleep shifts more of the weight lost from fat to lean mass, even when diet is identical.</div>
         <div style="font-size:13px;line-height:1.5;margin-top:6px"><b>In your plan:</b> Poor sleep is the most likely reason a week of lifts feels flat. Treat it as part of training, not something separate from it.</div>
-        <details style="margin-top:8px"><summary style="font-size:11px;color:#5eead4;cursor:pointer;font-family:'DM Mono',monospace">Evidence</summary>
+        <details style="margin-top:8px"><summary style="font-size:11px;color:#6fcf97;cursor:pointer;font-family:'DM Sans',system-ui,-apple-system,'Segoe UI',sans-serif">Evidence</summary>
           <div style="font-size:11px;color:#888;line-height:1.5;margin-top:6px">Nedeltcheva et al. 2010, <i>Ann Intern Med</i> (RCT, sleep in a deficit) · Lamon et al. 2021, <i>Physiol Rep</i> (sleep deprivation and protein synthesis) · Saner et al. 2020, <i>Mol Metab</i> (sleep restriction and protein synthesis)</div></details>
       </div>
 
@@ -676,7 +676,7 @@
         <div class="card-title">10 · Train muscles in the stretched position <span style="font-size:11px;color:#fbbf24;font-weight:400">— Promising</span></div>
         <div style="font-size:13px;line-height:1.5">Exercises that load a muscle at long lengths, such as overhead triceps extensions, Bayesian curls, deep flyes, and RDLs, tend to grow as much or more than versions that load the shortened position. Partial reps done in the stretched half often match full range of motion. The direction is consistent across studies; how large the advantage is, and whether it holds for every muscle, is still being worked out.</div>
         <div class="owner-only" style="font-size:13px;line-height:1.5;margin-top:6px"><b>In your plan:</b> This is the reasoning behind the stretch-focused variants and the door-anchor setups, where band tension stays high at the bottom instead of going slack.</div>
-        <details style="margin-top:8px"><summary style="font-size:11px;color:#5eead4;cursor:pointer;font-family:'DM Mono',monospace">Evidence</summary>
+        <details style="margin-top:8px"><summary style="font-size:11px;color:#6fcf97;cursor:pointer;font-family:'DM Sans',system-ui,-apple-system,'Segoe UI',sans-serif">Evidence</summary>
           <div style="font-size:11px;color:#888;line-height:1.5;margin-top:6px">Maeo et al. 2023, <i>Eur J Sport Sci</i> (overhead vs. neutral triceps extension) · Pedrosa et al. 2022, <i>Eur J Sport Sci</i> (lengthened partials, quads) · Kassiano et al. 2023, <i>J Strength Cond Res</i> (calves) · Wolf et al. 2023, <i>J Trial Error</i> (meta-analysis, partial vs. full ROM)</div></details>
       </div>
 
@@ -684,7 +684,7 @@
         <div class="card-title">11 · Rest long enough to do quality work <span style="font-size:11px;color:#fbbf24;font-weight:400">— Promising</span></div>
         <div style="font-size:13px;line-height:1.5">Very short rests (under ~60 s) tend to reduce growth, likely because the following sets suffer. Beyond about 90 s the extra benefit is small. Longer rests help most on big compound movements.</div>
         <div style="font-size:13px;line-height:1.5;margin-top:6px"><b>In your plan:</b> Rest until you can hit your target reps again, usually 1.5–2 min on presses, rows, and hinges and about 1 min on isolation work.</div>
-        <details style="margin-top:8px"><summary style="font-size:11px;color:#5eead4;cursor:pointer;font-family:'DM Mono',monospace">Evidence</summary>
+        <details style="margin-top:8px"><summary style="font-size:11px;color:#6fcf97;cursor:pointer;font-family:'DM Sans',system-ui,-apple-system,'Segoe UI',sans-serif">Evidence</summary>
           <div style="font-size:11px;color:#888;line-height:1.5;margin-top:6px">Schoenfeld et al. 2016, <i>J Strength Cond Res</i> (1 vs. 3 min rest) · Singer et al. 2024, <i>Front Sports Act Living</i> (meta-analysis, rest intervals)</div></details>
       </div>
 
@@ -692,7 +692,7 @@
         <div class="card-title">12 · People respond very differently <span style="font-size:11px;color:#fbbf24;font-weight:400">— Promising</span></div>
         <div style="font-size:13px;line-height:1.5">On identical programs, some people gain several times more muscle than others. Genetics, sleep, age, and training history all contribute. Muscle regained after a break also comes back faster than it was first built.</div>
         <div style="font-size:13px;line-height:1.5;margin-top:6px"><b>In your plan:</b> Compare yourself to your own log, not to anyone else. After a sporadic stretch, expect strength to return faster than it took to build.</div>
-        <details style="margin-top:8px"><summary style="font-size:11px;color:#5eead4;cursor:pointer;font-family:'DM Mono',monospace">Evidence</summary>
+        <details style="margin-top:8px"><summary style="font-size:11px;color:#6fcf97;cursor:pointer;font-family:'DM Sans',system-ui,-apple-system,'Segoe UI',sans-serif">Evidence</summary>
           <div style="font-size:11px;color:#888;line-height:1.5;margin-top:6px">Hubal et al. 2005, <i>Med Sci Sports Exerc</i> (585 subjects, variability) · Staron et al. 1991, <i>J Appl Physiol</i> and Psilander et al. 2019, <i>J Appl Physiol</i> (retraining)</div></details>
       </div>
 
@@ -717,14 +717,14 @@
       <details class="info-sec" data-sec="yoga">
         <summary class="info-sec-hd"><span>Yoga &amp; Mobility — What the Science Says</span><span class="info-sec-chev">▸</span></summary>
         <div class="info-sec-body">
-      <div style="font-size:11px;color:#888;font-family:'DM Mono',monospace;margin-bottom:10px;line-height:1.5">What the research supports about yoga and stretching. Poses and routines live in the <b>Yoga</b> tab. Same ratings as Muscle Growth:<br>
+      <div style="font-size:11px;color:#888;font-family:'DM Sans',system-ui,-apple-system,'Segoe UI',sans-serif;margin-bottom:10px;line-height:1.5">What the research supports about yoga and stretching. Poses and routines live in the <b>Yoga</b> tab. Same ratings as Muscle Growth:<br>
         <span style="color:#4ade80">● Strong</span> &nbsp;·&nbsp; <span style="color:#fbbf24">● Promising</span> &nbsp;·&nbsp; <span style="color:#f87171">● Not supported</span></div>
 
       <div class="card" style="margin-top:10px;border-left:4px solid #4ade80">
         <div class="card-title">1 · Flexibility gains are real and dose-dependent <span style="font-size:11px;color:#4ade80;font-weight:400">— Strong</span></div>
         <div style="font-size:13px;line-height:1.5">Regular stretching and yoga reliably increase range of motion. Total weekly time per muscle matters more than how you split it: around 5+ minutes of stretching per muscle per week produces clear gains, and benefits build over weeks, not single sessions.</div>
         <div style="font-size:13px;line-height:1.5;margin-top:6px"><b>In your plan:</b> Short daily flows add up. The Wednesday flow plus brief post-lift stretching is enough to make steady progress, as long as it stays consistent.</div>
-        <details style="margin-top:8px"><summary style="font-size:11px;color:#5eead4;cursor:pointer;font-family:'DM Mono',monospace">Evidence</summary>
+        <details style="margin-top:8px"><summary style="font-size:11px;color:#6fcf97;cursor:pointer;font-family:'DM Sans',system-ui,-apple-system,'Segoe UI',sans-serif">Evidence</summary>
           <div style="font-size:11px;color:#888;line-height:1.5;margin-top:6px">Thomas et al. 2018, <i>Int J Sports Med</i> (meta-analysis, stretching dose and ROM) · Medeiros et al. 2016, <i>Physiother Theory Pract</i> (systematic review, static stretching protocols)</div></details>
       </div>
 
@@ -732,7 +732,7 @@
         <div class="card-title">2 · Most flexibility gain is tolerance, not longer muscles <span style="font-size:11px;color:#4ade80;font-weight:400">— Strong</span></div>
         <div style="font-size:13px;line-height:1.5">Over weeks to months, most of the added range comes from your nervous system tolerating a deeper stretch, not from muscles or tendons physically lengthening. Structural changes are small and inconsistent in short-term studies.</div>
         <div style="font-size:13px;line-height:1.5;margin-top:6px"><b>In your plan:</b> Range gained this way still counts and transfers to lifts. Easing into a pose with slow breathing helps the nervous system "allow" more depth; forcing it doesn't.</div>
-        <details style="margin-top:8px"><summary style="font-size:11px;color:#5eead4;cursor:pointer;font-family:'DM Mono',monospace">Evidence</summary>
+        <details style="margin-top:8px"><summary style="font-size:11px;color:#6fcf97;cursor:pointer;font-family:'DM Sans',system-ui,-apple-system,'Segoe UI',sans-serif">Evidence</summary>
           <div style="font-size:11px;color:#888;line-height:1.5;margin-top:6px">Weppler &amp; Magnusson 2010, <i>Phys Ther</i> (review, sensory theory of stretching) · Freitas et al. 2018, <i>Scand J Med Sci Sports</i> (meta-analysis, stretching and muscle-tendon structure)</div></details>
       </div>
 
@@ -740,7 +740,7 @@
         <div class="card-title">3 · Strength training builds flexibility too <span style="font-size:11px;color:#4ade80;font-weight:400">— Strong</span></div>
         <div style="font-size:13px;line-height:1.5">Full-range resistance training improves range of motion about as much as stretching does. Lifting through a full range is itself a form of mobility work, especially when the stretched position is loaded.</div>
         <div class="owner-only" style="font-size:13px;line-height:1.5;margin-top:6px"><b>In your plan:</b> Your stretch-biased band setups and RDLs do double duty. Yoga adds range and control in positions lifting doesn't reach (hips, thoracic spine, shoulders overhead).</div>
-        <details style="margin-top:8px"><summary style="font-size:11px;color:#5eead4;cursor:pointer;font-family:'DM Mono',monospace">Evidence</summary>
+        <details style="margin-top:8px"><summary style="font-size:11px;color:#6fcf97;cursor:pointer;font-family:'DM Sans',system-ui,-apple-system,'Segoe UI',sans-serif">Evidence</summary>
           <div style="font-size:11px;color:#888;line-height:1.5;margin-top:6px">Afonso et al. 2021, <i>Sports Med</i> (meta-analysis, resistance training vs. stretching for ROM)</div></details>
       </div>
 
@@ -748,7 +748,7 @@
         <div class="card-title">4 · Short static holds before lifting are fine <span style="font-size:11px;color:#4ade80;font-weight:400">— Strong</span></div>
         <div style="font-size:13px;line-height:1.5">Static stretches under about 60 seconds per muscle cause little or no drop in strength or power. Long holds (60+ s per muscle) right before lifting can reduce performance slightly. A dynamic warm-up is the better default before hard sets.</div>
         <div style="font-size:13px;line-height:1.5;margin-top:6px"><b>In your plan:</b> Save the long holds for after lifting or for yoga days. Before lifting, keep any static work brief and favor dynamic moves and rehab activation drills.</div>
-        <details style="margin-top:8px"><summary style="font-size:11px;color:#5eead4;cursor:pointer;font-family:'DM Mono',monospace">Evidence</summary>
+        <details style="margin-top:8px"><summary style="font-size:11px;color:#6fcf97;cursor:pointer;font-family:'DM Sans',system-ui,-apple-system,'Segoe UI',sans-serif">Evidence</summary>
           <div style="font-size:11px;color:#888;line-height:1.5;margin-top:6px">Behm et al. 2016, <i>Appl Physiol Nutr Metab</i> (systematic review, stretching and performance) · Kay &amp; Blazevich 2012, <i>Med Sci Sports Exerc</i> (review, static stretch duration)</div></details>
       </div>
 
@@ -756,7 +756,7 @@
         <div class="card-title">5 · Yoga helps chronic low back pain <span style="font-size:11px;color:#4ade80;font-weight:400">— Strong</span></div>
         <div style="font-size:13px;line-height:1.5">For chronic, non-specific low back pain, yoga produces small-to-moderate improvements in pain and function, roughly on par with other forms of exercise therapy. It's a solid option, not a superior one.</div>
         <div style="font-size:13px;line-height:1.5;margin-top:6px"><b>In your plan:</b> Relevant to your SI history. Favor stable, symmetric poses and controlled ranges; avoid forcing deep asymmetric twists or end-range lunges if they provoke the SI joint.</div>
-        <details style="margin-top:8px"><summary style="font-size:11px;color:#5eead4;cursor:pointer;font-family:'DM Mono',monospace">Evidence</summary>
+        <details style="margin-top:8px"><summary style="font-size:11px;color:#6fcf97;cursor:pointer;font-family:'DM Sans',system-ui,-apple-system,'Segoe UI',sans-serif">Evidence</summary>
           <div style="font-size:11px;color:#888;line-height:1.5;margin-top:6px">Wieland et al. 2022, <i>Cochrane Database Syst Rev</i> (yoga for chronic non-specific low back pain) · Cramer et al. 2013, <i>Clin J Pain</i> (meta-analysis, yoga for low back pain)</div></details>
       </div>
 
@@ -764,7 +764,7 @@
         <div class="card-title">6 · Lower stress markers and better calm <span style="font-size:11px;color:#fbbf24;font-weight:400">— Promising</span></div>
         <div style="font-size:13px;line-height:1.5">Yoga practice is associated with lower cortisol, resting heart rate and blood pressure, and improvements in perceived stress. Slow breathing likely drives much of this. Study quality varies and many trials are small.</div>
         <div style="font-size:13px;line-height:1.5;margin-top:6px"><b>In your plan:</b> An evening flow or the post-yoga meditation is a reasonable wind-down tool on high-stress days, which also helps sleep and recovery.</div>
-        <details style="margin-top:8px"><summary style="font-size:11px;color:#5eead4;cursor:pointer;font-family:'DM Mono',monospace">Evidence</summary>
+        <details style="margin-top:8px"><summary style="font-size:11px;color:#6fcf97;cursor:pointer;font-family:'DM Sans',system-ui,-apple-system,'Segoe UI',sans-serif">Evidence</summary>
           <div style="font-size:11px;color:#888;line-height:1.5;margin-top:6px">Pascoe, Thompson &amp; Ski 2017, <i>Psychoneuroendocrinology</i> (meta-analysis, yoga and stress physiology) · Zaccaro et al. 2018, <i>Front Hum Neurosci</i> (systematic review, slow breathing)</div></details>
       </div>
 
@@ -772,7 +772,7 @@
         <div class="card-title">7 · Better balance and body control <span style="font-size:11px;color:#fbbf24;font-weight:400">— Promising</span></div>
         <div style="font-size:13px;line-height:1.5">Yoga improves balance and functional mobility, with the clearest evidence in older adults. Single-leg and standing poses train the same stability systems used in split squats and lateral work.</div>
         <div style="font-size:13px;line-height:1.5;margin-top:6px"><b>In your plan:</b> Standing balance poses are a useful low-fatigue complement to your single-leg lower-body work.</div>
-        <details style="margin-top:8px"><summary style="font-size:11px;color:#5eead4;cursor:pointer;font-family:'DM Mono',monospace">Evidence</summary>
+        <details style="margin-top:8px"><summary style="font-size:11px;color:#6fcf97;cursor:pointer;font-family:'DM Sans',system-ui,-apple-system,'Segoe UI',sans-serif">Evidence</summary>
           <div style="font-size:11px;color:#888;line-height:1.5;margin-top:6px">Youkhana et al. 2016, <i>Age Ageing</i> (meta-analysis, yoga and balance/mobility)</div></details>
       </div>
 
@@ -780,7 +780,7 @@
         <div class="card-title">8 · Yoga isn't a muscle-building or cardio workout <span style="font-size:11px;color:#4ade80;font-weight:400">— Strong</span></div>
         <div style="font-size:13px;line-height:1.5">Most yoga styles are low intensity, roughly comparable to walking, and don't provide enough tension near failure to grow muscle in trained people. It complements lifting and cardio rather than replacing either.</div>
         <div style="font-size:13px;line-height:1.5;margin-top:6px"><b>In your plan:</b> This is why yoga sits on the active-recovery day and is counted as recovery, not as lifting volume. Hands-on-floor poses (plank, down dog) load the wrists and elbows, so modify them on flare-up days.</div>
-        <details style="margin-top:8px"><summary style="font-size:11px;color:#5eead4;cursor:pointer;font-family:'DM Mono',monospace">Evidence</summary>
+        <details style="margin-top:8px"><summary style="font-size:11px;color:#6fcf97;cursor:pointer;font-family:'DM Sans',system-ui,-apple-system,'Segoe UI',sans-serif">Evidence</summary>
           <div style="font-size:11px;color:#888;line-height:1.5;margin-top:6px">Hagins, Moore &amp; Rundle 2007, <i>BMC Complement Altern Med</i> (metabolic cost of hatha yoga) · ACSM Position Stand, <i>Med Sci Sports Exerc</i> 2011 (flexibility as a separate fitness component)</div></details>
       </div>
 
@@ -799,14 +799,14 @@
       <details class="info-sec" data-sec="supp">
         <summary class="info-sec-hd"><span>Supplements — What Actually Works</span><span class="info-sec-chev">▸</span></summary>
         <div class="info-sec-body">
-      <div style="font-size:11px;color:#888;font-family:'DM Mono',monospace;margin-bottom:10px;line-height:1.5">Same ratings as above. Supplements add a small amount on top of training, protein, and sleep; they don't replace any of them.</div>
+      <div style="font-size:11px;color:#888;font-family:'DM Sans',system-ui,-apple-system,'Segoe UI',sans-serif;margin-bottom:10px;line-height:1.5">Same ratings as above. Supplements add a small amount on top of training, protein, and sleep; they don't replace any of them.</div>
 
       <div class="card" style="margin-top:10px;border-left:4px solid #4ade80">
         <div class="card-title">Creatine monohydrate <span style="font-size:11px;color:#4ade80;font-weight:400">— Strong</span></div>
         <div style="font-size:13px;line-height:1.5">The most-studied sports supplement. Taken alongside resistance training, it modestly increases strength, lean mass, and muscle growth by letting you do a bit more work per set. <b>3–5 g/day</b>, any time of day, every day. A loading phase isn't needed; it only gets you saturated sooner (about 1 week instead of 3–4). Plain monohydrate is what the research used, and pricier forms haven't been shown to beat it.</div>
         <div style="font-size:13px;line-height:1.5;margin-top:6px"><b>Safety:</b> In healthy people, long-term studies show no kidney or liver harm. The "creatine causes hair loss" claim comes from a single 2009 study that measured a hormone, not hair, and it has not been replicated. Anyone with existing kidney disease should ask their doctor first.</div>
         <div style="font-size:13px;line-height:1.5;margin-top:6px"><b>For your tracking:</b> Expect the scale to go up about 1–3 lb in the first few weeks from water stored <i>inside</i> the muscle. That isn't fat, so lean on the waist tape and photos during that stretch.</div>
-        <details style="margin-top:8px"><summary style="font-size:11px;color:#5eead4;cursor:pointer;font-family:'DM Mono',monospace">Evidence</summary>
+        <details style="margin-top:8px"><summary style="font-size:11px;color:#6fcf97;cursor:pointer;font-family:'DM Sans',system-ui,-apple-system,'Segoe UI',sans-serif">Evidence</summary>
           <div style="font-size:11px;color:#888;line-height:1.5;margin-top:6px">Kreider et al. 2017, ISSN Position Stand, <i>J Int Soc Sports Nutr</i> · Antonio et al. 2021, <i>J Int Soc Sports Nutr</i> (common questions and misconceptions) · Lanhers et al. 2017, <i>Sports Med</i> (meta-analysis, strength) · Burke et al. 2023, <i>Nutrients</i> (meta-analysis, hypertrophy) · van der Merwe et al. 2009, <i>Clin J Sport Med</i> (the unreplicated DHT study)</div></details>
       </div>
 
@@ -814,14 +814,14 @@
         <div class="card-title">Caffeine <span style="font-size:11px;color:#4ade80;font-weight:400">— Strong (performance)</span></div>
         <div style="font-size:13px;line-height:1.5">Reliably improves strength, reps to failure, and endurance by a small amount. The studied dose is <b>3–6 mg per kg of body weight</b> about 30–60 min before training, and many people get most of the effect from less. It improves performance in a session rather than building muscle directly.</div>
         <div style="font-size:13px;line-height:1.5;margin-top:6px"><b>Trade-off:</b> Caffeine late in the day costs sleep (card 9 above), which usually outweighs the performance boost. Keep it earlier in the day.</div>
-        <details style="margin-top:8px"><summary style="font-size:11px;color:#5eead4;cursor:pointer;font-family:'DM Mono',monospace">Evidence</summary>
+        <details style="margin-top:8px"><summary style="font-size:11px;color:#6fcf97;cursor:pointer;font-family:'DM Sans',system-ui,-apple-system,'Segoe UI',sans-serif">Evidence</summary>
           <div style="font-size:11px;color:#888;line-height:1.5;margin-top:6px">Guest et al. 2021, ISSN Position Stand, <i>J Int Soc Sports Nutr</i> · Grgic et al. 2019, <i>Br J Sports Med</i> (umbrella review) · Grgic et al. 2018, <i>J Int Soc Sports Nutr</i> (meta-analysis, strength and power)</div></details>
       </div>
 
       <div class="card" style="margin-top:10px;border-left:4px solid #4ade80">
         <div class="card-title">Protein powder <span style="font-size:11px;color:#4ade80;font-weight:400">— Strong (as food)</span></div>
         <div style="font-size:13px;line-height:1.5">Whey, casein, and good plant blends work exactly as well as protein from food, because it's the same protein in a more convenient form. It counts toward the daily total from card 6 and does nothing beyond that.</div>
-        <details style="margin-top:8px"><summary style="font-size:11px;color:#5eead4;cursor:pointer;font-family:'DM Mono',monospace">Evidence</summary>
+        <details style="margin-top:8px"><summary style="font-size:11px;color:#6fcf97;cursor:pointer;font-family:'DM Sans',system-ui,-apple-system,'Segoe UI',sans-serif">Evidence</summary>
           <div style="font-size:11px;color:#888;line-height:1.5;margin-top:6px">Morton et al. 2018, <i>Br J Sports Med</i> · Jäger et al. 2017, ISSN Position Stand</div></details>
       </div>
 
@@ -1029,7 +1029,7 @@
           <div class="ld-pane-hdr"><span class="ld-ic">🕘</span>Food History</div>
           <div style="font-size:11px;color:#888;margin-bottom:10px;line-height:1.5">Search everything you've ever logged — not just Favorites or the last few Recent items.</div>
           <input type="text" id="fh-q" placeholder="e.g. salmon, greek yogurt…" style="margin-bottom:10px" oninput="fhSearch(this.value)"/>
-          <div id="fh-status" style="font-size:11px;color:#888;font-family:'DM Mono',monospace;min-height:14px;margin-bottom:4px"></div>
+          <div id="fh-status" style="font-size:11px;color:#888;font-family:'DM Sans',system-ui,-apple-system,'Segoe UI',sans-serif;min-height:14px;margin-bottom:4px"></div>
           <div id="fh-results"></div>
         </div>
         <div class="ld-pane" data-ldpane="custom">
@@ -1053,7 +1053,7 @@
       <div class="card" style="padding-bottom:14px">
         <div class="card-title" style="margin-bottom:10px">🚶 Log Cardio (any duration, no GPS)</div>
         <div style="display:flex;gap:8px;align-items:center;margin-bottom:8px">
-          <select id="cardio-type" onchange="updateCardioHint()" style="flex:1;background:#1a1a2e;border:1px solid #2a2a45;border-radius:10px;padding:10px 12px;color:#f0f0f0;font-size:13px;outline:none;-webkit-appearance:none;appearance:none">
+          <select id="cardio-type" onchange="updateCardioHint()" style="flex:1;background:#232325;border:1px solid #38383a;border-radius:10px;padding:10px 12px;color:#f0f0f0;font-size:13px;outline:none;-webkit-appearance:none;appearance:none">
               <option value="walk">Walk (~4.3 kcal/min)</option>
               <option value="run">Run (~10.5 kcal/min)</option>
               <option value="ruck">Rucked Walk (~6.2 kcal/min)</option>
@@ -1070,7 +1070,7 @@
             <input type="number" inputmode="decimal" id="walk-min" placeholder="Minutes" style="flex:1;margin-bottom:0"/>
             <button class="bp" onclick="logCustomWalk()">+ Log</button>
           </div>
-          <div style="font-size:11px;color:#888;font-family:'DM Mono',monospace;margin-top:6px" id="cardio-hint">~4.3 kcal/min · e.g. 40 min ≈ 170 kcal</div>
+          <div style="font-size:11px;color:#888;font-family:'DM Sans',system-ui,-apple-system,'Segoe UI',sans-serif;margin-top:6px" id="cardio-hint">~4.3 kcal/min · e.g. 40 min ≈ 170 kcal</div>
       </div>
       <div class="card"><div class="card-title">🔥 Today's Exercise Log <span id="burned-lbl2" style="float:right;font-weight:400;color:#888;font-size:11px"></span></div><div id="ex-log"><div class="empty">No workouts logged yet</div></div></div>
 
@@ -1095,7 +1095,7 @@
 
         <div class="ld-pane" data-ldpane="weight">
           <div class="ld-pane-hdr"><span class="ld-ic">⚖️</span>Weight</div>
-          <div class="card-title">Log Weight</div><div style="display:flex;gap:10px"><input type="number" inputmode="decimal" id="wt-input" placeholder="e.g. 229.5" step="0.1" style="flex:1;margin-bottom:0"/><button class="bp" onclick="logWeight()">Save</button></div><div style="font-size:11px;color:#8b8b9c;margin-top:8px;font-family:'DM Mono',monospace">Same time each morning, after bathroom, before eating</div>
+          <div class="card-title">Log Weight</div><div style="display:flex;gap:10px"><input type="number" inputmode="decimal" id="wt-input" placeholder="e.g. 229.5" step="0.1" style="flex:1;margin-bottom:0"/><button class="bp" onclick="logWeight()">Save</button></div><div style="font-size:11px;color:#8b8b9c;margin-top:8px;font-family:'DM Sans',system-ui,-apple-system,'Segoe UI',sans-serif">Same time each morning, after bathroom, before eating</div>
           <div id="wt-history" style="margin-top:12px"></div>
           <div class="rlbl" style="margin-top:16px">Body Comp (optional — from smart scale)</div>
           <div class="g2" style="gap:10px">
@@ -1104,41 +1104,41 @@
             <div><div class="rlbl" style="margin:0 0 4px">Water %</div><input type="number" inputmode="decimal" id="bc-water" placeholder="e.g. 54.6" step="0.1" style="margin-bottom:0"/></div>
           </div>
           <button class="bp bfull" onclick="logBodyComp()" style="margin-top:10px">Save Body Comp</button>
-          <div id="bc-msg" style="font-size:11px;color:#5eead4;font-family:'DM Mono',monospace;text-align:center;margin-top:8px;min-height:14px"></div>
+          <div id="bc-msg" style="font-size:11px;color:#6fcf97;font-family:'DM Sans',system-ui,-apple-system,'Segoe UI',sans-serif;text-align:center;margin-top:8px;min-height:14px"></div>
           <div id="bc-history" style="margin-top:12px"></div>
         </div>
 
         <div class="ld-pane" data-ldpane="wellness">
           <div class="ld-pane-hdr"><span class="ld-ic">❤️</span>Heart &amp; BP</div>
-          <div class="rlbl" style="margin-top:0">Resting Heart Rate</div><div style="display:flex;gap:8px;align-items:center"><input type="number" inputmode="decimal" id="rhr-in" class="winput" placeholder="e.g. 62" min="30" max="150"/><div style="font-size:11px;color:#888;font-family:'DM Mono',monospace">bpm</div><button class="bp" style="padding:8px 14px;white-space:nowrap" onclick="addRhrReading()">+ Add</button></div>
+          <div class="rlbl" style="margin-top:0">Resting Heart Rate</div><div style="display:flex;gap:8px;align-items:center"><input type="number" inputmode="decimal" id="rhr-in" class="winput" placeholder="e.g. 62" min="30" max="150"/><div style="font-size:11px;color:#888;font-family:'DM Sans',system-ui,-apple-system,'Segoe UI',sans-serif">bpm</div><button class="bp" style="padding:8px 14px;white-space:nowrap" onclick="addRhrReading()">+ Add</button></div>
           <div id="rhr-history" style="margin-top:6px"></div>
           <div class="rlbl">Blood Pressure</div><div style="display:flex;gap:8px;align-items:center">
             <input type="number" inputmode="decimal" id="bp-sys-in" class="winput" placeholder="120" min="60" max="250" style="max-width:70px" oninput="liveBpCheck()"/>
             <div style="font-size:14px;color:#888">/</div>
             <input type="number" inputmode="decimal" id="bp-dia-in" class="winput" placeholder="80" min="40" max="150" style="max-width:70px" oninput="liveBpCheck()"/>
-            <div style="font-size:11px;color:#888;font-family:'DM Mono',monospace">mmHg</div>
+            <div style="font-size:11px;color:#888;font-family:'DM Sans',system-ui,-apple-system,'Segoe UI',sans-serif">mmHg</div>
             <div id="bp-live-tag" style="font-size:11px;font-weight:600"></div>
             <button class="bp" style="padding:8px 14px;white-space:nowrap;margin-left:auto" onclick="addBpReading()">+ Add</button>
           </div>
           <div id="bp-history" style="margin-top:6px"></div>
-          <div id="well-msg" style="text-align:center;font-size:11px;font-family:'DM Mono',monospace;color:#5eead4;margin-top:8px;min-height:14px"></div>
+          <div id="well-msg" style="text-align:center;font-size:11px;font-family:'DM Sans',system-ui,-apple-system,'Segoe UI',sans-serif;color:#6fcf97;margin-top:8px;min-height:14px"></div>
         </div>
 
         <div class="ld-pane" data-ldpane="med">
           <div class="ld-pane-hdr"><span class="ld-ic">🧘</span>Meditate</div>
           <div class="rlbl" style="margin-top:0">Duration</div>
-          <div style="display:flex;gap:8px;align-items:center"><input type="number" inputmode="decimal" id="med-mins" class="winput" placeholder="e.g. 10" min="1" max="120"/><div style="font-size:11px;color:#888;font-family:'DM Mono',monospace">min</div></div>
+          <div style="display:flex;gap:8px;align-items:center"><input type="number" inputmode="decimal" id="med-mins" class="winput" placeholder="e.g. 10" min="1" max="120"/><div style="font-size:11px;color:#888;font-family:'DM Sans',system-ui,-apple-system,'Segoe UI',sans-serif">min</div></div>
           <button class="ba bfull" style="margin-top:10px" onclick="openMedTimer()">▷ Meditation Timer</button>
           <div class="rlbl">Type</div>
           <div style="display:flex;gap:6px;flex-wrap:wrap"><button class="med-type-btn" data-type="Breathwork" onclick="setMedType(this)">Breathwork</button><button class="med-type-btn" data-type="Guided" onclick="setMedType(this)">Guided</button><button class="med-type-btn" data-type="Silent" onclick="setMedType(this)">Silent</button><button class="med-type-btn" data-type="Body Scan" onclick="setMedType(this)">Body Scan</button></div>
           <button class="bp bfull" style="margin-top:14px" onclick="saveMeditation()">Log Session</button>
-          <div id="med-msg" style="text-align:center;font-size:11px;font-family:'DM Mono',monospace;color:#5eead4;margin-top:8px;min-height:14px"></div>
+          <div id="med-msg" style="text-align:center;font-size:11px;font-family:'DM Sans',system-ui,-apple-system,'Segoe UI',sans-serif;color:#6fcf97;margin-top:8px;min-height:14px"></div>
           <div id="med-history" style="margin-top:8px"></div>
         </div>
 
         <div class="ld-pane" data-ldpane="measure">
           <div class="ld-pane-hdr"><span class="ld-ic">📏</span>Measurements</div>
-          <div style="font-size:11px;color:#8b8b9c;font-family:'DM Mono',monospace;margin-bottom:14px">All in inches. Measure every 2 weeks. These sync to the sheet.</div>
+          <div style="font-size:11px;color:#8b8b9c;font-family:'DM Sans',system-ui,-apple-system,'Segoe UI',sans-serif;margin-bottom:14px">All in inches. Measure every 2 weeks. These sync to the sheet.</div>
           <div class="g2" style="gap:10px">
             <div><div class="rlbl" style="margin:0 0 4px">Waist</div><input type="number" inputmode="decimal" id="m-waist" placeholder="e.g. 42.0" step="0.25" style="margin-bottom:0"/></div>
             <div><div class="rlbl" style="margin:0 0 4px">Chest</div><input type="number" inputmode="decimal" id="m-chest" placeholder="e.g. 44.0" step="0.25" style="margin-bottom:0"/></div>
@@ -1148,7 +1148,7 @@
             <div><div class="rlbl" style="margin:0 0 4px">Biceps</div><input type="number" inputmode="decimal" id="m-biceps" placeholder="e.g. 14.0" step="0.25" style="margin-bottom:0"/></div>
           </div>
           <button class="bp bfull" onclick="logMeasurements()" style="margin-top:14px">Save Measurements</button>
-          <div id="measure-msg" style="font-size:11px;color:#5eead4;font-family:'DM Mono',monospace;text-align:center;margin-top:8px;min-height:14px"></div>
+          <div id="measure-msg" style="font-size:11px;color:#6fcf97;font-family:'DM Sans',system-ui,-apple-system,'Segoe UI',sans-serif;text-align:center;margin-top:8px;min-height:14px"></div>
           <div id="measurements-history" style="margin-top:12px"></div>
         </div>
 
@@ -1236,10 +1236,10 @@
             </div>
             <div style="padding:10px 20px 0">
               <div style="display:flex;gap:8px">
-                <input type="text" id="routine-name" placeholder="Name this routine..." style="flex:1;margin-bottom:0;background:#1a1a28;border:1px solid #ffffff1a;border-radius:10px;padding:10px 14px;color:#f0ede8;font-size:13px;font-family:'DM Mono',monospace;outline:none;-webkit-appearance:none"/>
-                <button onclick="saveRoutine()" style="background:#7fb09a22;border:1px solid #7fb09a44;border-radius:10px;padding:10px 16px;color:#a8d4c2;font-size:11px;cursor:pointer;font-family:'DM Mono',monospace;letter-spacing:1px;text-transform:uppercase;white-space:nowrap">Save ✦</button>
+                <input type="text" id="routine-name" placeholder="Name this routine..." style="flex:1;margin-bottom:0;background:#1a1a28;border:1px solid #ffffff1a;border-radius:10px;padding:10px 14px;color:#f0ede8;font-size:13px;font-family:'DM Sans',system-ui,-apple-system,'Segoe UI',sans-serif;outline:none;-webkit-appearance:none"/>
+                <button onclick="saveRoutine()" style="background:#7fb09a22;border:1px solid #7fb09a44;border-radius:10px;padding:10px 16px;color:#a8d4c2;font-size:11px;cursor:pointer;font-family:'DM Sans',system-ui,-apple-system,'Segoe UI',sans-serif;letter-spacing:1px;text-transform:uppercase;white-space:nowrap">Save ✦</button>
               </div>
-              <div id="save-msg" style="font-size:11px;color:#7fb09a;font-family:'DM Mono',monospace;text-align:center;margin-top:8px;min-height:14px"></div>
+              <div id="save-msg" style="font-size:11px;color:#7fb09a;font-family:'DM Sans',system-ui,-apple-system,'Segoe UI',sans-serif;text-align:center;margin-top:8px;min-height:14px"></div>
             </div>
           </div>
         </div>
@@ -1249,7 +1249,7 @@
             <div style="font-size:11px;color:#888">Your custom routines. Tap Load to restore any routine.</div>
           </div>
           <div id="saved-list" style="padding:8px 16px;display:flex;flex-direction:column;gap:10px">
-            <div style="text-align:center;padding:40px 0;color:#8b8b9c;font-size:12px;font-family:'DM Mono',monospace" id="saved-empty">No saved routines yet.<br><br>Build a routine and tap Save.</div>
+            <div style="text-align:center;padding:40px 0;color:#8b8b9c;font-size:12px;font-family:'DM Sans',system-ui,-apple-system,'Segoe UI',sans-serif" id="saved-empty">No saved routines yet.<br><br>Build a routine and tap Save.</div>
           </div>
         </div>
       </div>
@@ -1280,12 +1280,12 @@
   <style>
     .sess-info-tog{display:block;width:100%;margin:10px 0 0;padding:8px 0;background:transparent;
       border:1px solid var(--border2,#ffffff1a);border-radius:10px;color:var(--muted,#888);
-      font-family:var(--font-mono,'DM Mono',monospace);font-size:11px;letter-spacing:.05em;cursor:pointer}
+      font-family:var(--font-mono,'DM Sans',system-ui,-apple-system,'Segoe UI',sans-serif);font-size:11px;letter-spacing:.05em;cursor:pointer}
     .sess-info-tog:active{background:#ffffff10}
     #sess-info{display:none;margin-top:10px;padding:12px 14px;border-radius:12px;
       background:#ffffff08;border:1px solid var(--border,#ffffff10);text-align:left}
     #sess-info.open{display:block}
-    #sess-info .si-lbl{font-family:var(--font-mono,'DM Mono',monospace);font-size:11px;
+    #sess-info .si-lbl{font-family:var(--font-mono,'DM Sans',system-ui,-apple-system,'Segoe UI',sans-serif);font-size:11px;
       letter-spacing:.18em;text-transform:uppercase;color:#c6f24e;margin-bottom:5px}
     #sess-info .si-sec{margin-bottom:12px}
     #sess-info .si-sec:last-child{margin-bottom:0}
@@ -1294,7 +1294,7 @@
     #sess-info ol li{font-size:12px;line-height:1.65;color:var(--text,#f0ede8);margin-bottom:5px}
     #sess-info .si-chip{display:inline-block;padding:3px 9px;margin:3px 4px 0 0;border-radius:20px;
       background:#c6f24e18;border:1px solid #c6f24e33;color:#c6f24e;
-      font-family:var(--font-mono,'DM Mono',monospace);font-size:11px}
+      font-family:var(--font-mono,'DM Sans',system-ui,-apple-system,'Segoe UI',sans-serif);font-size:11px}
   </style>
   <button class="sess-info-tog" id="sess-info-tog" onclick="ygToggleInfo()">▾ Pose details</button>
   <div id="sess-info"></div>
@@ -1378,8 +1378,8 @@
 
 
 <!-- SETTINGS OVERLAY -->
-<div id="settings-overlay" style="display:none;position:fixed;inset:0;background:#0d0d1a;z-index:9998;flex-direction:column;overflow-y:auto">
-  <div style="position:sticky;top:0;background:#0d0d1a;border-bottom:1px solid #1e1e35;padding:14px 18px;display:flex;justify-content:space-between;align-items:center;z-index:2">
+<div id="settings-overlay" style="display:none;position:fixed;inset:0;background:#1a1a1c;z-index:9998;flex-direction:column;overflow-y:auto">
+  <div style="position:sticky;top:0;background:#1a1a1c;border-bottom:1px solid #2c2c2e;padding:14px 18px;display:flex;justify-content:space-between;align-items:center;z-index:2">
     <span style="min-width:60px"></span>
     <div style="font-size:15px;font-weight:800;color:#f0f0f0">⚙ Settings</div>
     <button class="bp" onclick="saveAndClose()">Save</button>
@@ -1391,7 +1391,7 @@
         <div class="sg-body">
       <div class="card">
         <div class="card-title">Backup</div>
-        <div style="font-size:11px;color:#aaa;font-family:'DM Mono',monospace;margin-bottom:14px;line-height:1.6">Edits auto-sync a few seconds after you make them. Tap below to force a backup now.</div>
+        <div style="font-size:11px;color:#aaa;font-family:'DM Sans',system-ui,-apple-system,'Segoe UI',sans-serif;margin-bottom:14px;line-height:1.6">Edits auto-sync a few seconds after you make them. Tap below to force a backup now.</div>
         <button class="bp bfull" id="bk-btn" onclick="doBackup()" style="margin-top:0">Backup Now</button>
         <button class="bo bfull" id="ft-open-sheet-btn" style="margin-top:8px;display:none" onclick="openHealthSheet()">&#128202; Open Google Sheet</button>
         <button class="bo bfull" style="margin-top:8px" onclick="pullConfigManual()">&#11015; Load settings from Sheet</button>
@@ -1403,11 +1403,11 @@
         <div class="card-title">Google Sheets &amp; Security</div>
         <div class="rlbl" style="margin-top:0">Apps Script URL</div>
         <input type="text" id="ft-sheets-url" placeholder="https://script.google.com/macros/s/…/exec" style="font-size:11px;margin-bottom:8px" onchange="SHEETS_URL=this.value.trim();store.set('ft_sheets_url',SHEETS_URL);" />
-        <div style="font-size:10px;color:#888;margin-bottom:8px">Install ID: <span id="ft-install-id" style="font-family:'DM Mono',monospace;user-select:all;-webkit-user-select:all">…</span></div>
+        <div style="font-size:10px;color:#888;margin-bottom:8px">Install ID: <span id="ft-install-id" style="font-family:'DM Sans',system-ui,-apple-system,'Segoe UI',sans-serif;user-select:all;-webkit-user-select:all">…</span></div>
         <div id="ft-errlog" style="font-size:10px;color:#888;margin-bottom:8px"></div>
         <div class="rlbl">PIN (optional, 4 digits)</div>
         <input type="number" inputmode="decimal" id="ft-pin-input" placeholder="leave blank for none" style="margin-bottom:8px" />
-        <div id="ft-settings-msg" style="font-size:11px;color:#5eead4;text-align:center;margin-top:6px;min-height:14px;font-family:'DM Mono',monospace"></div>
+        <div id="ft-settings-msg" style="font-size:11px;color:#6fcf97;text-align:center;margin-top:6px;min-height:14px;font-family:'DM Sans',system-ui,-apple-system,'Segoe UI',sans-serif"></div>
       </div>
         </div>
       </details>
@@ -1443,30 +1443,30 @@
         <div class="sg-body">
       <div class="card">
         <div class="card-title">⏸️ Deload Week</div>
-        <div id="ds-deload-desc" style="font-size:11px;color:#aaa;font-family:'DM Mono',monospace;margin-bottom:12px;line-height:1.6">For a high-volume or joint-stress week. Drops your step goal ~35% for 7 days as a visual reminder — you're still responsible for cutting lift load ~30-40%, skipping deep stretch-position work, keeping rides easy/flat, and leaning into yoga. Auto-turns off after 7 days.</div>
+        <div id="ds-deload-desc" style="font-size:11px;color:#aaa;font-family:'DM Sans',system-ui,-apple-system,'Segoe UI',sans-serif;margin-bottom:12px;line-height:1.6">For a high-volume or joint-stress week. Drops your step goal ~35% for 7 days as a visual reminder — you're still responsible for cutting lift load ~30-40%, skipping deep stretch-position work, keeping rides easy/flat, and leaning into yoga. Auto-turns off after 7 days.</div>
         <label style="display:flex;align-items:center;justify-content:space-between;gap:12px;cursor:pointer">
-          <span style="font-size:12px;color:#f0f0f0;font-family:'DM Mono',monospace">Deload week active</span>
+          <span style="font-size:12px;color:#f0f0f0;font-family:'DM Sans',system-ui,-apple-system,'Segoe UI',sans-serif">Deload week active</span>
           <input type="checkbox" id="ds-deload-toggle" onchange="dsSetDeload(this.checked)" style="width:20px;height:20px;accent-color:#cfe84f;cursor:pointer" />
         </label>
-        <div id="ds-deload-preview" style="font-size:11px;color:#5eead4;margin-top:10px;line-height:1.7;font-family:'DM Mono',monospace"></div>
+        <div id="ds-deload-preview" style="font-size:11px;color:#6fcf97;margin-top:10px;line-height:1.7;font-family:'DM Sans',system-ui,-apple-system,'Segoe UI',sans-serif"></div>
       </div>
       <div class="card">
         <div class="card-title">🔁 Session Rotation</div>
-        <div id="ds-rotate-desc" style="font-size:11px;color:#aaa;font-family:'DM Mono',monospace;margin-bottom:12px;line-height:1.6">Shifts the four resistance sessions one weekday per week, so the same session isn't always on the same day. Wednesday yoga, Saturday Upper C and Sunday rest stay put.</div>
+        <div id="ds-rotate-desc" style="font-size:11px;color:#aaa;font-family:'DM Sans',system-ui,-apple-system,'Segoe UI',sans-serif;margin-bottom:12px;line-height:1.6">Shifts the four resistance sessions one weekday per week, so the same session isn't always on the same day. Wednesday yoga, Saturday Upper C and Sunday rest stay put.</div>
         <label style="display:flex;align-items:center;justify-content:space-between;gap:12px;cursor:pointer">
-          <span style="font-size:12px;color:#f0f0f0;font-family:'DM Mono',monospace">Rotate weekly</span>
+          <span style="font-size:12px;color:#f0f0f0;font-family:'DM Sans',system-ui,-apple-system,'Segoe UI',sans-serif">Rotate weekly</span>
           <input type="checkbox" id="ds-rotate-toggle" onchange="dsToggleRotate(this.checked)" style="width:20px;height:20px;accent-color:#cfe84f;cursor:pointer" />
         </label>
-        <div id="ds-rotate-preview" style="font-size:11px;color:#5eead4;margin-top:10px;line-height:1.7;font-family:'DM Mono',monospace"></div>
+        <div id="ds-rotate-preview" style="font-size:11px;color:#6fcf97;margin-top:10px;line-height:1.7;font-family:'DM Sans',system-ui,-apple-system,'Segoe UI',sans-serif"></div>
       </div>
       <div class="card">
         <div class="card-title">🔄 Variant Rotation</div>
-        <div style="font-size:11px;color:#aaa;font-family:'DM Mono',monospace;margin-bottom:12px;line-height:1.6">Auto-cycles each exercise's variants (including the base move) one slot per week, so options you never manually swap to still get used. On by default — this overrides any manual swap, so turn it off if you need to lock an exercise to a specific variant (e.g. avoiding one for your elbow or SI joint).</div>
+        <div style="font-size:11px;color:#aaa;font-family:'DM Sans',system-ui,-apple-system,'Segoe UI',sans-serif;margin-bottom:12px;line-height:1.6">Auto-cycles each exercise's variants (including the base move) one slot per week, so options you never manually swap to still get used. On by default — this overrides any manual swap, so turn it off if you need to lock an exercise to a specific variant (e.g. avoiding one for your elbow or SI joint).</div>
         <label style="display:flex;align-items:center;justify-content:space-between;gap:12px;cursor:pointer">
-          <span style="font-size:12px;color:#f0f0f0;font-family:'DM Mono',monospace">Rotate variants weekly</span>
+          <span style="font-size:12px;color:#f0f0f0;font-family:'DM Sans',system-ui,-apple-system,'Segoe UI',sans-serif">Rotate variants weekly</span>
           <input type="checkbox" id="ds-var-rotate-toggle" onchange="dsToggleVarRotate(this.checked)" style="width:20px;height:20px;accent-color:#cfe84f;cursor:pointer" />
         </label>
-        <div id="ds-var-rotate-preview" style="font-size:11px;color:#5eead4;margin-top:10px;line-height:1.7;font-family:'DM Mono',monospace"></div>
+        <div id="ds-var-rotate-preview" style="font-size:11px;color:#6fcf97;margin-top:10px;line-height:1.7;font-family:'DM Sans',system-ui,-apple-system,'Segoe UI',sans-serif"></div>
       </div>
         </div>
       </details>
@@ -1475,22 +1475,22 @@
         <div class="sg-body">
       <div class="card">
         <div class="card-title">🗓️ Exercise Plan (Mon–Sun)</div>
-        <div style="font-size:11px;color:#888;font-family:'DM Mono',monospace;margin-bottom:6px" id="ds-plan-status">Using default plan</div>
-        <div data-mu="1" style="font-size:11px;color:#888;font-family:'DM Mono',monospace;margin-bottom:10px">Replace the built-in Mon–Sun workout structure with your own — a different person can run this same app with their own days, exercises, and sets/reps. Upload a JSON file shaped like the built-in plan (ask your developer for the template). Days you don't include keep the default. <b style="color:#5eead4">Imports save to your Google Sheet</b> — on another device, connect the same Apps Script URL and the plan loads automatically (or tap Load Settings from Sheet).</div>
+        <div style="font-size:11px;color:#888;font-family:'DM Sans',system-ui,-apple-system,'Segoe UI',sans-serif;margin-bottom:6px" id="ds-plan-status">Using default plan</div>
+        <div data-mu="1" style="font-size:11px;color:#888;font-family:'DM Sans',system-ui,-apple-system,'Segoe UI',sans-serif;margin-bottom:10px">Replace the built-in Mon–Sun workout structure with your own — a different person can run this same app with their own days, exercises, and sets/reps. Upload a JSON file shaped like the built-in plan (ask your developer for the template). Days you don't include keep the default. <b style="color:#6fcf97">Imports save to your Google Sheet</b> — on another device, connect the same Apps Script URL and the plan loads automatically (or tap Load Settings from Sheet).</div>
         <input type="file" id="ds-plan-file" accept="application/json,.json" style="display:none" onchange="dsImportPlanFile(this)" />
         <button class="bp bfull" onclick="dsPlanEditorOpen()" style="margin-top:0">✎ Edit Plan</button>
         <button data-mu="1" class="bs bfull" onclick="document.getElementById('ds-plan-file').click()" style="margin-top:6px">⬆ Import Plan (JSON)</button>
         <button data-mu="1" class="bs bfull" onclick="dsPullPlanManual()" style="margin-top:6px">☁ Sync Plan from Sheet</button>
-        <div data-mu="1" id="ds-plan-sync-msg" style="font-size:11px;color:#5eead4;font-family:'DM Mono',monospace;margin-top:6px;min-height:12px;line-height:1.5"></div>
-        <div data-mu="1" style="margin-top:10px"><label style="display:flex;align-items:center;justify-content:space-between;gap:12px;cursor:pointer"><span style="font-size:11px;color:#ccc;font-family:'DM Mono',monospace">Show built-in home extras</span><input type="checkbox" id="ds-guest-extras-toggle" onchange="dsSetGuestExtras(this.checked)" style="width:20px;height:20px;accent-color:#5eead4"/></label></div>
+        <div data-mu="1" id="ds-plan-sync-msg" style="font-size:11px;color:#6fcf97;font-family:'DM Sans',system-ui,-apple-system,'Segoe UI',sans-serif;margin-top:6px;min-height:12px;line-height:1.5"></div>
+        <div data-mu="1" style="margin-top:10px"><label style="display:flex;align-items:center;justify-content:space-between;gap:12px;cursor:pointer"><span style="font-size:11px;color:#ccc;font-family:'DM Sans',system-ui,-apple-system,'Segoe UI',sans-serif">Show built-in home extras</span><input type="checkbox" id="ds-guest-extras-toggle" onchange="dsSetGuestExtras(this.checked)" style="width:20px;height:20px;accent-color:#6fcf97"/></label></div>
         <button data-mu="1" class="bs bfull" onclick="dsResetCustomPlan()" style="margin-top:6px">↺ Revert to Default Plan</button>
         <button data-mu="1" class="bs bfull" onclick="dsTogglePlanReplace()" style="margin-top:6px">⇄ Toggle Missing-Day Behavior</button>
         <button data-mu="1" class="bs bfull" onclick="dsExportPlanTemplate()" style="margin-top:6px">⬇ Export Current Plan as Template</button>
-        <div data-mu="1" style="font-size:11px;color:#8b8b9c;font-family:'DM Mono',monospace;margin-top:8px;line-height:1.5">Export first — it writes out a working my-plan.json to edit, including the <code>mv</code> muscle map the Volume tab needs. Exercise ids must be unique across the whole file. Days your file leaves out keep the built-in plan by default; set <code>"replace": true</code> in the JSON (or use the toggle above) to make them Rest Days instead — that's what you want when handing this app to someone else.</div>
+        <div data-mu="1" style="font-size:11px;color:#8b8b9c;font-family:'DM Sans',system-ui,-apple-system,'Segoe UI',sans-serif;margin-top:8px;line-height:1.5">Export first — it writes out a working my-plan.json to edit, including the <code>mv</code> muscle map the Volume tab needs. Exercise ids must be unique across the whole file. Days your file leaves out keep the built-in plan by default; set <code>"replace": true</code> in the JSON (or use the toggle above) to make them Rest Days instead — that's what you want when handing this app to someone else.</div>
       </div>
       <div class="card" data-mu="1">
         <div class="card-title">🏋️ Custom Exercise Set</div>
-        <div style="font-size:11px;color:#888;font-family:'DM Mono',monospace;margin-bottom:10px">Build your own set from gym exercise ideas or existing exercises and assign it to any day. Syncs to your Google Sheet. Shows alongside that day's routine on the Exercise tab.</div>
+        <div style="font-size:11px;color:#888;font-family:'DM Sans',system-ui,-apple-system,'Segoe UI',sans-serif;margin-bottom:10px">Build your own set from gym exercise ideas or existing exercises and assign it to any day. Syncs to your Google Sheet. Shows alongside that day's routine on the Exercise tab.</div>
         <button class="bs bfull" onclick="dsCustomOpen()">⚙ Manage Custom Set</button>
       </div>
         </div>
@@ -1506,7 +1506,7 @@
         <div class="card-title">Daily Goals</div>
         <div class="rlbl" style="margin-top:0">Calorie goal</div>
         <div id="ds-goal-mode" style="display:flex;gap:6px;margin-bottom:10px"></div>
-        <div id="ds-goal-preview" style="font-size:11px;color:#aaa;font-family:'DM Mono',monospace;line-height:1.7;margin-bottom:12px"></div>
+        <div id="ds-goal-preview" style="font-size:11px;color:#aaa;font-family:'DM Sans',system-ui,-apple-system,'Segoe UI',sans-serif;line-height:1.7;margin-bottom:12px"></div>
         <div style="display:none"><div class="rlbl" style="margin-top:0">Rest day calories <span style="color:#8b8b9c" id="ds-cal-days-rest">(Sun)</span></div><input type="number" inputmode="decimal" id="ft-cal-rest" style="margin-bottom:8px"/>
         <div class="rlbl"><span id="ds-cal-lbl-recovery">Active recovery calories</span> <span style="color:#8b8b9c" id="ds-cal-days-recovery">(Wed · yoga + walk/ride)</span></div><input type="number" inputmode="decimal" id="ft-cal-recovery" style="margin-bottom:8px"/>
         <div class="rlbl">Active/lift day calories <span style="color:#8b8b9c" id="ds-cal-days-active">(Mon · Tue · Thu · Fri)</span></div><input type="number" inputmode="decimal" id="ft-cal-active" style="margin-bottom:8px"/>
@@ -1524,7 +1524,7 @@
           <div><div class="rlbl">Water (oz)</div><input type="number" inputmode="decimal" id="ft-water" style="margin-bottom:0"/></div>
           <div><div class="rlbl">Activity (min/wk)</div><input type="number" inputmode="decimal" id="ft-activity" style="margin-bottom:0"/></div>
         </div>
-        <div style="font-size:11px;color:#8b8b9c;font-family:'DM Mono',monospace;margin-top:6px">Cadence default is 105 steps/min. Check your phone's Health app (iPhone) or Google Fit (Android) after a walk, divide steps by minutes, and enter your real number here for more accurate estimates.</div>
+        <div style="font-size:11px;color:#8b8b9c;font-family:'DM Sans',system-ui,-apple-system,'Segoe UI',sans-serif;margin-top:6px">Cadence default is 105 steps/min. Check your phone's Health app (iPhone) or Google Fit (Android) after a walk, divide steps by minutes, and enter your real number here for more accurate estimates.</div>
       </div>
       <div class="card">
         <div class="card-title">Supplements</div>
@@ -1542,7 +1542,7 @@
         <div class="sg-body">
       <div class="card">
         <div class="card-title">🏋️ Strength Log (CSV)</div>
-        <div style="font-size:11px;color:#aaa;font-family:'DM Mono',monospace;margin-bottom:10px;line-height:1.6">Every logged exercise, oldest first: date, exercise, band, reps, sets, RIR, and muscle map. Use this for volume-over-time analysis.</div>
+        <div style="font-size:11px;color:#aaa;font-family:'DM Sans',system-ui,-apple-system,'Segoe UI',sans-serif;margin-bottom:10px;line-height:1.6">Every logged exercise, oldest first: date, exercise, band, reps, sets, RIR, and muscle map. Use this for volume-over-time analysis.</div>
         <div style="display:flex;gap:8px;flex-wrap:wrap"><button class="bs" onclick="exportOverload()">⬇ Download CSV</button><button class="bs" onclick="copyOverload()">Copy as text</button></div>
       </div>
       <div class="card">
@@ -1562,31 +1562,31 @@
         <div class="sg-body">
       <div class="card">
         <div class="card-title">🗂 Tabs</div>
-        <div style="font-size:11px;color:#aaa;font-family:'DM Mono',monospace;margin-bottom:12px;line-height:1.6">Hide tabs you don't use. Saved on this device; nothing is deleted.</div>
+        <div style="font-size:11px;color:#aaa;font-family:'DM Sans',system-ui,-apple-system,'Segoe UI',sans-serif;margin-bottom:12px;line-height:1.6">Hide tabs you don't use. Saved on this device; nothing is deleted.</div>
         <div id="ft-tabtoggles" style="display:flex;gap:8px;flex-wrap:wrap"></div>
       </div>
       <div class="card">
         <div class="card-title">🎨 Theme</div>
-        <div style="font-size:11px;color:#aaa;font-family:'DM Mono',monospace;margin-bottom:12px;line-height:1.6">Saved on this device. The app reloads to apply it.</div>
+        <div style="font-size:11px;color:#aaa;font-family:'DM Sans',system-ui,-apple-system,'Segoe UI',sans-serif;margin-bottom:12px;line-height:1.6">Saved on this device. The app reloads to apply it.</div>
         <div class="th-pick" id="th-pick">
-          <button data-th="dark" onclick="ftSetTheme('dark')"><span class="th-sw" style="background:#0d0d1a"></span>Dark</button>
+          <button data-th="dark" onclick="ftSetTheme('dark')"><span class="th-sw" style="background:#1a1a1c"></span>Dark</button>
           <button data-th="gray" onclick="ftSetTheme('gray')"><span class="th-sw" style="background:#3a3a40"></span>Gray</button>
           <button data-th="light" onclick="ftSetTheme('light')"><span class="th-sw" style="background:#f6f6f8"></span>Light</button>
         </div>
       </div>
       <div class="card">
         <div class="card-title">🧹 Simple Settings</div>
-        <div style="font-size:11px;color:#aaa;font-family:'DM Mono',monospace;margin-bottom:12px;line-height:1.6">Hides the multi-user and plan-import tools (Import/Sync/Export plan, missing-day behavior, Custom Exercise Set, Plan Source) so Settings only shows what you use. Nothing is deleted — turn this off to bring them back. If a custom plan is ever loaded, the Revert button stays visible regardless.</div>
+        <div style="font-size:11px;color:#aaa;font-family:'DM Sans',system-ui,-apple-system,'Segoe UI',sans-serif;margin-bottom:12px;line-height:1.6">Hides the multi-user and plan-import tools (Import/Sync/Export plan, missing-day behavior, Custom Exercise Set, Plan Source) so Settings only shows what you use. Nothing is deleted — turn this off to bring them back. If a custom plan is ever loaded, the Revert button stays visible regardless.</div>
         <label style="display:flex;align-items:center;justify-content:space-between;gap:12px;cursor:pointer">
-          <span style="font-size:12px;color:#f0f0f0;font-family:'DM Mono',monospace">Hide multi-user tools</span>
-          <input type="checkbox" id="ds-simple-toggle" onchange="dsSetSimpleSettings(this.checked)" style="width:20px;height:20px;accent-color:#5eead4;cursor:pointer" />
+          <span style="font-size:12px;color:#f0f0f0;font-family:'DM Sans',system-ui,-apple-system,'Segoe UI',sans-serif">Hide multi-user tools</span>
+          <input type="checkbox" id="ds-simple-toggle" onchange="dsSetSimpleSettings(this.checked)" style="width:20px;height:20px;accent-color:#6fcf97;cursor:pointer" />
         </label>
       </div>
       <div class="card">
         <div class="card-title">🔊 Sound</div>
-        <div style="font-size:11px;color:#aaa;font-family:'DM Mono',monospace;margin-bottom:12px;line-height:1.6">Rest-timer beeps use the Web Audio API. Browsers block audio until you tap the screen once. Use this to confirm sound is working on this device.</div>
+        <div style="font-size:11px;color:#aaa;font-family:'DM Sans',system-ui,-apple-system,'Segoe UI',sans-serif;margin-bottom:12px;line-height:1.6">Rest-timer beeps use the Web Audio API. Browsers block audio until you tap the screen once. Use this to confirm sound is working on this device.</div>
         <button class="bp bfull" style="margin-top:0" onclick="dsTestSound()">▶ Test Beep</button>
-        <div id="ds-sound-status" style="font-size:11px;color:#5eead4;text-align:center;margin-top:8px;min-height:14px;font-family:'DM Mono',monospace"></div>
+        <div id="ds-sound-status" style="font-size:11px;color:#6fcf97;text-align:center;margin-top:8px;min-height:14px;font-family:'DM Sans',system-ui,-apple-system,'Segoe UI',sans-serif"></div>
       </div>
         </div>
       </details>
@@ -1599,8 +1599,8 @@
 </div>
 
 <!-- CUSTOM SET BUILDER OVERLAY -->
-<div id="ds-custom-overlay" style="display:none;position:fixed;inset:0;background:#0d0d1a;z-index:9998;flex-direction:column;overflow-y:auto">
-  <div style="position:sticky;top:0;background:#0d0d1a;border-bottom:1px solid #1e1e35;padding:14px 18px;display:flex;justify-content:space-between;align-items:center;z-index:2">
+<div id="ds-custom-overlay" style="display:none;position:fixed;inset:0;background:#1a1a1c;z-index:9998;flex-direction:column;overflow-y:auto">
+  <div style="position:sticky;top:0;background:#1a1a1c;border-bottom:1px solid #2c2c2e;padding:14px 18px;display:flex;justify-content:space-between;align-items:center;z-index:2">
     <button class="bs" onclick="dsCustomClose()">✓ Done</button>
     <div id="ds-custom-title" style="font-size:15px;font-weight:800;color:#f0f0f0">🏋️ Custom Set</div>
     <div style="width:60px"></div>
@@ -1609,12 +1609,12 @@
 
     <div class="card" id="ds-custom-days-card">
       <div class="card-title">Days</div>
-      <div style="font-size:11px;color:#888;font-family:'DM Mono',monospace;margin-bottom:10px">Pick which day(s) this set shows on. You can pick more than one.</div>
+      <div style="font-size:11px;color:#888;font-family:'DM Sans',system-ui,-apple-system,'Segoe UI',sans-serif;margin-bottom:10px">Pick which day(s) this set shows on. You can pick more than one.</div>
       <div id="ds-custom-daypicker" style="display:flex;gap:6px;flex-wrap:wrap"></div>
     </div>
 
     <div class="card" id="ds-custom-today-tools" style="display:none">
-      <div style="font-size:11px;color:#aaa;font-family:'DM Mono',monospace;line-height:1.6;margin-bottom:10px">Pick the exercises for <b style="color:#fbbf24">today only</b>. This replaces today’s regular session and goes away on its own tomorrow — your normal plan isn’t touched. Close this screen to save.</div>
+      <div style="font-size:11px;color:#aaa;font-family:'DM Sans',system-ui,-apple-system,'Segoe UI',sans-serif;line-height:1.6;margin-bottom:10px">Pick the exercises for <b style="color:#fbbf24">today only</b>. This replaces today’s regular session and goes away on its own tomorrow — your normal plan isn’t touched. Close this screen to save.</div>
       <div style="display:flex;gap:8px">
         <button class="bs" id="ds-oneday-preset" style="flex:1;padding:9px 10px" onclick="dsOneDayLoadPreset()">Chest · Arms · Core</button>
         <button class="bs" style="padding:9px 14px" onclick="dsOneDayClearPick()">Clear</button>
@@ -1625,7 +1625,7 @@
       <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:10px">
         <div class="card-title" style="margin-bottom:0">Your Set <span id="ds-custom-count" style="color:#888;font-weight:400"></span></div>
       </div>
-      <div id="ds-custom-selected"><div style="text-align:center;color:#8b8b9c;font-size:12px;font-family:'DM Mono',monospace;padding:14px 0">No exercises picked yet — add from the library below.</div></div>
+      <div id="ds-custom-selected"><div style="text-align:center;color:#8b8b9c;font-size:12px;font-family:'DM Sans',system-ui,-apple-system,'Segoe UI',sans-serif;padding:14px 0">No exercises picked yet — add from the library below.</div></div>
     </div>
 
     <div class="card" style="margin-top:10px">
@@ -1647,16 +1647,16 @@
   
   <div style="width:100%;display:flex;justify-content:space-between;align-items:center">
     <button class="bs" onclick="closeMedTimer();medCancelQuick()">✕ Close</button>
-    <div style="font-size:13px;color:#a78bfa;font-family:'DM Mono',monospace;letter-spacing:2px;text-transform:uppercase">Meditation</div>
+    <div style="font-size:13px;color:#a78bfa;font-family:'DM Sans',system-ui,-apple-system,'Segoe UI',sans-serif;letter-spacing:2px;text-transform:uppercase">Meditation</div>
     <div style="width:60px"></div>
   </div>
   <div id="med-chips" style="display:flex;gap:8px;flex-wrap:wrap;justify-content:center;margin-top:22px"></div>
   <div style="flex:1;display:flex;align-items:center;justify-content:center;width:100%">
-    <div id="med-circle" style="width:230px;height:230px;border-radius:50%;background:radial-gradient(circle at 50% 38%,#5eead4,#7c6cf0);display:flex;align-items:center;justify-content:center;transform:scale(.80)">
-      <div id="med-time" style="font-size:46px;font-weight:800;color:#0a0a14;font-family:'DM Mono',monospace">10:00</div>
+    <div id="med-circle" style="width:230px;height:230px;border-radius:50%;background:radial-gradient(circle at 50% 38%,#6fcf97,#7c6cf0);display:flex;align-items:center;justify-content:center;transform:scale(.80)">
+      <div id="med-time" style="font-size:46px;font-weight:800;color:#0a0a14;font-family:'DM Sans',system-ui,-apple-system,'Segoe UI',sans-serif">10:00</div>
     </div>
   </div>
-  <div id="med-status" style="font-size:12px;color:#8b8ba0;font-family:'DM Mono',monospace;min-height:16px;margin-bottom:12px;letter-spacing:1px"></div>
+  <div id="med-status" style="font-size:12px;color:#8b8ba0;font-family:'DM Sans',system-ui,-apple-system,'Segoe UI',sans-serif;min-height:16px;margin-bottom:12px;letter-spacing:1px"></div>
   <div style="display:flex;gap:10px;width:100%;max-width:420px;margin-bottom:14px">
     <button id="med-btn-main" class="bp" style="flex:2;font-size:15px;padding:14px" onclick="medMain()">Start</button>
     <button id="med-btn-finish" class="ba" style="flex:1.4;font-size:13px;padding:14px;display:none" onclick="medFinishLog()">Finish &amp; log</button>
@@ -1701,7 +1701,7 @@
       <div class="qt-ring-wrap">
         <svg width="180" height="180" viewBox="0 0 180 180">
           <circle cx="90" cy="90" r="78" fill="none" stroke="#ffffff0d" stroke-width="9"/>
-          <circle cx="90" cy="90" r="78" fill="none" stroke="#5eead4" stroke-width="9" stroke-linecap="round" id="qt-arc" stroke-dasharray="490.1" stroke-dashoffset="0" transform="rotate(-90 90 90)"/>
+          <circle cx="90" cy="90" r="78" fill="none" stroke="#6fcf97" stroke-width="9" stroke-linecap="round" id="qt-arc" stroke-dasharray="490.1" stroke-dashoffset="0" transform="rotate(-90 90 90)"/>
         </svg>
         <div class="qt-running-num" id="qt-running-num">0:00</div>
       </div>
@@ -1733,7 +1733,7 @@
     background:var(--bg2,#13131d);border:1px solid var(--border2,#ffffff1a);
     border-radius:16px;padding:14px 16px 12px;
     box-shadow:0 12px 40px #000000aa;
-    font-family:var(--font-mono,'DM Mono',monospace);
+    font-family:var(--font-mono,'DM Sans',system-ui,-apple-system,'Segoe UI',sans-serif);
     opacity:0;pointer-events:none;
     transition:transform .28s cubic-bezier(.2,.8,.3,1),opacity .2s ease;
   }
@@ -1777,8 +1777,8 @@
      it opens correctly no matter which tab you're on. -->
 <div id="ds-health-export-modal" style="display:none;position:fixed;inset:0;background:rgba(0,0,0,.6);z-index:10000;align-items:center;justify-content:center;padding:16px">
   <div style="background:#1a1a1a;border-radius:12px;padding:16px;max-width:420px;width:100%;max-height:80vh;display:flex;flex-direction:column;gap:10px">
-    <div style="font-weight:600;color:#5eead4" id="ds-health-export-title">Today's Workout</div>
-    <textarea id="ds-health-export-text" readonly style="flex:1;min-height:220px;background:#0d0d0d;color:#e5e5e5;border:1px solid #333;border-radius:8px;padding:10px;font-family:'DM Mono',monospace;font-size:12px;resize:vertical"></textarea>
+    <div style="font-weight:600;color:#6fcf97" id="ds-health-export-title">Today's Workout</div>
+    <textarea id="ds-health-export-text" readonly style="flex:1;min-height:220px;background:#0d0d0d;color:#e5e5e5;border:1px solid #333;border-radius:8px;padding:10px;font-family:'DM Sans',system-ui,-apple-system,'Segoe UI',sans-serif;font-size:12px;resize:vertical"></textarea>
     <div style="display:flex;gap:8px">
       <button class="refresh-btn-sm" style="flex:1" onclick="dsCopyHealthExport()">Copy Text</button>
       <button class="refresh-btn-sm" style="flex:1" onclick="dsDownloadHealthExport()">Download .txt</button>
@@ -1787,11 +1787,11 @@
   </div>
 </div>
 
-<script src="data-figures.js?v=536"></script>
-<script src="data-exercises.js?v=536"></script>
-<script src="data-food.js?v=536"></script>
-<script src="data-yoga.js?v=536"></script>
-<script src="app.js?v=536"></script>
+<script src="data-figures.js?v=537"></script>
+<script src="data-exercises.js?v=537"></script>
+<script src="data-food.js?v=537"></script>
+<script src="data-yoga.js?v=537"></script>
+<script src="app.js?v=537"></script>
 <div id="weighin-banner" aria-live="polite"></div>
 </body>
 </html>
