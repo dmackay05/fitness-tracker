@@ -179,7 +179,7 @@ var store = (function() {
 })();
 
 // ── SECRETS — stored in localStorage, entered via Settings UI ───────────
-var APP_BUILD = "v535 — 2026-12-07";
+var APP_BUILD = "v536 — 2026-12-07";
 try{ console.log("Fitness Tracker build:", APP_BUILD); }catch(e){}
 var SHEETS_URL   = store.get('ft_sheets_url')  || "";
 var APP_PIN = (function(){ var p=store.get('ft_pin'); p=(p==null?"":String(p)).trim(); return /^\d{4}$/.test(p)?p:""; })();
@@ -1908,8 +1908,10 @@ function dsRirFatigueTrend(){
   for(var i=0;i<days.length&&vals.length<6;i++){
     var d=appData[days[i]]; if(!d||!d.exercises) continue;
     var rirs=[];
+    var _anc='sess_'+(dsAnchorExerciseId(days[i])||''); // v536: the weekly true-failure anchor set is 0 RIR on purpose
     d.exercises.forEach(function(ex){
       if(!ex.id||(ex.id.indexOf('sess_')!==0 && ex.id.indexOf('sheet_')!==0)) return;
+      if(ex.id===_anc) return;
       dsDecodeSets(ex).forEach(function(s){ if(s.rir!=null&&!isNaN(s.rir)) rirs.push(s.rir); });
     });
     if(rirs.length) vals.push(rirs.reduce(function(a,b){return a+b;},0)/rirs.length);
@@ -2231,8 +2233,14 @@ function dsStalledExercises(){
   Object.keys(ids).forEach(function(id){
     var h=dsHistoryN(id,3); if(h.length<3) return;
     if(h[0].date<since) return;
-    var r=h.map(dsParseLastReps); if(r.some(function(x){return x==null;})) return;
-    var sameLoad=h.every(function(x){ return String(x.load||'')===String(h[0].load||''); });
+    // v536: skip myo-rep and partial sessions, sessions in the week after a deload start,
+    // and exercises already at the top of their range (that's waiting to move up, not a stall).
+    var dl=store.get('ft_last_deload')||'', dlEnd=dl?localDateKey(new Date(new Date(dl+'T12:00:00').getTime()+6*864e5)):'';
+    if(h.some(function(x){ return x.myo||x.partial||(dl&&x.date>=dl&&x.date<=dlEnd); })) return;
+    var rng=dsRepRange(id), sum=function(x){ return dsSetReps(x).reduce(function(a,b){return a+b;},0); };
+    var r=h.map(sum); if(r.some(function(x){return !x;})) return;
+    if(rng && h.every(function(x){ var sr=dsSetReps(x); return sr.length&&sr[0]>=rng.hi; })) return;
+    var sameLoad=h.every(function(x){ return String(x.load||'').toLowerCase().replace(/\s+/g,'')===String(h[0].load||'').toLowerCase().replace(/\s+/g,''); });
     if(sameLoad && r[1]<=r[0] && r[2]<=r[0]){ var raw=dsRawItem(id); out.push(raw&&raw.name?raw.name:id); }
   });
   return out;
@@ -4414,7 +4422,7 @@ function dsFlowCompleteItem(raw){
     var st=dsItemState(raw.id); if(!st.manualDone) dsFinishSets(raw.id);
   } else {
     if(!dsComplete(raw.id)) dsLogComplete(dsViewOf(raw));
-    dsSaveUI(); dsRender(); renderAll();
+    dsSaveUI(); renderAll();
   }
   dsFlowNext();
 }
@@ -4430,7 +4438,7 @@ function dsFlowFinishAll(){
   // here double-counted calories and, since that summary entry never carries
   // actualSecs, dragged total logged time down to a bogus flat 90s estimate.
   try{ if(typeof egSetDone==='function' && !((typeof egIsDone==='function')&&egIsDone(TG_YOGA_ID))) egSetDone(TG_YOGA_ID,true); }catch(e){ftCaught(e,'dsFlowFinishAll');}
-  dsRender(); renderAll();
+  renderAll();
 }
 function dsFlowPaintBar(){
   var nameEl=document.getElementById('ds-flow-name');
@@ -5835,6 +5843,11 @@ function dsProgDecision(id){
     return last>=rng.hi-2&&(ri==null||ri>=1);
   };
   var sameLoad=hist.length>=2&&normLoad(hist[0])===normLoad(hist[1]);
+  // v536: pain logged on this exercise in either of the last two sessions blocks moving up.
+  var pain=0; hist.forEach(function(h){ var pg=dsPainGet(id,h.date); if(pg&&pg.lvl>pain) pain=pg.lvl; });
+  if(pain>=3) return {reps:Math.max(rng.lo,Math.min(r,rng.hi)),painHold:true,note:'\u26a0 Sharp pain logged here recently \u2014 don\u2019t move up. Drop one '+(band?'band step':'variation step')+' or swap the exercise until it settles.'};
+  if(pain>=1&&hist.length>=2&&sameLoad&&hist.every(topAtTarget))
+    return {reps:rng.hi,painHold:true,note:'\u26a0 You\u2019d qualify to move up, but you logged '+DS_PAIN_LVL[pain]+' pain here recently. Stay at this band until a session is pain-free.'};
   if(hist.length>=2&&sameLoad&&hist.every(topAtTarget))
     return {reps:rng.lo,bandUp:true,note:'\u25B2 Top of the range ('+rng.hi+') two sessions running \u2014 '+up+'. Restart at '+rng.lo+' reps.'};
   // v481: two sessions in a row logged Easy, or stopped exactly on the floor of the range
@@ -6302,7 +6315,7 @@ function dsDeleteUserMove(dayKey,id){
   if(!DS_USERMOVES[dayKey].length) delete DS_USERMOVES[dayKey];
   dsUserMovesSave();
   try{ dsUnlog(id); }catch(e){ftCaught(e,'dsDeleteUserMove');}
-  dsRender(); renderAll();
+  renderAll();
 }
 function dsCustomMoves(dayKey){
   if(dsLayoutOn(dayKey)) return [];
@@ -6324,7 +6337,7 @@ function dsUserAddSubmit(){
   var sk=dsSessionKey(activeDate);
   dsAddUserMove(sk,{name:n,target:target,equip:equip,rx:(reps?(sets+'\u00d7'+reps):(sets+' sets')),cal:cal,sets:sets});
   DS_USERADD_OPEN=false;
-  dsRender(); renderAll();
+  renderAll();
 }
 
 // ── CUSTOM SET BUILDER ───────────────────────────────────────────────────
@@ -7221,7 +7234,7 @@ function dsHistoryN(id,n){
   keys=keys.slice(-n); // most recent n, ascending chronological order
   return keys.map(function(k){
     var arr=appData[k].exercises;
-    for(var i=arr.length-1;i>=0;i--){ if(arr[i].id===sid) return {date:k,reps:arr[i].reps,load:arr[i].load,rir:arr[i].rir,repsL:arr[i].repsL,repsR:arr[i].repsR,myo:arr[i].myo,sets:arr[i].sets}; }
+    for(var i=arr.length-1;i>=0;i--){ if(arr[i].id===sid) return {date:k,reps:arr[i].reps,load:arr[i].load,rir:arr[i].rir,repsL:arr[i].repsL,repsR:arr[i].repsR,myo:arr[i].myo,sets:arr[i].sets,partial:arr[i].partial}; }
     return null;
   }).filter(Boolean);
 }
@@ -9515,7 +9528,7 @@ function dsLogSet(id,target){
   dsAutoregulate(id);
   if(st.sets.length>=(target||(_viewItem&&_viewItem.sets)||3)){ st.manualDone=true; dsLogComplete(_viewItem); } else dsSyncPartialLog(_viewItem);
   if(!(dsGP&&dsGP.noRest) && typeof DS_REST_SECS!=="undefined"){ try{ var _rm=dsViewOf(dsRawItem(id)); tgStartTimer(dsGPRestSecs(_rm||{}), (_rm&&_rm.name)||"", "REST"); }catch(e){ftCaught(e,'dsLogSet');} }
-  dsSaveUI(); dsRender(); renderAll();
+  dsSaveUI(); renderAll();
 }
 var DS_EFFORT_TAGS=[
   {label:'Easy',rir:3,tip:'Clearly could have done several more reps'},
@@ -9526,7 +9539,7 @@ function dsTagEffort(id,v){
   var last=st.sets[st.sets.length-1];
   last.rir=(last.rir===v?null:v);
   if(st.manualDone) dsLogComplete(dsViewOf(dsRawItem(id))); else dsSyncPartialLog(dsViewOf(dsRawItem(id)));
-  dsSaveUI(); dsRender(); renderAll();
+  dsSaveUI(); renderAll();
 }
 function dsUndoSet(id){
   var st=dsItemState(id);
@@ -9534,13 +9547,13 @@ function dsUndoSet(id){
   st.sets.pop(); st.manualDone=false;
   if(st.sets.length) dsAutoregulate(id); else st._autoNote=null;
   dsSyncPartialLog(dsViewOf(dsRawItem(id)));
-  dsSaveUI(); dsRender(); renderAll();
+  dsSaveUI(); renderAll();
 }
 function dsFinishSets(id){
   var st=dsItemState(id);
   if(st.manualDone){ st.manualDone=false; dsSyncPartialLog(dsViewOf(dsRawItem(id))); }
   else { st.manualDone=true; st._autoNote=null; dsLogComplete(dsViewOf(dsRawItem(id))); }
-  dsSaveUI(); dsRender(); renderAll();
+  dsSaveUI(); renderAll();
 }
 // perSide "time" poses (Pigeon, Dragon, Tree, Warrior III, etc.) run two independent
 // timers under ids item.id+'_L' and item.id+'_R', separate from item.id itself. The
@@ -9551,7 +9564,7 @@ function dsFinishSets(id){
 // not it finished) and logs that, falling back to the full prescribed time only if
 // neither timer was ever started (matches the old no-timer-used behavior).
 function dsMarkDoneSide(id, half){
-  if(dsComplete(id)){ dsUnlog(id); dsRender(); renderAll(); return; }
+  if(dsComplete(id)){ dsUnlog(id); renderAll(); return; }
   var idL=id+'_L', idR=id+'_R';
   function elapsed(t){ if(!t) return null; if(t.done) return half; return Math.max(0, half-(t.left||0)); }
   var eL=elapsed(ds_timers[idL]), eR=elapsed(ds_timers[idR]);
@@ -9564,9 +9577,9 @@ function dsMarkDoneSide(id, half){
   ex.endTs=Date.now(); ex.startTs=ex.endTs-ex.actualSecs*1000;
   dsAddEx(day,ex); saveDay(day);
   delete ds_timers[idL]; delete ds_timers[idR];
-  dsRender(); renderAll();
+  renderAll();
 }
-function dsMarkDone(id){ if(ds_timers[id]){ if(ds_timers[id].interval)clearInterval(ds_timers[id].interval); delete ds_timers[id]; } if(dsComplete(id)){dsUnlog(id);} else {dsLogComplete(dsViewOf(dsRawItem(id)));} dsRender(); renderAll(); }
+function dsMarkDone(id){ if(ds_timers[id]){ if(ds_timers[id].interval)clearInterval(ds_timers[id].interval); delete ds_timers[id]; } if(dsComplete(id)){dsUnlog(id);} else {dsLogComplete(dsViewOf(dsRawItem(id)));} renderAll(); }
 // ── REST TIMER WIDGET (drives #timer-widget in index.html) ───────────────
 // tgStartTimer/pauseTimer/restartTimer/closeTimer had gone missing from this
 // file entirely — the widget's HTML/CSS in index.html was fully intact and
@@ -9625,12 +9638,12 @@ function dsBumpMin(id,delta,perMin){ var raw=dsRawItem(id); var st=dsItemState(i
   var m=document.getElementById('ds-min-'+id); if(m)m.value=cur;
   var c=document.getElementById('ds-calprev-'+id); if(c)c.textContent='\u2248'+calAdj(cur*perMin)+' kcal'; }
 function dsLogCardio(id,perMin){ var raw=dsRawItem(id); var st=dsItemState(id);
-  if(dsComplete(id)){ dsUnlog(id); st._cal=null; dsSaveUI(); dsRender(); renderAll(); return; }
+  if(dsComplete(id)){ dsUnlog(id); st._cal=null; dsSaveUI(); renderAll(); return; }
   var mins=st.mins||raw.defMin||30; st.mins=mins; st._cal=calAdj(mins*perMin);
-  dsLogComplete(dsViewOf(raw)); dsSaveUI(); dsRender(); renderAll(); }
+  dsLogComplete(dsViewOf(raw)); dsSaveUI(); renderAll(); }
 function dsResetDay(){ if(!confirm("Clear this day's session log (sets, completions, calories)?"))return;
   DS_UI[activeDate]={}; var day=getDay(); day.exercises=day.exercises.filter(function(e){return !(e.id&&String(e.id).indexOf("sess_")===0);}); saveDay(day);
-  dsSaveUI(); dsRender(); renderAll(); }
+  dsSaveUI(); renderAll(); }
 function dsToast(msg){ var t=document.getElementById('ds-toast'); if(!t)return; t.textContent=msg; t.style.display='block'; clearTimeout(t._h); t._h=setTimeout(function(){t.style.display='none';},2200); }
 var ds_pr={};
 function dsPRSeq(id){ var p=DS_PR[id]; if(!p)return null;
@@ -11866,7 +11879,7 @@ function dsMyoEnd(){ var o=dsGPEl(); dsGPClear();
   st._reps=tot; st._rir=0; dsGP.noRest=true;
   try{ dsLogSet(dsMyo.id); }finally{ dsGP.noRest=false; }
   var last=st.sets[st.sets.length-1]; if(last){ last.myo=dsMyo.parts.slice(); }
-  if(dsMyo.match){ st.manualDone=true; dsLogComplete(dsViewOf(dsRawItem(dsMyo.id))); dsSaveUI(); dsRender(); renderAll();
+  if(dsMyo.match){ st.manualDone=true; dsLogComplete(dsViewOf(dsRawItem(dsMyo.id))); dsSaveUI(); renderAll();
     o.innerHTML='<button class="gp-x" onclick="dsMyoStop()">✕</button><div class="gp-phase" style="color:#7cd67c">DONE ✓</div><div class="gp-sub">Cluster + match logged · about 5 sets of work</div><button class="gp-go" onclick="dsMyoStop()">Close</button>';
     dsTPBeep(880,150); return; }
   dsSaveUI();
@@ -11875,7 +11888,7 @@ function dsMyoEnd(){ var o=dsGPEl(); dsGPClear();
     +'<button class="gp-go" onclick="dsMyoMatchRest('+tot+')">Myo-match (2 min rest)</button>'
     +'<button class="gp-end" onclick="dsMyoFinish()">Finish exercise</button>';
 }
-function dsMyoFinish(){ var st=dsItemState(dsMyo.id); st.manualDone=true; dsLogComplete(dsViewOf(dsRawItem(dsMyo.id))); dsSaveUI(); dsRender(); renderAll(); dsMyoStop(); }
+function dsMyoFinish(){ var st=dsItemState(dsMyo.id); st.manualDone=true; dsLogComplete(dsViewOf(dsRawItem(dsMyo.id))); dsSaveUI(); renderAll(); dsMyoStop(); }
 function dsMyoMatchRest(goal){ var o=dsGPEl(), left=120; dsGPClear();
   dsMyo.match=1; dsMyo.goal=goal; dsMyo.parts=[];
   o.innerHTML=dsMyoHead()+'<div class="gp-phase" style="color:#7dd3fc">REST</div><div class="gp-huge" id="gp-n">120</div><div class="gp-sub">Then match '+goal+' reps in as few mini-sets as you can</div><div class="gp-row"><button onclick="dsGPClear();dsMyoMini()">Skip rest</button></div>';
