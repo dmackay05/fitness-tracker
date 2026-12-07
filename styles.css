@@ -636,7 +636,7 @@ html body div.app{max-width:480px}
 #panel-today .ds-stepper{display:flex;align-items:center;gap:6px;}
 #panel-today .ds-stepbtn{width:30px;height:30px;border-radius:8px;border:1px solid rgba(255,255,255,.08);background:transparent;color:#f1f3e8;font-size:17px;cursor:pointer;display:flex;align-items:center;justify-content:center;}
 #panel-today .ds-stepval{font-size:16px;font-weight:700;min-width:26px;text-align:center;color:#f1f3e8;}
-#panel-today .ds-wt{width:80px;height:30px;border-radius:8px;border:1px solid rgba(255,255,255,.08);background:transparent;color:#f1f3e8;text-align:center;font-size:14px;}
+#panel-today .ds-wt{width:80px;height:44px;border-radius:8px;border:1px solid rgba(255,255,255,.08);background:transparent;color:#f1f3e8;text-align:center;font-size:14px;}
 #panel-today .ds-wt-deload{border-color:rgba(207,232,79,.5);background:rgba(207,232,79,.08);color:#cfe84f;}
 #panel-today .ds-calprev{font-size:13px;color:#9a9d8c;margin-left:auto;}
 #panel-today .ds-dots{display:flex;gap:7px;align-items:center;margin-left:auto;}

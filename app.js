@@ -179,7 +179,7 @@ var store = (function() {
 })();
 
 // ── SECRETS — stored in localStorage, entered via Settings UI ───────────
-var APP_BUILD = "v534 — 2026-12-06";
+var APP_BUILD = "v535 — 2026-12-07";
 try{ console.log("Fitness Tracker build:", APP_BUILD); }catch(e){}
 var SHEETS_URL   = store.get('ft_sheets_url')  || "";
 var APP_PIN = (function(){ var p=store.get('ft_pin'); p=(p==null?"":String(p)).trim(); return /^\d{4}$/.test(p)?p:""; })();
@@ -1931,19 +1931,28 @@ function dsDayRhr(w){
   if(w.rhrLog&&w.rhrLog.length){ var v=w.rhrLog.map(function(r){return parseFloat(r.v);}).filter(function(x){return !isNaN(x);}); if(v.length) return v.reduce(function(a,b){return a+b;},0)/v.length; }
   return (w.restingHR!=null&&!isNaN(w.restingHR))?w.restingHR:null;
 }
+var DS_READY_THIN=[];
 function dsReadinessSignals(){
-  var keys=Object.keys(appData).filter(function(k){return /^\d{4}-\d{2}-\d{2}$/.test(k)&&k<=todayKey();}).sort().reverse();
-  var pick=function(fn,n,skip){ var out=[]; for(var i=0;i<keys.length&&i<30&&out.length<n+(skip||0);i++){ var v=fn((appData[keys[i]]||{}).wellness||{}); if(v!=null&&v>0) out.push(v); } return out.slice(skip||0); };
+  // v535: only count readings from the last 7 calendar days (RHR baseline: the 21 days before
+  // that). Before, "last 3 logged nights" could reach back weeks if logging was sparse.
+  var now=new Date(), d7=localDateKey(new Date(now.getFullYear(),now.getMonth(),now.getDate()-6)),
+      d28=localDateKey(new Date(now.getFullYear(),now.getMonth(),now.getDate()-27));
+  var keys=Object.keys(appData).filter(function(k){return /^\d{4}-\d{2}-\d{2}$/.test(k)&&k<=todayKey()&&k>=d28;}).sort().reverse();
+  var recent=keys.filter(function(k){return k>=d7;}), older=keys.filter(function(k){return k<d7;});
+  var vals=function(fn,ks,n){ var out=[]; for(var i=0;i<ks.length&&out.length<n;i++){ var v=fn((appData[ks[i]]||{}).wellness||{}); if(v!=null&&v>0) out.push(v); } return out; };
+  var pick=function(fn,n){ var v=vals(fn,recent,n); return v.length>=3?v:[]; }; // need 3+ in the last 7 days
+  DS_READY_THIN=[];
   var mean=function(x){return x.length?x.reduce(function(a,b){return a+b;},0)/x.length:null;};
   var sig=[];
-  var hrs=mean(pick(function(w){return w.sleepHours||null;},3));
-  if(hrs!=null&&hrs<6.5) sig.push({w:1,col:'#fbbf24',txt:'Sleep has averaged '+hrs.toFixed(1)+' h over your last 3 logged nights \u2014 recovery capacity drops below ~7 h.'});
+  var hrs=mean(pick(function(w){return w.sleepHours||null;},3)); if(hrs==null) DS_READY_THIN.push('sleep');
+  if(hrs!=null&&hrs<6.5) sig.push({w:1,col:'#fbbf24',txt:'Sleep has averaged '+hrs.toFixed(1)+' h over your last 3 logged nights this week \u2014 recovery capacity drops below ~7 h.'});
   var sq=mean(pick(function(w){return w.sleepQ||null;},3));
   if(sq!=null&&sq<=2.5) sig.push({w:1,col:'#fbbf24',txt:'Sleep quality is averaging '+sq.toFixed(1)+'/5 recently.'});
-  var en=mean(pick(function(w){return w.energy||null;},3));
+  var en=mean(pick(function(w){return w.energy||null;},3)); if(en==null) DS_READY_THIN.push('energy');
   if(en!=null&&en<=2.5) sig.push({w:1,col:'#fbbf24',txt:'Energy ratings are averaging '+en.toFixed(1)+'/5 over the last 3 logged days.'});
-  var rRecent=pick(dsDayRhr,3), rBase=pick(dsDayRhr,14,3);
-  if(rRecent.length>=2&&rBase.length>=5){ var d=mean(rRecent)-mean(rBase); if(d>=5) sig.push({w:1,col:'#fbbf24',txt:'Resting HR is up '+d.toFixed(0)+' bpm vs. your prior 2-week baseline \u2014 a common sign of accumulated fatigue (or illness).'}); }
+  var rRecent=vals(dsDayRhr,recent,3), rBase=vals(dsDayRhr,older,14);
+  if(!(rRecent.length>=2&&rBase.length>=5)) DS_READY_THIN.push('resting HR');
+  if(rRecent.length>=2&&rBase.length>=5){ var d=mean(rRecent)-mean(rBase); if(d>=5) sig.push({w:1,col:'#fbbf24',txt:'Resting HR is up '+d.toFixed(0)+' bpm vs. your prior 2-week baseline \u2014 one nonspecific signal: fatigue, illness, stress, poor sleep or heat can all raise it.'}); }
   return sig;
 }
 function renderRecoveryFlag(){
@@ -1967,8 +1976,9 @@ function renderRecoveryFlag(){
     +((verdict==='deload'&&!deloadOn)?'<button class="rd-btn" onclick="dsSetDeload(true);renderRecoveryFlag()">Start deload week</button>':'')
     +(deloadOn?'<span style="font-size:11px;color:#cfe84f">Deload active</span>':'')+'</div>'
     +'<div style="font-size:12px;color:#b8b8c8;line-height:1.45;margin-bottom:4px">'+vSub+'</div>';
+  var thin=DS_READY_THIN.length?'<div style="font-size:11px;color:#8b8b9c;line-height:1.45;margin-top:4px">Not enough recent data for '+DS_READY_THIN.join(', ')+' (needs 3+ readings in the last 7 days), so '+(DS_READY_THIN.length>1?'they weren\u2019t':'it wasn\u2019t')+' counted.</div>':'';
   if(!flags.length){
-    el.innerHTML=head+'<div style="font-size:11px;color:#8b8b9c;line-height:1.45">Checks: rest-day pattern, RIR drift, sleep, energy, resting HR. Log sleep/energy/RHR on the Log tab to sharpen this.</div>';
+    el.innerHTML=head+'<div style="font-size:11px;color:#8b8b9c;line-height:1.45">Checks: rest-day pattern, RIR drift, sleep, energy, resting HR. Log sleep/energy/RHR on the Log tab to sharpen this.</div>'+thin;
     return;
   }
   var h=head+flags.map(function(f){return '<div style="color:'+f.col+';padding:4px 0;font-size:12px;line-height:1.4">\u26A0 '+f.txt+'</div>';}).join('');
@@ -5810,8 +5820,22 @@ function dsProgDecision(id){
     return {reps:r,note:null};
   }
   var hist=dsHistoryN(id,2);
-  var topAtTarget=function(h){ var rp=dsParseLastReps(h), ri=dsParseLastRir(h); return rp!=null&&rp>=rng.hi&&(ri==null||ri>=0.5); };
-  if(hist.length>=2&&hist.every(topAtTarget))
+  // v535: a session counts toward moving up only if (a) all prescribed sets were logged,
+  // (b) every set but the last reached the top of the range and the last was within 2 reps,
+  // (c) average RIR was 1+ (or not logged), (d) it wasn't a myo-rep session, and
+  // (e) both sessions used the same load. Changing band/stack restarts the two-session count.
+  var needSets=(raw&&dsViewOf(raw).sets)||3;
+  var normLoad=function(h){ return String((h&&h.load)||'').toLowerCase().replace(/\s+/g,''); };
+  var topAtTarget=function(h){
+    if(!h||h.myo) return false;
+    var sr=dsSetReps(h), ri=dsParseLastRir(h);
+    if(sr.length<needSets) return false;
+    var last=sr[sr.length-1];
+    for(var i=0;i<sr.length-1;i++) if(sr[i]<rng.hi) return false;
+    return last>=rng.hi-2&&(ri==null||ri>=1);
+  };
+  var sameLoad=hist.length>=2&&normLoad(hist[0])===normLoad(hist[1]);
+  if(hist.length>=2&&sameLoad&&hist.every(topAtTarget))
     return {reps:rng.lo,bandUp:true,note:'\u25B2 Top of the range ('+rng.hi+') two sessions running \u2014 '+up+'. Restart at '+rng.lo+' reps.'};
   // v481: two sessions in a row logged Easy, or stopped exactly on the floor of the range
   // with reps left -> the set is ending too early; the band isn't the problem.
@@ -5823,13 +5847,13 @@ function dsProgDecision(id){
   if(r<rng.lo)
     return {reps:rng.lo,note:'\u2193 Came in under '+rng.lo+' last time \u2014 aim for '+rng.lo+'. Short again next time? '+(band?'Drop one band step.':'Use an easier variation.')};
   if(r>=rng.hi)
-    return {reps:rng.hi,note:'\u2713 Hit the top ('+rng.hi+') last time \u2014 match it again with a rep or two in reserve and you move up next session.'};
+    return {reps:rng.hi,note:'\u2713 Hit the top ('+rng.hi+') last time \u2014 match it on all '+needSets+' sets (last set can be 1\u20132 short) at the same band with a rep in reserve and you move up next session.'};
   if(rir!=null&&rir>=2.5){ var t=Math.min(rng.hi,r+2); return {reps:t,note:'\u26A1 Had reps left at '+r+' \u2014 aim for '+t+' this session.'}; }
   if(rir!=null&&rir<0.5) return {reps:r,note:'\u2192 Hit failure at '+r+' \u2014 match '+r+' with a rep in reserve before adding more.'};
   var t2=Math.min(rng.hi,r+1);
   return {reps:t2,note:'\u2713 Beat last time by one \u2014 aim for '+t2+' (range '+rng.lo+'\u2013'+rng.hi+').'};
 }
-// v430: true when the last two sessions both hit the top of the rep range at 1+ RIR.
+// v430/v535: true when the last two sessions (same load, all sets logged) hit the top of the range at 1+ RIR.
 function dsReadyToProgress(id){ try{ var d=dsProgDecision(id); return !!(d&&d.bandUp); }catch(e){ ftCaught(e,'dsReadyToProgress'); return false; } }
 // v481: true when the last two sessions ended with reps left (see dsProgDecision).
 function dsNeedsPush(id){ try{ var d=dsProgDecision(id); return !!(d&&d.push); }catch(e){ ftCaught(e,'dsNeedsPush'); return false; } }
@@ -7116,6 +7140,7 @@ function dsEncodeSets(ex,sets){
   var loads=sets.map(function(x){return (x.load||'').trim();});
   var rirs=sets.map(function(x){return x.rir!=null?x.rir:'';});
   ex.reps=reps.join('/');
+  if(sets.some(function(x){return x.myo&&x.myo.length;})) ex.myo=true; // v535: myo clusters log a total, not straight-set reps
   var uniqLoads=loads.filter(function(v,i){return loads.indexOf(v)===i;});
   ex.load=(uniqLoads.length<=1?(uniqLoads[0]||''):loads.join('|'));
   if(rirs.some(function(v){return v!=='';})) ex.rir=rirs.join('/');
@@ -7159,7 +7184,7 @@ function dsUnlog(id){ var day=getDay(), sid="sess_"+id;
 function dsLastTime(id){ var sid="sess_"+id; var local=null;
   var keys=Object.keys(appData).filter(function(k){return k<activeDate&&appData[k]&&appData[k].exercises&&appData[k].exercises.some(function(e){return e.id===sid;});}).sort();
   if(keys.length){ var lk=keys[keys.length-1], arr=appData[lk].exercises;
-    for(var i=arr.length-1;i>=0;i--){ if(arr[i].id===sid){ local={date:lk,reps:dsCleanField(arr[i].reps),load:dsCleanField(arr[i].load),rir:arr[i].rir}; break; } } }
+    for(var i=arr.length-1;i>=0;i--){ if(arr[i].id===sid){ local={date:lk,reps:dsCleanField(arr[i].reps),load:dsCleanField(arr[i].load),rir:arr[i].rir,repsL:arr[i].repsL,repsR:arr[i].repsR,myo:arr[i].myo,sets:arr[i].sets}; break; } } }
   var cloud=(typeof DS_CLOUD_LAST!=="undefined")?DS_CLOUD_LAST[id]:null;
   if(cloud && cloud.date<activeDate && (!local || cloud.date>local.date)){
     return {reps:cloud.reps,load:cloud.load,rir:(cloud.rir!==""&&cloud.rir!=null?cloud.rir:null)};
@@ -7173,7 +7198,18 @@ function dsParseLastRir(lt){
   if(!parts.length) return null;
   return parts.reduce(function(a,b){return a+b;},0)/parts.length; // average RIR across sets
 }
+// v535: reps per set. Unilateral sessions store L+R combined in .reps, so use the weaker side.
+function dsSetReps(lt){
+  if(!lt) return [];
+  var sp=function(s){ return (''+(s==null?'':s)).split('/').map(function(x){return parseFloat(x);}); };
+  if(lt.repsL!=null&&lt.repsR!=null&&lt.repsL!==''&&lt.repsR!==''){
+    var L=sp(lt.repsL), R=sp(lt.repsR);
+    return L.map(function(l,i){ var r=R[i]; return isNaN(l)?r:(isNaN(r)?l:Math.min(l,r)); }).filter(function(x){return !isNaN(x);});
+  }
+  return sp(lt.reps).filter(function(x){return !isNaN(x);});
+}
 function dsParseLastReps(lt){
+  if(lt&&lt.repsL!=null&&lt.repsR!=null&&lt.repsL!==''&&lt.repsR!==''){ var u=dsSetReps(lt); if(u.length) return u.reduce(function(a,b){return a+b;},0)/u.length; }
   if(!lt||lt.reps==null||lt.reps==='') return null;
   var parts=(''+lt.reps).split('/').map(function(x){return parseFloat(x);}).filter(function(x){return !isNaN(x);});
   if(!parts.length) return null;
@@ -7185,7 +7221,7 @@ function dsHistoryN(id,n){
   keys=keys.slice(-n); // most recent n, ascending chronological order
   return keys.map(function(k){
     var arr=appData[k].exercises;
-    for(var i=arr.length-1;i>=0;i--){ if(arr[i].id===sid) return {date:k,reps:arr[i].reps,load:arr[i].load,rir:arr[i].rir}; }
+    for(var i=arr.length-1;i>=0;i--){ if(arr[i].id===sid) return {date:k,reps:arr[i].reps,load:arr[i].load,rir:arr[i].rir,repsL:arr[i].repsL,repsR:arr[i].repsR,myo:arr[i].myo,sets:arr[i].sets}; }
     return null;
   }).filter(Boolean);
 }
@@ -8317,7 +8353,7 @@ function dsRenderItem(rawItem,idx,accent){
   if(item.cue)h+='<div class="ds-lt-r" style="font-size:14px;line-height:1.45;color:#f0f0f0;margin-top:3px"><b style="color:#fdba74;margin-right:4px">Cue</b> '+dsHi(item.cue,_q)+'</div>';
   h+=dsLoadTipHtml(item.name,true)||dsLoadTipHtml(rawItem.name,true);
   if(/^wed-flow-/.test(item.id)){ try{ var _fi=dsFlowActiveIds(), _fp=_fi.indexOf(item.id); if(_fp>0){ var _pr=dsRawItem(_fi[_fp-1]); if(_pr) h+='<div class="ds-mtrans">Coming from: '+String(_pr.name).split(/ \u2014 | \(/)[0]+'</div>'; } }catch(e){ftCaught(e,'dsRenderItem');} }
-  if(item.log==='setsreps'){ var _tp=dsTempoParse(item.tempo); h+='<div class="ds-lt-r" style="font-size:14px;line-height:1.45;color:#f0f0f0;margin-top:3px"><b style="color:#fdba74;margin-right:4px">Tempo</b> '+dsTempoText(_tp)+''+(dsIsElasticBand(item)?' '+'<details class="ds-mtempo-d"><summary>How to progress</summary><span class="ds-mtempo-l">'+(item.tempo?'':'Band taut at the start; if it snaps you back, the rep doesn\u2019t count. ')+'Progress after 2 sessions at the top of the range at 1\u20133 RIR: step back 6\u201312 in \u2192 stack a 10 lb tube \u2192 next band. Under 8 controlled reps at this tempo = don\u2019t size up yet; 20+ = size up.</span></details></div>':'</div>'); }
+  if(item.log==='setsreps'){ var _tp=dsTempoParse(item.tempo); h+='<div class="ds-lt-r" style="font-size:14px;line-height:1.45;color:#f0f0f0;margin-top:3px"><b style="color:#fdba74;margin-right:4px">Tempo</b> '+dsTempoText(_tp)+''+(dsIsElasticBand(item)?' '+'<details class="ds-mtempo-d"><summary>How to progress</summary><span class="ds-mtempo-l">'+(item.tempo?'':'Band taut at the start; if it snaps you back, the rep doesn\u2019t count. ')+'Progress after 2 sessions at the same band with every set at the top of the range (last set within 2) at 1+ RIR: step back 6\u201312 in \u2192 stack a 10 lb tube \u2192 next band. Under 8 controlled reps at this tempo = don\u2019t size up yet; 20+ = size up.</span></details></div>':'</div>'); }
   if(_isAnchor)h+='<div class="ds-anchor">\ud83c\udfaf This week\u2019s anchor set \u2014 take it to TRUE failure (0 RIR, real form breakdown) to recalibrate what failure actually feels like. Everything else this week stays at your normal 1\u20133 RIR.</div>';
   if(rawItem.ramp&&dsEffectiveVarIdx(rawItem)===0)h+='<div class="ds-lt-r" style="font-size:14px;line-height:1.45;color:#f0f0f0;margin-top:3px"><b style="color:#fdba74;margin-right:4px">Ramp-up</b> '+rawItem.ramp+'</div>';
   var varIdx=dsEffectiveVarIdx(rawItem);
