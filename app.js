@@ -179,7 +179,7 @@ var store = (function() {
 })();
 
 // ── SECRETS — stored in localStorage, entered via Settings UI ───────────
-var APP_BUILD = "v541 — 2026-12-07";
+var APP_BUILD = "v542 — 2026-12-07";
 try{ console.log("Fitness Tracker build:", APP_BUILD); }catch(e){}
 var SHEETS_URL   = store.get('ft_sheets_url')  || "";
 var APP_PIN = (function(){ var p=store.get('ft_pin'); p=(p==null?"":String(p)).trim(); return /^\d{4}$/.test(p)?p:""; })();
@@ -5858,7 +5858,7 @@ function dsProgDecision(id){
   if(hist.length>=2&&sameLoad&&hist.every(topAtTarget))
     { if(band&&dsStepOf(hist[1].load)>=dsStepMax(id)) up='you\u2019re at the last useful step for this band \u2014 move to the next band or tube stack and set Step back to 0';
       else if(band) up='add one step (stand 6\u201312 in further back). '+(DS_STEP_LIM[id]!=null?'Step '+dsStepMax(id)+' is your limit here':'if you can\u2019t finish the full range from there, tap \u201ccan\u2019t finish\u201d under Step');
-      return {reps:rng.lo,bandUp:true,maxStep:band&&dsStepOf(hist[1].load)>=dsStepMax(id),note:'\u25B2 Top of the range ('+rng.hi+') two sessions running \u2014 '+up+'. Restart at '+rng.lo+' reps.'}; }
+      return {reps:rng.lo,bandUp:true,maxStep:band&&dsStepOf(hist[1].load)>=dsStepMax(id),note:'\u25B2 Top of the range ('+rng.hi+') two sessions running \u2014 '+up+'. Restart at '+rng.lo+' reps.'+(hist.every(function(h){return dsParseLastRir(h)==null;})?' (Based on reps only \u2014 no effort logged. Tag the last set Easy/Hard/Limit to confirm.)':'')+''}; }
   // v481: two sessions in a row logged Easy, or stopped exactly on the floor of the range
   // with reps left -> the set is ending too early; the band isn't the problem.
   var easyStop=function(h){ var rp=dsParseLastReps(h), ri=dsParseLastRir(h); if(rp==null||rp>=rng.hi) return false; return (ri!=null&&ri>=2.5)||(Math.round(rp)===rng.lo&&ri!=null&&ri>=2); };
