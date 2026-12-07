@@ -179,7 +179,7 @@ var store = (function() {
 })();
 
 // ── SECRETS — stored in localStorage, entered via Settings UI ───────────
-var APP_BUILD = "v543 — 2026-12-07";
+var APP_BUILD = "v544 — 2026-12-07";
 try{ console.log("Fitness Tracker build:", APP_BUILD); }catch(e){}
 var SHEETS_URL   = store.get('ft_sheets_url')  || "";
 var APP_PIN = (function(){ var p=store.get('ft_pin'); p=(p==null?"":String(p)).trim(); return /^\d{4}$/.test(p)?p:""; })();
@@ -2231,7 +2231,8 @@ function dsStalledExercises(){
   Object.keys(appData).forEach(function(k){ if(k<since) return; (appData[k].exercises||[]).forEach(function(e){ if(String(e.id||'').indexOf('sess_')===0&&e.reps) ids[e.id.slice(5)]=1; }); });
   var out=[];
   Object.keys(ids).forEach(function(id){
-    var h=dsHistoryN(id,3); if(h.length<3) return;
+    var _all=dsHistoryN(id,40); if(!_all.length) return;
+    var h=dsSameDayHist(id,3,_all[_all.length-1].date); if(h.length<3) return;
     if(h[0].date<since) return;
     // v536: skip myo-rep and partial sessions, sessions in the week after a deload start,
     // and exercises already at the top of their range (that's waiting to move up, not a stall).
@@ -5823,8 +5824,17 @@ function dsRepRange(id){
   m=tail.match(/(\d+)/);
   return m?{lo:+m[1],hi:+m[1]}:null;
 }
+// v544: upper days (Mon/Thu/Sat) and lower days (Tue/Fri) repeat the same exercises on a
+// heavy/medium/light wave with different bands, so progression and stall checks compare a
+// session only with earlier sessions of the same weekday slot (Mon with Mon, Sat with Sat).
+function dsSameDayHist(id,n,dk){
+  var key; try{ key=dsRealSessionKey(dk||activeDate); }catch(e){ return dsHistoryN(id,n); }
+  var all=dsHistoryN(id,40), f=all.filter(function(h){ try{ return dsRealSessionKey(h.date)===key; }catch(e){ return false; } });
+  return f.slice(-n);
+}
+function dsLastSameDay(id){ var h=dsSameDayHist(id,1); return h.length?h[0]:dsLastTime(id); }
 function dsProgDecision(id){
-  var lt=dsLastTime(id); if(!lt) return null;
+  var lt=dsLastSameDay(id); if(!lt) return null;
   var base=dsParseLastReps(lt); if(base==null) return null;
   var rir=dsParseLastRir(lt), r=Math.round(base), rng=dsRepRange(id);
   var raw=dsRawItem(id), band=raw?dsWantsLoad(dsViewOf(raw)):false;
@@ -5834,7 +5844,7 @@ function dsProgDecision(id){
     if(rir!=null&&rir>=2.5) return {reps:r+2,note:'\u26A1 Had reps left last time \u2014 aim for '+(r+2)+'.'};
     return {reps:r,note:null};
   }
-  var hist=dsHistoryN(id,2);
+  var hist=dsSameDayHist(id,2);
   // v535: a session counts toward moving up only if (a) all prescribed sets were logged,
   // (b) every set but the last reached the top of the range and the last was within 2 reps,
   // (c) average RIR was 1+ (or not logged), (d) it wasn't a myo-rep session, and
@@ -7227,7 +7237,7 @@ function dsSetTableHtml(item,lt,st,target){
     rows+='<div class="ds-strow'+(done?' done':'')+(i===st.sets.length?' next':'')+'"><span>'+(i+1)+'</span><span class="ds-stprev">'+prev+'</span><span class="ds-stcur">'+(done?cur:(i===st.sets.length?'up next':''))+'</span><span class="ds-stchk">'+(done?'\u2713':'')+'</span></div>';
   }
   var planned=0; st.sets.forEach(function(x){ planned+=(+x.reps||0); });
-  return '<div class="ds-settable"><div class="ds-strow ds-sthead"><span>Set</span><span>Previous</span><span>Reps</span><span>Done</span></div>'+rows
+  return '<div class="ds-settable"><div class="ds-strow ds-sthead"><span>Set</span><span>Last '+(function(){try{return ['Sun','Mon','Tue','Wed','Thu','Fri','Sat'][new Date(activeDate+'T12:00:00').getDay()];}catch(e){return '';}})()+'</span><span>Reps</span><span>Done</span></div>'+rows
     +'<div class="ds-stfoot"><span>'+Math.min(st.sets.length,target)+' of '+target+' sets complete</span>'+(planned?'<span class="ds-sttot">'+planned+' reps logged</span>':'')+'</div></div>';
 }
 function dsParseLastRir(lt){
@@ -8440,7 +8450,7 @@ function dsRenderItem(rawItem,idx,accent){
         _box+='<div class="ds-progline" style="font-size:11px;color:#c084fc;margin:2px 0 6px;line-height:1.4">\u21BB This week\u2019s plan: range is '+_prng.lo+'\u2013'+_prng.hi+'. The number is a minimum \u2014 keep going until you have 0\u20132 reps left, and log what you actually did.</div>';
       }
     }
-    h+=dsSetTableHtml(item,lt,st,target); // v537: Set / Previous / Reps / Done table
+    h+=dsSetTableHtml(item,dsLastSameDay(item.id)||lt,st,target); // v537: Set / Previous / Reps / Done table
     var _deloadFill = dsDeloadActive() && st._load && !st._loadTouched;
     var loadFld = dsWantsLoad(item) ? '<input class="ds-wt'+(_deloadFill?' ds-wt-deload':'')+'" id="ds-load-'+item.id+'" placeholder="band / lb" title="'+(_deloadFill?'Suggested \u2014 ~30% below last session for deload week':'')+'" value="'+(st._load||'')+'" oninput="dsRememberLoad(\''+item.id+'\')">'+(dsIsElasticBand(item)?dsBandPickerHTML(item.id)+dsStepCtlHTML(item.id,lt):'') : '';
     if(dsIsUnilateral(item)){
