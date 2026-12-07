@@ -433,11 +433,13 @@ var DS_RESERVE_MOVES=[
   var all=function(){ return DS_SESSIONS.tue.moves.concat(DS_SESSIONS.fri.moves,DS_RESERVE_MOVES); };
   var L=function(id){ var a=all(); for(var i=0;i<a.length;i++){ if(a[i]&&a[i].id===id) return a[i]; } return null; };
   var spec=[
-    ['warmup-hipflow-7'],['tue-birddog',2,'2×6–8/side'],['tue-clamshell',2,'2×12–15/side'],
-    ['tue-spanish',3,'3×15–25'],['fri-slrdl',3,'3×10–15'],['sat-hipthrust',3,'3×12–20'],
-    ['tue-legext',3,'3×15–25'],['fri-seatcurl',3,'3×12–20'],['fri-add',2,'2×12–15/leg'],
-    ['mon-calf',3,'3×15–20'],['mon-elbow',3,'3×15/side'],
-    ['tue-pallof',3,'3×10/side'],['thu-legraise',3,'3×10–12']
+    // v547 (Dec 6 2026): ~30-min lower day. Standing moves first (one setup), then the
+    // bench/anchor moves; leg extension and leg curl alternate. Pallof, leg raise and adductor
+    // raise to reserve (core is covered on upper days); elbow wrist curl moves to Saturday.
+    ['warmup-hipflow-7'],['tue-birddog',1,'1×6–8/side'],['tue-clamshell',1,'1×12–15/side'],
+    ['tue-spanish',3,'3×15–25'],['fri-slrdl',3,'3×10–15'],['mon-calf',2,'2×15–20'],
+    ['sat-hipthrust',3,'3×12–20'],
+    ['tue-legext',2,'2×15–25'],['fri-seatcurl',2,'2×12–20']
   ];
   var keep={}, moves=[];
   spec.forEach(function(r){ var m=L(r[0]); if(!m) return; var c={}; for(var k in m) c[k]=m[k];
@@ -445,10 +447,17 @@ var DS_RESERVE_MOVES=[
   var inRes={}; DS_RESERVE_MOVES.forEach(function(m){ if(m&&m.id) inRes[m.id]=1; });
   ['tue','fri'].forEach(function(d){ DS_SESSIONS[d].moves.forEach(function(m){ if(m&&m.id&&!keep[m.id]&&!inRes[m.id]&&m.id.indexOf('warmup-')!==0){ inRes[m.id]=1; DS_RESERVE_MOVES.push(m); } }); });
   var wave={
-    tue:['Lower — Heavy','Same lower session both days · HEAVY day: heavier band, bottom of each rep range, 1–2 RIR · ~50–55 min'],
+    tue:['Lower — Heavy','Same lower session both days · HEAVY day: heavier band, bottom of each rep range, 1–2 RIR · ~30 min'],
     fri:['Lower — Light','Same lower session both days · LIGHT day: lighter band, top of each range or past it, last set to failure · ~50–55 min']
   };
   ['tue','fri'].forEach(function(d){ DS_SESSIONS[d].title=wave[d][0]; DS_SESSIONS[d].sub=wave[d][1]; DS_SESSIONS[d].moves=moves.slice(); });
+  // v547: elbow rehab wrist curl joins Saturday's forearm block.
+  var el=L('mon-elbow'), sm=DS_SESSIONS.sat&&DS_SESSIONS.sat.moves;
+  if(el&&sm&&!sm.some(function(m){return m.id==='mon-elbow';})){
+    var e={}; for(var k in el) e[k]=el[k]; e.sets=3; e.rx='3×15/side'; delete e.pair;
+    var ci=sm.length; for(var i=0;i<sm.length;i++){ if(sm[i].id==='mon-bandcrunch'){ ci=i; break; } }
+    sm.splice(ci,0,e);
+  }
 })();
 var DS_MV={
   // v543: these three were in the upper session but had no mapping, so weekly volume skipped them
