@@ -1152,3 +1152,9 @@ input,select,textarea{border-radius:10px}
 .ds-settable~.ds-logrow .ds-dots{display:none}
 .ds-logsetbtn{background:#357a59!important;color:#fff!important;border:none!important;font-weight:600!important}
 #panel-today .ds-actionrow .ds-tp-btn{background:#2c2c2e!important;color:#e5e5ea!important;border:1px solid #ffffff1a!important;font-weight:600}
+/* v538 band step counter */
+.ds-stepctl{display:inline-flex;align-items:center;gap:6px;margin-left:8px;font-size:13px;color:#a1a1a6}
+.ds-stepctl button{width:36px;height:36px;border-radius:50%;border:1px solid #ffffff22;background:#2c2c2e;color:#e5e5ea;font-size:18px;line-height:1;cursor:pointer}
+.ds-stepctl b{min-width:16px;text-align:center;color:#f0f0f0}
+/* v538: slightly larger text across the app */
+.app{zoom:1.08}

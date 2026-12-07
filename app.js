@@ -179,7 +179,7 @@ var store = (function() {
 })();
 
 // ── SECRETS — stored in localStorage, entered via Settings UI ───────────
-var APP_BUILD = "v537 — 2026-12-07";
+var APP_BUILD = "v538 — 2026-12-07";
 try{ console.log("Fitness Tracker build:", APP_BUILD); }catch(e){}
 var SHEETS_URL   = store.get('ft_sheets_url')  || "";
 var APP_PIN = (function(){ var p=store.get('ft_pin'); p=(p==null?"":String(p)).trim(); return /^\d{4}$/.test(p)?p:""; })();
@@ -8425,7 +8425,7 @@ function dsRenderItem(rawItem,idx,accent){
       if(_prog.reps>_prog.prevReps){
         _box+='<div class="ds-progline" style="font-size:11px;color:#c084fc;margin:2px 0 6px;line-height:1.4">\u2191 Target up to '+_prog.reps+' reps (was '+_prog.prevReps+') \u2014 you earned it last session.</div>';
       } else if(_prog.bandUp){
-        _box+='<div class="ds-progline" style="font-size:11px;color:#c084fc;margin:2px 0 6px;line-height:1.4">\u25B2 Progress day: step further back from the anchor (or slow the tempo) and restart at '+_prog.reps+' reps.</div>';
+        _box+='<div class="ds-progline" style="font-size:11px;color:#c084fc;margin:2px 0 6px;line-height:1.4">\u25B2 Progress day: add one step (+ next to Step) and stand 6\u201312 in further back, or slow the tempo. Restart at '+_prog.reps+' reps.</div>';
       } else if(_prng){
         // Lower number only because the prescribed range itself changed.
         _box+='<div class="ds-progline" style="font-size:11px;color:#c084fc;margin:2px 0 6px;line-height:1.4">\u21BB This week\u2019s plan: range is '+_prng.lo+'\u2013'+_prng.hi+'. The number is a minimum \u2014 keep going until you have 0\u20132 reps left, and log what you actually did.</div>';
@@ -8433,7 +8433,7 @@ function dsRenderItem(rawItem,idx,accent){
     }
     h+=dsSetTableHtml(item,lt,st,target); // v537: Set / Previous / Reps / Done table
     var _deloadFill = dsDeloadActive() && st._load && !st._loadTouched;
-    var loadFld = dsWantsLoad(item) ? '<input class="ds-wt'+(_deloadFill?' ds-wt-deload':'')+'" id="ds-load-'+item.id+'" placeholder="band / lb" title="'+(_deloadFill?'Suggested \u2014 ~30% below last session for deload week':'')+'" value="'+(st._load||'')+'" oninput="dsRememberLoad(\''+item.id+'\')">'+(dsIsElasticBand(item)?dsBandPickerHTML(item.id):'') : '';
+    var loadFld = dsWantsLoad(item) ? '<input class="ds-wt'+(_deloadFill?' ds-wt-deload':'')+'" id="ds-load-'+item.id+'" placeholder="band / lb" title="'+(_deloadFill?'Suggested \u2014 ~30% below last session for deload week':'')+'" value="'+(st._load||'')+'" oninput="dsRememberLoad(\''+item.id+'\')">'+(dsIsElasticBand(item)?dsBandPickerHTML(item.id)+dsStepCtlHTML(item.id,lt):'') : '';
     if(dsIsUnilateral(item)){
       h+='<div class="ds-logrow"><span class="ds-lbl">L</span><div class="ds-stepper"><button class="ds-stepbtn" onclick="dsBumpSide(\''+item.id+'\',\'L\',-1)">\u2212</button><input type="number" inputmode="numeric" min="0" max="999" class="ds-stepval ds-stepinput" id="ds-repsL-'+item.id+'" value="'+_dsSideVal(st._repsL)+'" oninput="dsRepsInputSide(\''+item.id+'\',\'L\')" onblur="dsRepsBlurSide(\''+item.id+'\',\'L\')"><button class="ds-stepbtn" onclick="dsBumpSide(\''+item.id+'\',\'L\',1)">+</button></div>'
         +'<span class="ds-lbl" style="margin-left:8px">R</span><div class="ds-stepper"><button class="ds-stepbtn" onclick="dsBumpSide(\''+item.id+'\',\'R\',-1)">\u2212</button><input type="number" inputmode="numeric" min="0" max="999" class="ds-stepval ds-stepinput" id="ds-repsR-'+item.id+'" value="'+_dsSideVal(st._repsR)+'" oninput="dsRepsInputSide(\''+item.id+'\',\'R\')" onblur="dsRepsBlurSide(\''+item.id+'\',\'R\')"><button class="ds-stepbtn" onclick="dsBumpSide(\''+item.id+'\',\'R\',1)">+</button></div>'
@@ -9457,6 +9457,24 @@ function dsToggleLR(id){
   try{ dsQueueConfigPush(); }catch(e){ftCaught(e,'dsToggleLR');}
   dsSaveUI(); dsRender();
 }
+// v538: step-back counter for band exercises. Each step = moving 6\u201312 in further from the
+// anchor at the same band. Saved into the load text ("50 lb \u00b7 step 2") so history,
+// "Previous", the same-load progression check and stall detection all see it as a load change.
+var DS_STEP_RE=/\s*\u00b7\s*step\s*\d+\s*$/i;
+function dsStepOf(load){ var m=String(load||'').match(/\u00b7\s*step\s*(\d+)\s*$/i); return m?+m[1]:0; }
+function dsStripStep(load){ return String(load||'').replace(DS_STEP_RE,''); }
+function dsWithStep(id,load){ var st=dsItemState(id), b=dsStripStep(load).trim(), n=st._step||0; return n>0&&b?(b+' \u00b7 step '+n):b; }
+function dsStepCtlHTML(id,lt){
+  var st=dsItemState(id);
+  if(st._step==null){ // carry over from last session if it was the same band
+    var lb=lt?dsStripStep(lt.load).trim().toLowerCase():'', cur=dsStripStep(st._load||'').trim().toLowerCase();
+    st._step=(lt&&(!cur||cur===lb))?dsStepOf(lt.load):0;
+  }
+  return '<span class="ds-stepctl" title="Steps back from your usual spot at this band (each = 6\u201312 in)">Step'
+    +'<button onclick="event.stopPropagation();dsBumpStep(\''+id+'\',-1)">\u2212</button><b>'+st._step+'</b>'
+    +'<button onclick="event.stopPropagation();dsBumpStep(\''+id+'\',1)">+</button></span>';
+}
+function dsBumpStep(id,d){ var st=dsItemState(id); st._step=Math.max(0,Math.min(9,(st._step||0)+d)); dsSaveUI(); dsRender(); }
 function dsRememberLoad(id){ var st=dsItemState(id); var el=document.getElementById('ds-load-'+id); if(el){st._load=el.value;st._loadTouched=true;dsSaveUI();} }
 
 // ── Band library: powers the "Band" picker next to the load box on elastic-band exercises.
@@ -9483,7 +9501,7 @@ function dsBandPickerHTML(id){
   DS_BAND_LIB.forEach(function(g){ h+='<optgroup label="'+g[0]+'">'; g[1].forEach(function(b){ var lab=Array.isArray(b)?b[0]:b, val=Array.isArray(b)?b[1]:b; h+='<option value="'+val+'">'+lab+'</option>'; }); h+='</optgroup>'; });
   return h+'</select>';
 }
-function dsPickBand(id,sel){ var v=sel.value; if(!v)return; var el=document.getElementById('ds-load-'+id); if(el)el.value=v; dsRememberLoad(id); sel.selectedIndex=0; }
+function dsPickBand(id,sel){ var v=sel.value; if(!v)return; var el=document.getElementById('ds-load-'+id); if(el)el.value=v; dsItemState(id)._step=0; dsRememberLoad(id); sel.selectedIndex=0; }
 var DS_AUTOREG_REP_CEIL=20; // above this, stop adding bodyweight/band reps and suggest upping the load instead
 function dsAutoregulate(id){
   var st=dsItemState(id);
@@ -9530,7 +9548,7 @@ function dsLogSet(id,target){
   var st=dsItemState(id);
   if(st.manualDone){ st.manualDone=false; }
   var _viewItem=dsViewOf(dsRawItem(id)); var _uni=dsIsUnilateral(_viewItem);
-  var le=document.getElementById('ds-load-'+id); var load=(le?le.value:'')||st._load||'';
+  var le=document.getElementById('ds-load-'+id); var load=dsWithStep(id,(le?le.value:'')||st._load||'');
   var reps, setObj;
   if(_uni){
     var repsL=_dsSideVal(st._repsL), repsR=_dsSideVal(st._repsR);
