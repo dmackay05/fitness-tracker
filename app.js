@@ -179,7 +179,7 @@ var store = (function() {
 })();
 
 // ── SECRETS — stored in localStorage, entered via Settings UI ───────────
-var APP_BUILD = "v545 — 2026-12-07";
+var APP_BUILD = "v546 — 2026-12-07";
 try{ console.log("Fitness Tracker build:", APP_BUILD); }catch(e){}
 var SHEETS_URL   = store.get('ft_sheets_url')  || "";
 var APP_PIN = (function(){ var p=store.get('ft_pin'); p=(p==null?"":String(p)).trim(); return /^\d{4}$/.test(p)?p:""; })();
@@ -5883,6 +5883,15 @@ function dsProgDecision(id){
   if(pain>=3) return {reps:Math.max(rng.lo,Math.min(r,rng.hi)),painHold:true,note:'\u26a0 Sharp pain logged here recently \u2014 don\u2019t move up. Drop one '+(band?'band step':'variation step')+' or swap the exercise until it settles.'};
   if(pain>=1&&hist.length>=2&&sameLoad&&hist.every(topAtTarget))
     return {reps:rng.hi,painHold:true,note:'\u26a0 You\u2019d qualify to move up, but you logged '+DS_PAIN_LVL[pain]+' pain here recently. Stay at this band until a session is pain-free.'};
+  // v546: every set beat the top of the range by 5+ reps in the last same-day session -> band is
+  // clearly too light, move up now instead of waiting for a second confirming session.
+  var _lastH=hist[hist.length-1], _ov=_lastH?dsSetReps(_lastH):[];
+  var overshoot=!!_lastH&&!_lastH.myo&&_ov.length>=needSets&&_ov.every(function(x){return x>=rng.hi+5;});
+  if(overshoot&&!pain){
+    if(band&&dsStepOf(_lastH.load)>=dsStepMax(id)) up='move to the next band or tube stack and set Step back to 0';
+    else if(band) up='add a step (stand 6\u201312 in further back) or go to the next band';
+    return {reps:rng.lo,bandUp:true,maxStep:band&&dsStepOf(_lastH.load)>=dsStepMax(id),note:'\u25B2 Every set went '+(rng.hi+5)+'+ reps last time (target '+rng.lo+'\u2013'+rng.hi+') \u2014 the band is too light. '+up.charAt(0).toUpperCase()+up.slice(1)+'. Aim for '+rng.lo+'\u2013'+rng.hi+'.'};
+  }
   if(hist.length>=2&&sameLoad&&hist.every(topAtTarget))
     { if(band&&dsStepOf(hist[1].load)>=dsStepMax(id)) up='you\u2019re at the last useful step for this band \u2014 move to the next band or tube stack and set Step back to 0';
       else if(band) up='add one step (stand 6\u201312 in further back). '+(DS_STEP_LIM[id]!=null?'Step '+dsStepMax(id)+' is your limit here':'if you can\u2019t finish the full range from there, tap \u201ccan\u2019t finish\u201d under Step');
@@ -8483,9 +8492,9 @@ function dsRenderItem(rawItem,idx,accent){
     // v449: Effort chips removed from the card (unused, took space). Gym-mode RIR buttons still log RIR.
     // v453: optional one-tap effort tag, shown only once the last target set is logged.
     // Tags the final set only (Easy=3, Hard=1, Limit=0 RIR) so the existing progression logic reads it. Skipping it changes nothing.
-    if(st.sets.length && st.sets.length>=target && !(rawItem&&rawItem.rehab)){
+    if(st.sets.length && !(rawItem&&rawItem.rehab)){ // v546: visible after any set, tags the latest one
       var _lastR=st.sets[st.sets.length-1].rir;
-      h+='<div class="ds-efftag"><span class="ds-efftag-lbl">Last set:</span>'+DS_EFFORT_TAGS.map(function(t){
+      h+='<div class="ds-efftag"><span class="ds-efftag-lbl">Set '+st.sets.length+' effort:</span>'+DS_EFFORT_TAGS.map(function(t){
         return '<button class="ds-effbtn'+(_lastR===t.rir?' on':'')+'" title="'+t.tip+'" onclick="dsTagEffort(\''+item.id+'\','+t.rir+')">'+t.label+'</button>';
       }).join('')+'<span class="ds-efftag-opt">optional</span></div>';
       if(_lastR!=null&&_lastR>=2.5) h+='<div class="ds-push-note">\ud83d\udd25 Easy means the set ended early. Do one more set now and keep going until another clean rep is unlikely.</div>';
@@ -11557,7 +11566,9 @@ function dsGPEnd(fixed){
   var last=(c.st.sets.length+1>=c.total), tip=(typeof DS_LOADTIPS!=='undefined')&&(DS_LOADTIPS[c.item.name]||DS_LOADTIPS[c.raw.name]);
   o.innerHTML=dsGPHead(c)+'<div class="gp-lbl">Reps done</div><div class="gp-adj"><button onclick="dsGPDoneAdj(-1)">\u2212</button><div class="gp-big" id="gp-done">'+dsGP.done+'</div><button onclick="dsGPDoneAdj(1)">+</button></div>'
     +(tip?'<button class="gp-part'+(last?' gp-part-hot':'')+'" onclick="dsGPPartials()">\u2795 Partials (stretch half)</button>':'')
-    +'<div class="gp-rir"><button style="width:auto;padding:0 28px;font-size:20px" onclick="dsGPLog(null)">Log set</button></div>';
+    +'<div class="gp-lbl" style="margin-top:6px">How hard was it? (logs the set)</div>'
+    +'<div class="gp-rir gp-eff">'+DS_EFFORT_TAGS.map(function(t){ return '<button title="'+t.tip+'" onclick="dsGPLog('+t.rir+')">'+t.label+'</button>'; }).join('')+'</div>'
+    +'<div class="gp-rir"><button class="gp-skip" onclick="dsGPLog(null)">Log without effort</button></div>';
 }
 function dsGPSwitch(){ var c=dsGPCtx(), o=dsGPEl(), left=8;
   o.innerHTML=dsGPHead(c)+'<div class="gp-phase" style="color:#f5c26b">SWITCH SIDES</div><div class="gp-huge" id="gp-n">8</div><button class="gp-go" onclick="dsGPCount()">Ready</button>';
@@ -11572,7 +11583,7 @@ function dsGPEndPartials(){ dsGPEnd(dsGP.done); var p=document.querySelector('#d
 function dsGPLog(rir){
   var c=dsGPCtx(), st=c.st;
   if(c.uni){ st._repsL=dsGP.doneL||dsGP.done; st._repsR=dsGP.done; } else st._reps=dsGP.done;
-  st._rir=null; dsGP.noRest=true;
+  st._rir=(rir==null?null:rir); dsGP.noRest=true; // v546: effort tag from Guided Sets
   try{ dsLogSet(dsGP.id); }finally{ dsGP.noRest=false; }
   st._rir=null; dsSaveUI();
   var c2=dsGPCtx(), prev=dsGP.id; dsGP.target=dsGPRamp(c2.item,c2.st.sets.length,c2.total)||(c2.uni?c2.st._repsL:c2.st._reps)||dsGP.target;
