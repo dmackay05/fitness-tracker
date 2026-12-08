@@ -179,7 +179,7 @@ var store = (function() {
 })();
 
 // ── SECRETS — stored in localStorage, entered via Settings UI ───────────
-var APP_BUILD = "v550 — 2026-12-07";
+var APP_BUILD = "v551 — 2026-12-07";
 try{ console.log("Fitness Tracker build:", APP_BUILD); }catch(e){}
 var SHEETS_URL   = store.get('ft_sheets_url')  || "";
 var APP_PIN = (function(){ var p=store.get('ft_pin'); p=(p==null?"":String(p)).trim(); return /^\d{4}$/.test(p)?p:""; })();
@@ -7329,7 +7329,7 @@ function dsSetTableHtml(item,lt,st,target){
     rows+='<div class="ds-strow'+(done?' done':'')+(i===st.sets.length?' next':'')+'"><span>'+(i+1)+'</span><span class="ds-stprev">'+prev+'</span><span class="ds-stcur">'+(done?cur:(i===st.sets.length?'up next':''))+'</span><span class="ds-stchk">'+(done?'\u2713':'')+'</span></div>';
   }
   var planned=0; st.sets.forEach(function(x){ planned+=(+x.reps||0); });
-  return '<div class="ds-settable"><div class="ds-strow ds-sthead"><span>Set</span><span>Last '+(function(){try{return ['Sun','Mon','Tue','Wed','Thu','Fri','Sat'][new Date(activeDate+'T12:00:00').getDay()];}catch(e){return '';}})()+'</span><span>Reps</span><span>Done</span></div>'+rows
+  return '<div class="ds-settable"><div class="ds-strow ds-sthead"><span>Set</span><span>Last '+(function(){try{return ['Sun','Mon','Tue','Wed','Thu','Fri','Sat'][new Date(activeDate+'T12:00:00').getDay()];}catch(e){return '';}})()+'</span><span>Reps</span><span>Done</span></div>'+((lt&&lt.load)?'<div class="ds-stload">Last time: <b>'+lt.load+'</b></div>':'')+rows
     +'<div class="ds-stfoot"><span>'+Math.min(st.sets.length,target)+' of '+target+' sets complete</span>'+(planned?'<span class="ds-sttot">'+planned+' reps logged</span>':'')+'</div></div>';
 }
 function dsParseLastRir(lt){

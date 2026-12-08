@@ -1162,3 +1162,4 @@ input,select,textarea{border-radius:10px}
 /* v546 Guided Sets effort buttons */
 #ds-gp .gp-eff button{width:auto;min-width:84px;padding:0 14px;font-size:17px;background:#357a59;color:#fff}
 #ds-gp .gp-rir .gp-skip{width:auto;height:44px;padding:0 18px;font-size:14px;font-weight:600;background:#2c2c2e;color:#c7c7cc;border:1px solid #ffffff1a}
+.ds-stload{padding:6px 4px 8px;color:#a1a1a6;font-size:14px;border-bottom:1px solid #ffffff10}.ds-stload b{color:#fdba74;font-weight:600}
