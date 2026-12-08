@@ -179,7 +179,7 @@ var store = (function() {
 })();
 
 // ── SECRETS — stored in localStorage, entered via Settings UI ───────────
-var APP_BUILD = "v551 — 2026-12-07";
+var APP_BUILD = "v552 — 2026-12-07";
 try{ console.log("Fitness Tracker build:", APP_BUILD); }catch(e){}
 var SHEETS_URL   = store.get('ft_sheets_url')  || "";
 var APP_PIN = (function(){ var p=store.get('ft_pin'); p=(p==null?"":String(p)).trim(); return /^\d{4}$/.test(p)?p:""; })();
@@ -11556,7 +11556,10 @@ function dsGPRestSecs(item){
   /* v514: compounds (press/row/pulldown/squat…) get at least 2.5 min so later sets keep their reps;
      isolation keeps the rx rest (60–90 s). */
   var base = m ? Math.round(parseFloat(m[1])*60) : s ? +s[1] : (typeof DS_REST_SECS!=='undefined'?DS_REST_SECS:60);
-  return dsIsCompound(item) ? Math.max(base,150) : base;
+  /* v552: sets are taken to failure, so isolation gets at least 90 s and curls 2 min. */
+  if(dsIsCompound(item)) return Math.max(base,150);
+  if(/curl/i.test(String(item.name||'')+' '+String(item.slot||''))&&!/leg curl|wrist|crunch/i.test(String(item.name||''))) return Math.max(base,120);
+  return Math.max(base,90);
 }
 function dsGPTopReps(item){ var m=String(item.rx||'').match(/[×x]\s*(\d+)(?:\s*[–-]\s*(\d+))?/); return m?+(m[2]||m[1]):10; }
 /* v400 open-ended sets: every set targets the TOP of the rx rep range (e.g. 3×10–15 → 15),
