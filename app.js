@@ -179,7 +179,7 @@ var store = (function() {
 })();
 
 // ── SECRETS — stored in localStorage, entered via Settings UI ───────────
-var APP_BUILD = "v553 — 2026-12-07";
+var APP_BUILD = "v554 — 2026-12-07";
 try{ console.log("Fitness Tracker build:", APP_BUILD); }catch(e){}
 var SHEETS_URL   = store.get('ft_sheets_url')  || "";
 var APP_PIN = (function(){ var p=store.get('ft_pin'); p=(p==null?"":String(p)).trim(); return /^\d{4}$/.test(p)?p:""; })();
@@ -11593,12 +11593,15 @@ function dsTempoStop(){ dsGP.on=false; dsGPClear(); var o=document.getElementByI
    Spanish squat (lower days) is done fast: lighter band or step closer, 6–8 explosive reps, stop
    when speed drops (not at failure). Label + cue only; set counts unchanged. */
 var DS_POWER_SET={'mon-standbandpress':1,'tue-spanish':1};
+// v554: warm-up reminder on set 1 of the day's first compound (not logged).
+var DS_WARMUP_NOTE={'mon-inclinepress':'\ud83d\udd25 Warm-up first: 10\u201312 easy reps, lighter band or step closer \u00b7 rest 60 s \u00b7 don\u2019t log it','tue-spanish':'\ud83d\udd25 Warm-up first: 8\u201310 slow bodyweight squats, no band \u00b7 rest 60 s \u00b7 don\u2019t log it'};
+function dsGPWarmNote(c){ var b=String(dsGP.id||'').replace(/^L:/,'').replace(/::.*$/,''); return (c.st.sets.length===0&&DS_WARMUP_NOTE[b])?'<div class="gp-sub" style="color:#ff9f6b;font-weight:600">'+DS_WARMUP_NOTE[b]+'</div>':''; }
 function dsGPIsPower(c){ var b=String(dsGP.id||'').replace(/^L:/,'').replace(/::.*$/,''); return !!DS_POWER_SET[b] && c.st.sets.length===0; }
 function dsGPHead(c,extra){ if(dsGPIsPower(c)) extra=(extra||'')+' \u00b7 <b style="color:#f5c26b">\u26a1 Power set</b>'; return '<button class="gp-x" onclick="event.stopPropagation();dsTempoStop()">\u2715</button><div class="gp-name">'+c.item.name+'</div><div class="gp-set">Set '+Math.min(c.st.sets.length+1,c.total)+' of '+c.total+(dsGP.side?' \u00b7 '+dsGP.side+' side':'')+(extra||'')+'</div>'; }
 function dsGPAdj(d){ dsGP.target=Math.max(1,Math.min(60,dsGP.target+d)); var n=document.getElementById('gp-tgt'); if(n)n.textContent=dsGP.target; }
 function dsGPSetup(){
   var c=dsGPCtx(), o=dsGPEl(); dsGP.state='setup'; dsGP.side=c.uni?'Left':null; o.onclick=null;
-  o.innerHTML=dsGPHead(c)+'<div class="gp-lbl">Reps this set</div><div class="gp-adj"><button onclick="dsGPAdj(-1)">\u2212</button><div class="gp-big" id="gp-tgt">'+dsGP.target+'</div><button onclick="dsGPAdj(1)">+</button></div>'
+  o.innerHTML=dsGPHead(c)+dsGPWarmNote(c)+'<div class="gp-lbl">Reps this set</div><div class="gp-adj"><button onclick="dsGPAdj(-1)">\u2212</button><div class="gp-big" id="gp-tgt">'+dsGP.target+'</div><button onclick="dsGPAdj(1)">+</button></div>'
     +(dsGPIsPower(c)?'<div class="gp-sub" style="color:#f5c26b">Lighter band or step closer \u00b7 6\u20138 reps \u00b7 push out as FAST as you can, 2\u20133 s back \u00b7 stop when speed drops, not at failure</div>':'<div class="gp-sub">'+dsTempoText(dsTempoParse(dsGP.spec))+' \u00b7 rest '+dsGPRestSecs(c.item)+'s</div>')+'<button class="gp-go" onclick="dsGPCount()">\u25b6 Start</button>';
   o.style.display='flex';
 }
