@@ -179,7 +179,7 @@ var store = (function() {
 })();
 
 // ── SECRETS — stored in localStorage, entered via Settings UI ───────────
-var APP_BUILD = "v552 — 2026-12-07";
+var APP_BUILD = "v553 — 2026-12-07";
 try{ console.log("Fitness Tracker build:", APP_BUILD); }catch(e){}
 var SHEETS_URL   = store.get('ft_sheets_url')  || "";
 var APP_PIN = (function(){ var p=store.get('ft_pin'); p=(p==null?"":String(p)).trim(); return /^\d{4}$/.test(p)?p:""; })();
@@ -11575,7 +11575,7 @@ function dsGPCtx(){ var raw=dsRawItem(dsGP.id); var item=dsViewOf(raw); var st=d
 function dsGPEl(){ var o=document.getElementById('ds-gp'); if(!o){ o=document.createElement('div'); o.id='ds-gp'; document.body.appendChild(o); } return o; }
 function dsGPClear(){ if(dsGP.t){clearTimeout(dsGP.t);dsGP.t=null;} }
 function dsGPLeft(id){ var raw=dsRawItem(id); if(!raw) return 0; var it=dsViewOf(raw); return (it.sets||raw.sets||3)-dsItemState(id).sets.length; }
-function dsGPUse(id){ var raw=dsRawItem(id), it=dsViewOf(raw), st=dsItemState(id); dsGP.id=id; dsGP.spec=it.tempo||raw.tempo||''; var tot=(it.sets||raw.sets||3); dsGP.target=dsGPRamp(it,st.sets.length,tot)||(dsIsUnilateral(it)?st._repsL:st._reps)||dsGPTopReps(it); }
+function dsGPUse(id){ var raw=dsRawItem(id), it=dsViewOf(raw), st=dsItemState(id); dsGP.id=id; dsGP.spec=it.tempo||raw.tempo||''; var tot=(it.sets||raw.sets||3); dsGP.target=dsGPRamp(it,st.sets.length,tot)||(dsIsUnilateral(it)?st._repsL:st._reps)||dsGPTopReps(it); if(DS_POWER_SET[String(id).replace(/^L:/,'').replace(/::.*$/,'')]&&st.sets.length===0) dsGP.target=8; }
 function dsGPNext(){ var q=dsGP.queue, i=q.indexOf(dsGP.id); for(var k=1;k<=q.length;k++){ var id=q[(i+k)%q.length]; if(dsGPLeft(id)>0) return id; } return null; }
 function dsTempoStart(id,spec,mates){
   dsTempoStop(); dsGP.on=true; dsGP.paused=false;
@@ -11589,12 +11589,17 @@ function dsTempoStart(id,spec,mates){
   dsGPSetup();
 }
 function dsTempoStop(){ dsGP.on=false; dsGPClear(); var o=document.getElementById('ds-gp'); if(o)o.style.display='none'; try{ if(dsGP.lock){dsGP.lock.release();dsGP.lock=null;} }catch(e){} }
-function dsGPHead(c,extra){ return '<button class="gp-x" onclick="event.stopPropagation();dsTempoStop()">\u2715</button><div class="gp-name">'+c.item.name+'</div><div class="gp-set">Set '+Math.min(c.st.sets.length+1,c.total)+' of '+c.total+(dsGP.side?' \u00b7 '+dsGP.side+' side':'')+(extra||'')+'</div>'; }
+/* v553 (Dec 7 2026): power set. The first set of the standing band chest press (upper days) and the
+   Spanish squat (lower days) is done fast: lighter band or step closer, 6–8 explosive reps, stop
+   when speed drops (not at failure). Label + cue only; set counts unchanged. */
+var DS_POWER_SET={'mon-standbandpress':1,'tue-spanish':1};
+function dsGPIsPower(c){ var b=String(dsGP.id||'').replace(/^L:/,'').replace(/::.*$/,''); return !!DS_POWER_SET[b] && c.st.sets.length===0; }
+function dsGPHead(c,extra){ if(dsGPIsPower(c)) extra=(extra||'')+' \u00b7 <b style="color:#f5c26b">\u26a1 Power set</b>'; return '<button class="gp-x" onclick="event.stopPropagation();dsTempoStop()">\u2715</button><div class="gp-name">'+c.item.name+'</div><div class="gp-set">Set '+Math.min(c.st.sets.length+1,c.total)+' of '+c.total+(dsGP.side?' \u00b7 '+dsGP.side+' side':'')+(extra||'')+'</div>'; }
 function dsGPAdj(d){ dsGP.target=Math.max(1,Math.min(60,dsGP.target+d)); var n=document.getElementById('gp-tgt'); if(n)n.textContent=dsGP.target; }
 function dsGPSetup(){
   var c=dsGPCtx(), o=dsGPEl(); dsGP.state='setup'; dsGP.side=c.uni?'Left':null; o.onclick=null;
   o.innerHTML=dsGPHead(c)+'<div class="gp-lbl">Reps this set</div><div class="gp-adj"><button onclick="dsGPAdj(-1)">\u2212</button><div class="gp-big" id="gp-tgt">'+dsGP.target+'</div><button onclick="dsGPAdj(1)">+</button></div>'
-    +'<div class="gp-sub">'+dsTempoText(dsTempoParse(dsGP.spec))+' \u00b7 rest '+dsGPRestSecs(c.item)+'s</div><button class="gp-go" onclick="dsGPCount()">\u25b6 Start</button>';
+    +(dsGPIsPower(c)?'<div class="gp-sub" style="color:#f5c26b">Lighter band or step closer \u00b7 6\u20138 reps \u00b7 push out as FAST as you can, 2\u20133 s back \u00b7 stop when speed drops, not at failure</div>':'<div class="gp-sub">'+dsTempoText(dsTempoParse(dsGP.spec))+' \u00b7 rest '+dsGPRestSecs(c.item)+'s</div>')+'<button class="gp-go" onclick="dsGPCount()">\u25b6 Start</button>';
   o.style.display='flex';
 }
 function dsGPCount(){
