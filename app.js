@@ -179,7 +179,7 @@ var store = (function() {
 })();
 
 // ── SECRETS — stored in localStorage, entered via Settings UI ───────────
-var APP_BUILD = "v557 — 2026-12-10";
+var APP_BUILD = "v558 — 2026-12-10";
 try{ console.log("Fitness Tracker build:", APP_BUILD); }catch(e){}
 var SHEETS_URL   = store.get('ft_sheets_url')  || "";
 var APP_PIN = (function(){ var p=store.get('ft_pin'); p=(p==null?"":String(p)).trim(); return /^\d{4}$/.test(p)?p:""; })();
@@ -4067,6 +4067,11 @@ var DS_BACKRESET=[
   {n:'Supine Twist — right',s:30,c:'Knees fall to the right, shoulders stay down, look left.'},
   {n:'Reclined Figure-4 — left',s:30,c:'Left ankle over right knee, pull the right thigh in. Stretches the glute and piriformis, which often pull on the low back.'},
   {n:'Reclined Figure-4 — right',s:30,c:'Right ankle over left knee, pull the left thigh in.'},
+  // v558 (Dec 10 2026): shoulder add-on — back of shoulder / upper back only (nothing that
+  // stretches the front of the shoulder while it's irritated).
+  {n:'Thread the Needle — right',s:45,c:'From hands and knees, slide your right arm under your body, palm up, and rest the right shoulder and ear on the floor. Breathe into the upper back. Ease off if the front of the shoulder or biceps hurts.'},
+  {n:'Thread the Needle — left',s:45,c:'Same on the other side: left arm slides under, left shoulder rests down.'},
+  {n:'Eagle Arms (or self-hug)',s:30,c:'Seated or kneeling. Cross your arms and hug your shoulders (or wrap into eagle arms if comfortable). Lift the elbows slightly to feel the stretch between the shoulder blades. No pain at the front of the shoulder.'},
   {n:'Child’s Pose (finish)',s:30,c:'Back to child’s pose. Slow exhales.'}
 ];
 var DS_BR_DONE={}; try{ DS_BR_DONE=JSON.parse(store.get('ds_backreset')||'{}')||{}; }catch(e){ ftCaught(e,'startup'); DS_BR_DONE={}; }
