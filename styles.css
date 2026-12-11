@@ -1140,7 +1140,7 @@ input,select,textarea{border-radius:10px}
 #ds-stats>div,.ds-stat{background:#252527!important;border:1px solid #ffffff10!important;border-radius:14px!important}
 /* v537 set table */
 .ds-settable{margin:10px 0 8px;font-size:14px}
-.ds-strow{display:grid;grid-template-columns:44px 1fr 1fr 44px;align-items:center;padding:10px 4px;border-top:1px solid #ffffff10;color:#e5e5ea}
+.ds-strow{display:grid;grid-template-columns:36px 1fr 1fr 1fr 40px;align-items:center;padding:10px 4px;border-top:1px solid #ffffff10;color:#e5e5ea}
 .ds-strow>span:last-child{text-align:center}
 .ds-sthead{border-top:none;color:#a1a1a6;font-size:13px;padding-top:2px}
 .ds-stprev{color:#a1a1a6}
@@ -1149,6 +1149,10 @@ input,select,textarea{border-radius:10px}
 .ds-strow.done .ds-stchk{background:#357a59;border-color:#357a59;color:#fff}
 .ds-stfoot{display:flex;justify-content:space-between;padding:10px 4px 0;border-top:1px solid #ffffff10;color:#a1a1a6;font-size:13px}
 .ds-sttot{color:#6fcf97}
+.ds-sttgt{color:#e5e5ea;font-weight:600}
+.ds-sttgt-last{display:inline-block;padding:2px 8px;border-radius:10px;background:#3a3320;color:#f2c94c;font-size:12px;font-weight:700}
+.ds-sttgt-last.fail{background:#3d2222;color:#ff8a80}
+.ds-sttip{color:#a1a1a6;font-size:12px;padding:0 4px 6px}
 .ds-settable~.ds-logrow .ds-dots{display:none}
 .ds-logsetbtn{background:#357a59!important;color:#fff!important;border:none!important;font-weight:600!important}
 #panel-today .ds-actionrow .ds-tp-btn{background:#2c2c2e!important;color:#e5e5ea!important;border:1px solid #ffffff1a!important;font-weight:600}

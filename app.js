@@ -179,7 +179,7 @@ var store = (function() {
 })();
 
 // ── SECRETS — stored in localStorage, entered via Settings UI ───────────
-var APP_BUILD = "v556 — 2026-12-10";
+var APP_BUILD = "v557 — 2026-12-10";
 try{ console.log("Fitness Tracker build:", APP_BUILD); }catch(e){}
 var SHEETS_URL   = store.get('ft_sheets_url')  || "";
 var APP_PIN = (function(){ var p=store.get('ft_pin'); p=(p==null?"":String(p)).trim(); return /^\d{4}$/.test(p)?p:""; })();
@@ -7335,13 +7335,18 @@ function dsSetTableHtml(item,lt,st,target){
   var sp=function(v){ return (v==null||v==='')?[]:String(v).split('/'); };
   var pL=uni?sp(lt.repsL):[], pR=uni?sp(lt.repsR):[], pA=lt?sp(lt.reps):[];
   var n=Math.max(target,st.sets.length), rows='';
+  // v557 (Dec 10 2026): Target column. Early sets = rep range, stop 1–2 reps short; last set =
+  // to failure on isolation moves, 1 rep short on compounds (hips/low back stay safe).
+  var rr=null; try{ rr=dsRepRange(item.id); }catch(e){ftCaught(e,'dsSetTableHtml');}
+  var comp=false; try{ comp=dsIsCompound(item); }catch(e){ftCaught(e,'dsSetTableHtml');}
+  var tgt=function(i){ if(!rr) return '\u2013'; if(i===target-1) return comp?'<span class="ds-sttgt-last">1 short</span>':'<span class="ds-sttgt-last fail">Fail</span>'; return (rr.lo===rr.hi?String(rr.lo):rr.lo+'\u2013'+rr.hi); };
   for(var i=0;i<n;i++){
     var prev=uni?((pL[i]||'\u2013')+' / '+(pR[i]||'\u2013')):(pA[i]||'\u2013');
     var s=st.sets[i], done=!!s, cur=done?((s.repsL!=null&&s.repsR!=null)?(s.repsL+' / '+s.repsR):s.reps):'';
-    rows+='<div class="ds-strow'+(done?' done':'')+(i===st.sets.length?' next':'')+'"><span>'+(i+1)+'</span><span class="ds-stprev">'+prev+'</span><span class="ds-stcur">'+(done?cur:(i===st.sets.length?'up next':''))+'</span><span class="ds-stchk">'+(done?'\u2713':'')+'</span></div>';
+    rows+='<div class="ds-strow'+(done?' done':'')+(i===st.sets.length?' next':'')+'"><span>'+(i+1)+'</span><span class="ds-stprev">'+prev+'</span><span class="ds-sttgt">'+tgt(i)+'</span><span class="ds-stcur">'+(done?cur:(i===st.sets.length?'up next':''))+'</span><span class="ds-stchk">'+(done?'\u2713':'')+'</span></div>';
   }
   var planned=0; st.sets.forEach(function(x){ planned+=(+x.reps||0); });
-  return '<div class="ds-settable"><div class="ds-strow ds-sthead"><span>Set</span><span>Last '+(function(){try{return ['Sun','Mon','Tue','Wed','Thu','Fri','Sat'][new Date(activeDate+'T12:00:00').getDay()];}catch(e){return '';}})()+'</span><span>Reps</span><span>Done</span></div>'+((lt&&lt.load)?'<div class="ds-stload">Last time: <b>'+lt.load+'</b></div>':'')+rows
+  return '<div class="ds-settable"><div class="ds-strow ds-sthead"><span>Set</span><span>Last '+(function(){try{return ['Sun','Mon','Tue','Wed','Thu','Fri','Sat'][new Date(activeDate+'T12:00:00').getDay()];}catch(e){return '';}})()+'</span><span>Target</span><span>Reps</span><span>Done</span></div>'+(rr?'<div class="ds-sttip">Stop 1\u20132 reps short until the last set</div>':'')+((lt&&lt.load)?'<div class="ds-stload">Last time: <b>'+lt.load+'</b></div>':'')+rows
     +'<div class="ds-stfoot"><span>'+Math.min(st.sets.length,target)+' of '+target+' sets complete</span>'+(planned?'<span class="ds-sttot">'+planned+' reps logged</span>':'')+'</div></div>';
 }
 function dsParseLastRir(lt){
