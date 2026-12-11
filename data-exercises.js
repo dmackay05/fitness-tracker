@@ -432,12 +432,15 @@ var DS_RESERVE_MOVES=[
 (function(){
   var all=function(){ return DS_SESSIONS.tue.moves.concat(DS_SESSIONS.fri.moves,DS_RESERVE_MOVES); };
   var L=function(id){ var a=all(); for(var i=0;i<a.length;i++){ if(a[i]&&a[i].id===id) return a[i]; } return null; };
+  // v556 (Dec 10 2026): regular (both feet on the floor) split squat joins the lower day.
+  if(!DS_RESERVE_MOVES.some(function(m){return m&&m.id==='low-splitsquat';})) DS_RESERVE_MOVES.push(
+    {"id":"low-splitsquat","name":"Split Squat (back foot on floor)","slot":"Unilateral Squat","target":"Quads · Glutes · Balance","equip":"Bodyweight → tube 20–30 lb under the front foot","rx":"2×10–15/leg","cal":25,"cue":"Long stance, back heel up. Drop straight down until the back knee nearly touches the floor, then drive up through the front foot. Upright torso = more quads, slight forward lean = more glutes. Stop 1–2 reps short of failure.","demo":"splitsquat","log":"setsreps","sets":2,"setup":"Stand tall, then take a long step back (about 2–3 feet) with feet hip-width apart, like standing on train tracks, not a tightrope. Back heel stays lifted. Both feet stay planted the whole set — no stepping. Start with bodyweight; to load it, stand on the middle of a tube band with the front foot and hold the handles at your shoulders. Lightly touch a door frame for balance if needed. Do all reps on one leg, then switch. If hips or low back complain, shorten the range."});
   var spec=[
     // v547 (Dec 6 2026): ~30-min lower day. Standing moves first (one setup), then the
     // bench/anchor moves; leg extension and leg curl alternate. Pallof, leg raise and adductor
     // raise to reserve (core is covered on upper days); elbow wrist curl moves to Saturday.
     ['warmup-hipflow-7'],['tue-birddog',1,'1×6–8/side'],['tue-clamshell',1,'1×12–15/side'],
-    ['tue-spanish',3,'3×15–25'],['fri-slrdl',3,'3×10–15'],['mon-calf',2,'2×15–20'],
+    ['tue-spanish',3,'3×15–25'],['low-splitsquat',2,'2×10–15/leg'],['fri-slrdl',3,'3×10–15'],['mon-calf',2,'2×15–20'],
     ['sat-hipthrust',3,'3×12–20'],
     ['tue-legext',2,'2×15–25'],['fri-seatcurl',2,'2×12–20']
   ];
@@ -539,6 +542,7 @@ var DS_MV={
   'mon-row':{'Back':1,'Biceps':0.5,'Rear Delts':0.5,'Forearms':0.5},
   'mon-fly':{'Chest':1},
   'tue-spanish':{'Quads':1,'Glutes':.25},
+  'low-splitsquat':{'Quads':1,'Glutes':.5},
   'tue-chairsquat':{'Quads':1,'Glutes':.5},
   'tue-birddog':{'Lower Back':.5,'Core':.5},
   'fri-hipthrust':{'Glutes':1,'Hamstrings':.5},
