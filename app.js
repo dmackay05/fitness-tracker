@@ -179,7 +179,7 @@ var store = (function() {
 })();
 
 // ── SECRETS — stored in localStorage, entered via Settings UI ───────────
-var APP_BUILD = "v558 — 2026-12-10";
+var APP_BUILD = "v559 — 2026-12-12";
 try{ console.log("Fitness Tracker build:", APP_BUILD); }catch(e){}
 var SHEETS_URL   = store.get('ft_sheets_url')  || "";
 var APP_PIN = (function(){ var p=store.get('ft_pin'); p=(p==null?"":String(p)).trim(); return /^\d{4}$/.test(p)?p:""; })();
@@ -3895,7 +3895,7 @@ function applyConfig(cfg){
   try{ var pnv=JSON.parse(cfg.ds_pain||'null'); if(pnv&&typeof pnv==='object'){ for(var k3 in pnv) DS_PAIN[k3]=pnv[k3]; store.set('ds_pain',JSON.stringify(DS_PAIN)); } }catch(e){ftCaught(e,'applyConfig');}
   try{ var prv=JSON.parse(cfg.ds_prog||'null'); if(prv&&typeof prv==='object'){ for(var k4 in prv) DS_PROG[k4]=prv[k4]; store.set('ds_prog',JSON.stringify(DS_PROG)); } }catch(e){ftCaught(e,'applyConfig');}
   try{ var csv=JSON.parse(cfg.ds_custom||'null'); if(csv&&typeof csv==='object'){ for(var k5 in csv) DS_CUSTOM[k5]=csv[k5]; store.set('ds_custom',JSON.stringify(DS_CUSTOM)); } }catch(e){ftCaught(e,'applyConfig');}
-  try{ var lyv=JSON.parse(cfg.ds_layout||'null'); if(lyv&&typeof lyv==='object'){ for(var k7 in lyv) DS_LAYOUT[k7]=lyv[k7]; _dsLayCache={}; store.set('ds_layout',JSON.stringify(DS_LAYOUT)); } dsLayoutMigrate515(true); dsLayoutMigrate527(true); dsLayoutMigrate530(true); dsLayoutMigrate545(true); dsLayoutMigrate547(true); dsLayoutMigrate556(true); }catch(e){ftCaught(e,'applyConfig');}
+  try{ var lyv=JSON.parse(cfg.ds_layout||'null'); if(lyv&&typeof lyv==='object'){ for(var k7 in lyv) DS_LAYOUT[k7]=lyv[k7]; _dsLayCache={}; store.set('ds_layout',JSON.stringify(DS_LAYOUT)); } dsLayoutMigrate515(true); dsLayoutMigrate527(true); dsLayoutMigrate530(true); dsLayoutMigrate545(true); dsLayoutMigrate547(true); dsLayoutMigrate556(true); dsLayoutMigrate559(true); }catch(e){ftCaught(e,'applyConfig');}
   try{ var hdv=JSON.parse(cfg.ds_hidden||'null'); if(hdv&&typeof hdv==='object'){ for(var k6 in hdv) DS_HIDDEN[k6]=hdv[k6]; _dsHidCache=null; store.set('ds_hidden',JSON.stringify(DS_HIDDEN)); } dsLayoutMigrate516(true); dsLayoutMigrate518(true); dsLayoutMigrate524(true); dsLayoutMigrate525(true); dsLayoutMigrate532(true); }catch(e){ftCaught(e,'applyConfig');}
   try{ var fcv=JSON.parse(cfg.ds_flowcustom||'null'); if(fcv&&typeof fcv==='object'&&Array.isArray(fcv.ids)&&!(store.get('ds_flow_mig292')&&dsFlowIsOldDefault(fcv.ids))){ DS_FLOW_CUSTOM.active=!!fcv.active; DS_FLOW_CUSTOM.ids=fcv.ids; } }catch(e){ftCaught(e,'applyConfig');}
   if(store.get('ds_rotate')!=null) DS_ROTATE=(store.get('ds_rotate')==='1');
@@ -4814,6 +4814,18 @@ function dsLayoutMigrate556(fromPull){
   if(fromPull) store.set('ds_lay_mig556','1');
 }
 try{ dsLayoutMigrate556(false); }catch(e){ ftCaught(e,'dsLayoutMigrate556'); }
+// v559: add the cross-body rear delt fly after the face pull on saved Mon/Thu/Sat layouts (once).
+function dsLayoutMigrate559(fromPull){
+  if(store.get('ds_lay_mig559')==='1') return;
+  var changed=false, base=function(x){ return String(x).split('#')[0]; };
+  ['mon','thu','sat'].forEach(function(sk){ var L=DS_LAYOUT[sk]; if(!L||typeof L!=='object') return;
+    var all=(L.w||[]).concat(L.m||[],L.c||[]); if(all.some(function(x){return base(x)==='up-reardeltfly';})) return;
+    var m=(L.m||[]).slice(), i=-1; m.forEach(function(x,j){ if(base(x)==='thu-facepull') i=j; });
+    if(i<0) return; m.splice(i+1,0,'up-reardeltfly'); L.m=m; changed=true; });
+  _dsLayCache={}; if(changed) dsLayoutSave();
+  if(fromPull) store.set('ds_lay_mig559','1');
+}
+try{ dsLayoutMigrate559(false); }catch(e){ ftCaught(e,'dsLayoutMigrate559'); }
 // v525: Tue/Fri now share one lower session — clear saved layouts/hidden lists for them once.
 function dsLayoutMigrate525(fromPull){
   if(store.get('ds_lay_mig525')==='1') return;
@@ -7964,8 +7976,8 @@ DS_SETUPPICS['Banded Lateral Walk']=function(){
   ['Mini band above the knees, quarter squat, step sideways','Keep tension on the band · knees do not cave']); };
 
 DS_SETUPPICS['Standing Band Fly (stretch-biased)']=function(){ return dsPic2(
-  dsMk(DS_FRONT,{title:'Open (stretched)',arm:[[95,88],[60,90],[32,82]],arm2:[[95,88],[130,90],[158,82]],band:[[8,74],[32,82]],band2:[[182,74],[158,82]],bw:4,tags:[[4,150,'Band already tight']]}),
-  dsMk(DS_FRONT,{title:'Hug (hands together)',arm:[[95,88],[76,98],[94,104]],arm2:[[95,88],[114,98],[96,104]],band:[[8,74],[94,104]],band2:[[182,74],[96,104]],tags:[[4,150,'Elbows slightly bent']]}),
+  dsMk(DS_TOP,{title:'Open (stretched)',arm:[[68,162],[44,152],[26,150]],arm2:[[122,162],[146,152],[164,150]],band:[[95,236],[26,150]],band2:[[95,236],[164,150]],anchor:[95,236],bw:4,tags:[[4,268,'Anchor behind you'],[4,46,'Seen from above · you face up']]}),
+  dsMk(DS_TOP,{title:'Hug (hands together)',arm:[[68,162],[74,128],[91,102]],arm2:[[122,162],[116,128],[99,102]],band:[[95,236],[91,102]],band2:[[95,236],[99,102]],anchor:[95,236],tags:[[4,268,'Elbows slightly bent'],[4,46,'Seen from above · you face up']]}),
   ['Anchor behind you at chest height, split stance','Slight elbow bend, hug handles together · stay pain-free']); };
 
 /* ── Batch 4 (group 1): push, pull, hinge, leg and arm variants ── */
@@ -7998,7 +8010,7 @@ DS_SETUPPICS['Behind-Back Anchor Press']=function(){ return dsPic2(
    dsKneelPic draws a kneeling figure; start/end give the elbow and hand of the working arm in each panel. */
 function dsKneelPic(o){
   var s=o.shift||0, S=[98+s,104], ay=o.ay||11;
-  var base={head:[95+s,86],torso:[[100+s,170],[98+s,102]],legs:[[100+s,170],[88+s,246],[132+s,246]],
+  var base={head:[95+s,86],torso:[[100+s,170],[98+s,102]],legs:[[100+s,170],[92+s,246],[154+s,246]],
     props:[{t:'rect',x:2,y:(o.door?o.door[0]:0),w:8,h:(o.door?o.door[1]:62),rx:2}],anchor:[14,ay-5],tags:[[14,268,o.tag||'High door anchor']]};
   return dsPic2(
     dsMk(base,{title:o.t1,arrow:true,arrowLabel:o.arrow||'Pull',work:[[S,o.start.e,o.start.h]],hand:o.start.h,elbow:o.start.e,band:[[14,ay],o.start.h],labels:(o.l1||[]).concat([[36+s,238,'Kneeling']])}),
@@ -8025,7 +8037,7 @@ DS_SETUPPICS['Straight-Arm Band Pullover']=function(){
     dsMk(hg,{title:'Start (arms overhead)',arrow:true,arrowLabel:'Sweep',work:[[[61,110],[48,76],[36,44]]],hand:[36,44],band:[[14,11],[36,44]]}),
     dsMk(hg,{title:'Bottom (hands to thighs)',work:[[[61,110],[86,134],[108,158]]],hand:[108,158],band:[[14,11],[108,158]],bw:4,labels:[[120,184,'Elbows fixed']]}),
     ['Hinge forward about 45°, elbows in a slight fixed bend','Sweep hands to your thighs with the lats · control the way back']); };
-DS_SETUPPICS['Single-Arm Lat Pulldown']=function(){ return dsPulldownPic({t1:'Start (one arm, long reach)',l1:[[56,92,'Reach up & across']],l2:[[118,160,'Elbow to your hip']],notes:['Kneel facing a high anchor, one handle, reach up and slightly across','Elbow down to your hip · 1 sec pause · 3 sec up · then switch sides']}); };
+DS_SETUPPICS['Single-Arm Lat Pulldown']=function(){ return dsPulldownPic({t1:'Start (long reach)',l1:[[56,92,'Reach up & across']],l2:[[118,160,'Elbow to your hip']],notes:['Kneel facing a high anchor, one handle, reach up and slightly across','Elbow down to your hip · 1 sec pause · 3 sec up · then switch sides']}); };
 DS_SETUPPICS['Band Triceps Kickback']=function(){
   var hg={head:[44,98],torso:[[61,109],[115,140]],legs:[[115,140],[102,194],[95,246],[78,246]],
     props:[{t:'rect',x:2,y:150,w:8,h:102,rx:2}],anchor:[12,246],tags:[[8,268,'Low anchor in front']]};
@@ -8207,9 +8219,18 @@ DS_SETUPPICS['Banded Spanish Squat']=function(){
   return dsPic2(
     {title:'Top (lock out · squeeze)',props:[door],head:[66,60],torso:[[66,76],[64,140]],legs:[[64,140],[72,194],[70,246],[90,246]],
       work:[[[64,140],[72,194]]],band:[[72,200],[168,206]],anchor:[168,206],bw:4,labels:[[164,104,'Door','end'],[164,196,'Anchor ~knee height','end'],[80,226,'Band on upper calves']]},
-    {title:'Bottom (shins vertical)',props:[door],head:[64,112],torso:[[30,188],[60,128]],legs:[[30,188],[76,192],[76,246],[96,246]],
-      work:[[[30,188],[76,192]]],band:[[78,200],[168,206]],anchor:[168,206],labels:[[164,104,'Door','end'],[86,170,'Shins stay'],[86,184,'vertical']]},
+    {title:'Bottom (shins vertical)',props:[door],head:[40,110],torso:[[52,190],[42,128]],legs:[[52,190],[96,194],[96,246],[116,246]],
+      work:[[[52,190],[96,194]]],band:[[98,200],[168,206]],anchor:[168,206],labels:[[164,104,'Door','end'],[104,226,'Shins vertical'],[4,110,'Sit back, chest tall']]},
     ['Anchor just below knee height · band folded, one loop per leg on the upper calves','Baby-step back for tension · sit straight down · full lockout, big squeeze']); };
+// v559: Split Squat with the back foot on the FLOOR (the old animated demo showed a raised back foot).
+DS_SETUPPICS['Split Squat (back foot on floor)']=function(){ return dsPic2(
+  {title:'Top (long stance)',head:[100,60],torso:[[100,76],[100,140]],legs:[[100,140],[112,194],[112,246],[130,246]],legs2:[[100,140],[76,192],[50,238],[40,247]],
+    arm:[[100,88],[108,116],[110,140]],tags:[[4,44,'Back foot on the floor'],[4,268,'Back heel up']]},
+  {title:'Bottom (back knee low)',head:[94,102],torso:[[94,118],[92,178]],legs:[[92,178],[134,190],[128,246],[146,246]],legs2:[[92,178],[64,232],[38,246],[28,247]],
+    arm:[[94,128],[102,152],[104,178]],bw:4,tags:[[4,44,'Front shin near vertical'],[4,268,'Torso tall']]},
+  ['Long stance, both feet stay planted the whole set','Drop straight down · back knee nearly touches · drive up through the front foot']); };
+// v559: Reverse Wrist Curl is palm DOWN (the old animated demo was a lone forearm).
+DS_SETUPPICS['Reverse Wrist Curl']=function(){ return dsWristPic({t1:'Down (palm down)',t2:'Up (wrist extended)',arrow:'Lift',down:[150,200],up:[150,152],l1:[[96,150,'Palm down']],notes:['Forearm on your thigh, palm DOWN, band under your foot','Lift the back of the hand · 1 sec squeeze · 3 sec down · working hand only']}); };
 DS_SETUPPICS['DB Overhead Triceps Extension']=function(){ return dsPic2(
   dsMk(DS_STD,{title:'Bottom (stretched)',head:[110,64],arm:[[95,88],[93,40],[76,66]],circles:[[76,74,8]],tags:[[4,150,'Elbows by your ears']]}),
   dsMk(DS_STD,{title:'Top (lockout)',head:[110,64],arm:[[95,88],[94,52],[96,26]],circles:[[96,18,8]],bw:4,tags:[[4,150,'Ribs down']]}),
@@ -8225,9 +8246,9 @@ DS_SETUPPICS['Low-Anchor Stretch Fly']=function(){ return dsPic2(
   dsMk(DS_FRONT,{title:'Top (hands meet high)',arm:[[95,88],[74,86],[93,78]],arm2:[[95,88],[116,86],[97,78]],band:[[95,248],[93,78]],band2:[[95,248],[97,78]],tags:[[4,196,'Sweep bottom to top']]}),
   ['Anchor low, face away, step forward for a deep stretch','Sweep hands up and together · slow return']); };
 DS_SETUPPICS['Cross-Body Rear Delt Fly']=function(){ return dsPic2(
-  dsMk(DS_FRONT,{title:'Start (reach across)',arm:[[95,88],[82,110],[92,130]],arm2:[[95,88],[70,96],[46,100]],band:[[8,90],[46,100]],bw:4,tags:[[4,196,'Chest-height anchor']]}),
-  dsMk(DS_FRONT,{title:'Finish (out and back)',arm:[[95,88],[82,110],[92,130]],arm2:[[95,88],[130,90],[160,84]],band:[[8,90],[160,84]],bw:4,tags:[[4,196,'No shrugging']]}),
-  ['Anchor at chest height on the far side, reach across','Sweep out and back, elbow leading · switch sides']); };
+  dsMk(DS_TOP,{title:'Start (reach across)',arm:[[68,162],[60,184],[76,200]],work:[[[122,162],[106,138],[70,124]]],hand:[70,124],band:[[8,116],[70,124]],bw:3,tags:[[4,100,'Chest-height anchor'],[4,46,'Seen from above · you face up']]}),
+  dsMk(DS_TOP,{title:'Finish (out and back)',arm:[[68,162],[60,184],[76,200]],work:[[[122,162],[150,166],[176,170]]],hand:[176,170],band:[[8,116],[176,170]],bw:4,tags:[[4,100,'Elbow leads · no shrugging'],[4,46,'Seen from above · you face up']]}),
+  ['Anchor at chest height on the far side, reach the working arm across','Sweep out and back, elbow leading · switch sides']); };
 DS_SETUPPICS['Standing Cross-Body Cable Fly (light band)']=function(){ return dsPic2(
   dsMk(DS_FRONT,{title:'Start (low, outside)',arm:[[95,88],[82,110],[92,130]],arm2:[[95,88],[112,116],[122,146]],circles:[[123,154,7]],tags:[[4,196,'Light dumbbell']]}),
   dsMk(DS_FRONT,{title:'Finish (across the body)',arm:[[95,88],[82,110],[92,130]],arm2:[[95,88],[104,104],[74,84]],circles:[[70,84,7]],bw:4,tags:[[4,196,'Squeeze at the top']]}),
@@ -8237,8 +8258,8 @@ DS_SETUPPICS['Behind-Back Lateral Raise']=function(){ return dsPic2(
   dsMk(DS_FRONT,{title:'Top (shoulder height)',arm:[[95,88],[88,120],[84,150]],arm2:[[95,88],[124,88],[150,84]],band:[[10,246],[150,84]],bw:4,tags:[[4,268,'Elbow leads'],[4,196,'Don’t let it snap back']]}),
   ['Low anchor on your free side, band behind your back to the working hand','Raise to shoulder height, elbow leading · slow lower · switch sides']); };
 DS_SETUPPICS['Bent-Over Reach-Across Rear Delt Fly']=function(){ return dsPic2(
-  dsMk(DS_FRONT,{title:'Start (reach across)',arm:[[95,88],[82,110],[92,130]],arm2:[[95,88],[78,118],[56,136]],band:[[8,246],[56,136]],bw:4,tags:[[4,268,'Low anchor'],[4,196,'Hinged forward, flat back']]}),
-  dsMk(DS_FRONT,{title:'Finish (out and back)',arm:[[95,88],[82,110],[92,130]],arm2:[[95,88],[130,90],[160,84]],band:[[8,246],[160,84]],bw:4,tags:[[4,268,'Elbow leads'],[4,196,'No shrugging']]}),
+  dsMk(DS_HNG,{title:'Start (arm pulled across)',work:[[[129,109],[128,154],[116,198]]],hand:[116,198],band:[[176,248],[116,198]],anchor:[176,248],tags:[[4,44,'Hinged forward, flat back'],[4,268,'Low anchor']]}),
+  dsMk(DS_HNG,{title:'Finish (out and back)',work:[[[129,109],[110,106],[90,106]]],hand:[90,106],band:[[176,248],[90,106]],anchor:[176,248],bw:4,tags:[[4,44,'Elbow leads · no shrugging'],[4,268,'Low anchor']]}),
   ['Hinge forward, let the band pull your arm across under your chest','Fly out and back to shoulder height · slow return · switch sides']); };
 DS_SETUPPICS['Front-Angled Lateral Raise']=function(){ return dsPic2(
   dsMk(DS_FRONT,{title:'Bottom (band pulls forward)',arm:[[95,88],[84,120],[80,150]],arm2:[[95,88],[106,120],[110,150]],band:[[95,248],[80,150]],band2:[[95,248],[110,150]],tags:[[4,268,'Anchor in front']]}),

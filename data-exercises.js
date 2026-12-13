@@ -391,6 +391,7 @@ var DS_RESERVE_MOVES=[
     ['sat-curl',3,'3×12–15'],
     ['sat-ohtriceps',3,'3×12–15'],
     ['thu-facepull',3,'3×15–20'],  // v545: 2→3 (row 3→4) to balance the pressing
+    [rdf,3,'3×12–15'],  // v559: cross-body rear delt fly back after the face pull
     ['thu-hammer',2,'2×12–15'],
     ['mon-tri',2,'2×12–15'],
     ['mon-bandcrunch',3,'3×12–15'],
