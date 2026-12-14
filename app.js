@@ -179,7 +179,7 @@ var store = (function() {
 })();
 
 // ── SECRETS — stored in localStorage, entered via Settings UI ───────────
-var APP_BUILD = "v560 — 2026-12-13";
+var APP_BUILD = "v561 — 2026-12-13";
 try{ console.log("Fitness Tracker build:", APP_BUILD); }catch(e){}
 var SHEETS_URL   = store.get('ft_sheets_url')  || "";
 var APP_PIN = (function(){ var p=store.get('ft_pin'); p=(p==null?"":String(p)).trim(); return /^\d{4}$/.test(p)?p:""; })();
@@ -6795,6 +6795,7 @@ function rlCard(r){
       '<div style="font-weight:700;margin-bottom:2px">Ingredients'+(r.famIng?' · weekday, you and Adri (2)':'')+'</div><ul style="margin:0 0 8px 18px;padding:0">'+r.ing.map(function(i){return '<li>'+esc(i)+'</li>';}).join("")+'</ul>'+
       (r.famIng?'<div style="font-weight:700;margin-bottom:2px">Ingredients · weekend, whole family (5)</div><ul style="margin:0 0 8px 18px;padding:0">'+r.famIng.map(function(i){return '<li>'+esc(i)+'</li>';}).join("")+'</ul>':'')+
       '<div style="font-weight:700;margin-bottom:2px">Directions</div><ol style="margin:0 0 8px 18px;padding:0">'+r.steps.map(function(s){return '<li>'+esc(s)+'</li>';}).join("")+'</ol>'+
+      (r.ip?'<div style="font-weight:700;margin-bottom:2px">'+esc(r.ipTitle||'Instant Pot version')+'</div><ol style="margin:0 0 8px 18px;padding:0">'+r.ip.map(function(s){return '<li>'+esc(s)+'</li>';}).join("")+'</ol>':'')+
       (r.serve?'<div style="margin-bottom:6px"><b>Serve with:</b> '+esc(r.serve)+'</div>':'')+
       (r.family?'<div style="margin-bottom:6px;color:#6fcf97"><b>Family:</b> '+esc(r.family)+'</div>':'')+
       (r.picky?'<div style="margin-bottom:6px;color:#9a9d8c"><b>Picky plate:</b> '+esc(r.picky)+'</div>':'')+
@@ -7050,6 +7051,7 @@ function rvOpen(id,weekend){
       return '<div class="rv-h">Ingredients'+(/^(Family|About 16)/.test(RL_SERVES[r.id]||'')?' (family batch)':'')+'</div>'+li(r.ing);
     })()+
     '<div class="rv-h">Directions</div><ol class="rv-steps">'+r.steps.map(function(i){return '<li>'+esc(i)+'</li>';}).join('')+'</ol>'+
+    (r.ip?'<div class="rv-h">'+esc(r.ipTitle||'Instant Pot version')+'</div><ol class="rv-steps">'+r.ip.map(function(i){return '<li>'+esc(i)+'</li>';}).join('')+'</ol>':'')+
     (r.serve?'<div class="rv-note"><b>Serve with:</b> '+esc(r.serve)+'</div>':'')+
     (r.family?'<div class="rv-note"><b>Family:</b> '+esc(r.family)+'</div>':'')+
     (r.picky?'<div class="rv-note"><b>Picky plate:</b> '+esc(r.picky)+'</div>':'')+
