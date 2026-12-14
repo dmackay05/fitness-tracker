@@ -179,7 +179,7 @@ var store = (function() {
 })();
 
 // ── SECRETS — stored in localStorage, entered via Settings UI ───────────
-var APP_BUILD = "v562 — 2026-12-13";
+var APP_BUILD = "v563 — 2026-12-13";
 try{ console.log("Fitness Tracker build:", APP_BUILD); }catch(e){}
 var SHEETS_URL   = store.get('ft_sheets_url')  || "";
 var APP_PIN = (function(){ var p=store.get('ft_pin'); p=(p==null?"":String(p)).trim(); return /^\d{4}$/.test(p)?p:""; })();
@@ -6589,18 +6589,24 @@ function renderNutGuide(targetId){
     '</div></details>';
 }
 // MYTH_TIPS lives in data-food.js
-function mythTipOfDay(){
-  var doy=Math.floor((Date.now()-new Date(new Date().getFullYear(),0,0))/864e5);
-  return MYTH_TIPS[doy % MYTH_TIPS.length];
+// kind "fitness" = training and body-composition myths (Learn tab); anything else = nutrition myths (Food tab).
+function mythsOfKind(kind){
+  return MYTH_TIPS.filter(function(m){ return (m.kind==="fitness")===(kind==="fitness"); });
 }
-function renderMythGuide(targetId){
-  var el=document.getElementById(targetId||"meals-myth-guide"); if(!el) return;
-  var t=mythTipOfDay();
-  el.innerHTML='<div class="card-title" style="margin-bottom:8px">'+t.emoji+' '+(t.kind==="fitness"?"Fitness":"Nutrition")+' Myth of the Day</div>'+
+function mythTipOfDay(kind){
+  var list=mythsOfKind(kind);
+  var doy=Math.floor((Date.now()-new Date(new Date().getFullYear(),0,0))/864e5);
+  return list[doy % list.length];
+}
+function renderMythGuide(targetId,kind){
+  var fit=(kind==="fitness");
+  var el=document.getElementById(targetId||(fit?"meals-fitness-myth-guide":"meals-myth-guide")); if(!el) return;
+  var t=mythTipOfDay(kind);
+  el.innerHTML='<div class="card-title" style="margin-bottom:8px">'+t.emoji+' '+(fit?"Fitness":"Nutrition")+' Myth of the Day</div>'+
     '<div style="font-size:12px;color:#9a9d8c;line-height:1.5;margin-bottom:10px"><strong style="color:#f0f0f0">'+t.name+':</strong> '+t.tip+'</div>'+
-    '<details><summary style="font-size:11px;color:#6fcf97;cursor:pointer;font-family:\'DM Sans\',system-ui,-apple-system,\'Segoe UI\',sans-serif">See all myths</summary>'+
+    '<details><summary style="font-size:11px;color:#6fcf97;cursor:pointer;font-family:\'DM Sans\',system-ui,-apple-system,\'Segoe UI\',sans-serif">See all '+(fit?"fitness":"nutrition")+' myths</summary>'+
     '<div style="margin-top:8px;display:flex;flex-direction:column;gap:6px">'+
-    MYTH_TIPS.map(function(f){return '<div style="font-size:11px;color:#9a9d8c;line-height:1.4">'+f.emoji+' <strong style="color:#ccc">'+f.name+':</strong> '+f.tip+'</div>';}).join("")+
+    mythsOfKind(kind).map(function(f){return '<div style="font-size:11px;color:#9a9d8c;line-height:1.4">'+f.emoji+' <strong style="color:#ccc">'+f.name+':</strong> '+f.tip+'</div>';}).join("")+
     '</div></details>';
 }
 // Info tab sections: collapsed by default, open/closed state remembered per section.
@@ -6849,6 +6855,7 @@ function renderMealsTab(){
   renderVegGuide("meals-veg-guide");
   renderNutGuide("meals-nut-guide");
   renderMythGuide("meals-myth-guide");
+  renderMythGuide("meals-fitness-myth-guide","fitness");
   renderGrocery("meals-grocery");
   try{ rlRender(); }catch(e){ftCaught(e,'renderMealsTab');}
   try{ mpRenderPlan(); }catch(e){ftCaught(e,'renderMealsTab');}
