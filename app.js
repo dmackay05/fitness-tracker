@@ -179,7 +179,7 @@ var store = (function() {
 })();
 
 // ── SECRETS — stored in localStorage, entered via Settings UI ───────────
-var APP_BUILD = "v561 — 2026-12-13";
+var APP_BUILD = "v562 — 2026-12-13";
 try{ console.log("Fitness Tracker build:", APP_BUILD); }catch(e){}
 var SHEETS_URL   = store.get('ft_sheets_url')  || "";
 var APP_PIN = (function(){ var p=store.get('ft_pin'); p=(p==null?"":String(p)).trim(); return /^\d{4}$/.test(p)?p:""; })();
@@ -6596,7 +6596,7 @@ function mythTipOfDay(){
 function renderMythGuide(targetId){
   var el=document.getElementById(targetId||"meals-myth-guide"); if(!el) return;
   var t=mythTipOfDay();
-  el.innerHTML='<div class="card-title" style="margin-bottom:8px">'+t.emoji+' Nutrition Myth of the Day</div>'+
+  el.innerHTML='<div class="card-title" style="margin-bottom:8px">'+t.emoji+' '+(t.kind==="fitness"?"Fitness":"Nutrition")+' Myth of the Day</div>'+
     '<div style="font-size:12px;color:#9a9d8c;line-height:1.5;margin-bottom:10px"><strong style="color:#f0f0f0">'+t.name+':</strong> '+t.tip+'</div>'+
     '<details><summary style="font-size:11px;color:#6fcf97;cursor:pointer;font-family:\'DM Sans\',system-ui,-apple-system,\'Segoe UI\',sans-serif">See all myths</summary>'+
     '<div style="margin-top:8px;display:flex;flex-direction:column;gap:6px">'+
