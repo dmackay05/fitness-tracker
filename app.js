@@ -179,7 +179,7 @@ var store = (function() {
 })();
 
 // ── SECRETS — stored in localStorage, entered via Settings UI ───────────
-var APP_BUILD = "v563 — 2026-12-13";
+var APP_BUILD = "v564 — 2026-12-14";
 try{ console.log("Fitness Tracker build:", APP_BUILD); }catch(e){}
 var SHEETS_URL   = store.get('ft_sheets_url')  || "";
 var APP_PIN = (function(){ var p=store.get('ft_pin'); p=(p==null?"":String(p)).trim(); return /^\d{4}$/.test(p)?p:""; })();
@@ -5765,6 +5765,27 @@ function dsFatigueCheck(refKey){
 }
 
 var DS_UI={}; try{DS_UI=JSON.parse(store.get("ds_ui")||"{}");}catch(e){ ftCaught(e,'startup');DS_UI={};}
+// v564: free-text note per exercise per day (e.g. "mid-range hold 25 s"). Stored on this device only
+// (key ds_set_notes), not synced to the Sheet. Shown on the exercise card with last time's note.
+var DS_NOTES={}; try{DS_NOTES=JSON.parse(store.get("ds_set_notes")||"{}");}catch(e){ ftCaught(e,'startup');DS_NOTES={};}
+function dsNoteGet(id){ var d=DS_NOTES[activeDate]; return (d&&d[id])||''; }
+function dsNoteSet(id,v){
+  v=String(v==null?'':v).slice(0,300);
+  if(!DS_NOTES[activeDate]) DS_NOTES[activeDate]={};
+  if(v.trim()) DS_NOTES[activeDate][id]=v; else delete DS_NOTES[activeDate][id];
+  if(!Object.keys(DS_NOTES[activeDate]).length) delete DS_NOTES[activeDate];
+  try{ store.set("ds_set_notes",JSON.stringify(DS_NOTES)); }catch(e){ ftCaught(e,'dsNoteSet'); }
+}
+function dsNoteLast(id){
+  var keys=Object.keys(DS_NOTES).filter(function(k){ return k<activeDate && DS_NOTES[k] && DS_NOTES[k][id]; }).sort();
+  if(!keys.length) return null;
+  var k=keys[keys.length-1]; return {date:k,text:DS_NOTES[k][id]};
+}
+function dsNoteHtml(id){
+  var last=dsNoteLast(id), lh='';
+  if(last){ var dt=last.date.slice(5).replace('-','/'); lh='<div class="ds-note-last">Last note ('+dt+'): '+peEsc(last.text)+'</div>'; }
+  return '<div class="ds-note"><input type="text" class="ds-note-in" maxlength="300" placeholder="Note \u2014 e.g. mid-range hold 25 s" value="'+peEsc(dsNoteGet(id))+'" oninput="dsNoteSet(\''+id+'\',this.value)" onclick="event.stopPropagation()">'+lh+'</div>';
+}
 // ── JOINT / PAIN LOG ─────────────────────────────────────────────────────
 // Kept in local storage rather than the Sheets payload, because the Apps Script
 // column schema would have to change to carry it. Shape: {dateKey:{exId:{lvl,site}}}
@@ -8616,6 +8637,7 @@ function dsRenderItem(rawItem,idx,accent){
       }).join('')+'<span class="ds-efftag-opt">optional</span></div>';
       if(_lastR!=null&&_lastR>=2.5) h+='<div class="ds-push-note">\ud83d\udd25 Easy means the set ended early. Do one more set now and keep going until another clean rep is unlikely.</div>';
     }
+    h+=dsNoteHtml(item.id); // v564: per-exercise free-text note
     h+='<div class="ds-actionrow" style="display:flex;gap:8px;align-items:center;justify-content:center;flex-wrap:wrap;margin-top:8px">'
       +'<button class="ds-tp-btn" onclick="event.stopPropagation();dsTempoStart(\''+item.id+'\',\''+(item.tempo||'')+'\')" style="display:inline-block;width:140px;flex:0 0 140px;padding:8px 6px;font-size:12px;margin:0;border-radius:10px;white-space:nowrap;text-align:center">\u25b6 Guided</button>'
       +(dsMyoOK(item)?'<button class="ds-tp-btn" onclick="event.stopPropagation();dsMyoStart(\''+item.id+'\')" style="display:inline-block;width:90px;flex:0 0 90px;padding:8px 6px;font-size:12px;margin:0;border-radius:10px;white-space:nowrap;text-align:center;background:#c49bff">\u26a1 Myo</button>':'')
