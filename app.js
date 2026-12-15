@@ -179,9 +179,9 @@ var store = (function() {
 })();
 
 // ── SECRETS — stored in localStorage, entered via Settings UI ───────────
-var APP_BUILD = "v564 — 2026-12-14";
+var APP_BUILD = "v565 — 2026-12-14";
 try{ console.log("Fitness Tracker build:", APP_BUILD); }catch(e){}
-var SHEETS_URL   = store.get('ft_sheets_url')  || "";
+var SHEETS_DEPLOYMENT   = store.get('ft_sheets_deployment')  || "";
 var APP_PIN = (function(){ var p=store.get('ft_pin'); p=(p==null?"":String(p)).trim(); return /^\d{4}$/.test(p)?p:""; })();
 var START_WEIGHT = parseFloat(store.get('ft_start_weight')) || 200;
 var USER_NAME = store.get('ft_name') || "";
@@ -755,40 +755,21 @@ function getWeekKeys(){ var a=[]; for(var i=6;i>=0;i--){var d=new Date();d.setDa
 function isToday(){ return activeDate===todayKey(); }
 
 // ── SAVE + AUTO-SYNC ────────────────────────────────────────────────────
-var _syncTimer=null, _lastHash=null;
+var _syncTimer = null, sheetRevision = 0;
 function saveAll(){
-  try { store.set("ft_data", JSON.stringify(appData)); } catch(e){ftCaught(e,'saveAll');}
+  try { store.set("ft_data", JSON.stringify(appData)); } catch(err) { ftCaught(err,"saveAll"); }
+  sheetRevision++;
+  store.set("ft_daily_pending", "1");
   clearTimeout(_syncTimer);
-  _syncTimer = setTimeout(function(){
-    var hash = JSON.stringify(appData).length+"_"+(appData[todayKey()]?JSON.stringify(appData[todayKey()]).length:0);
-    if(hash!==_lastHash){ _lastHash=hash; pushToSheets(); }
-  }, 8000); // debounce: push 8s after last edit
+  _syncTimer = setTimeout(flushPendingSync, 8000);
 }
 function saveDay(day,key){ key=key||activeDate; appData[key]=day; saveAll(); }
 
-// Mobile browsers/PWAs suspend JS timers the moment the tab is backgrounded
-// (app switch, screen lock), so the 8s debounce above can die before it ever
-// fires — the edit gets saved locally but never reaches the Sheet. Flush any
-// pending push immediately on hide, using sendBeacon (fire-and-forget, keeps
-// working even as the page is torn down) instead of fetch, which mobile OSes
-// often cancel mid-flight once the tab is no longer foregrounded.
 function flushPendingSync(){
-  if(_syncTimer){ clearTimeout(_syncTimer); _syncTimer=null; }
-  if(!SHEETS_URL) return;
-  var hash = JSON.stringify(appData).length+"_"+(appData[todayKey()]?JSON.stringify(appData[todayKey()]).length:0);
-  if(hash===_lastHash) return; // nothing pending
-  _lastHash=hash;
-  if(navigator.sendBeacon){
-    try{
-      var blob=new Blob(["data="+encodeURIComponent(JSON.stringify(buildFtPayload()))],{type:"application/x-www-form-urlencoded"});
-      var ok=navigator.sendBeacon(SHEETS_URL, blob);
-      if(ok) return;
-    }catch(e){ftCaught(e,'flushPendingSync');}
-  }
-  pushToSheets(); // fallback if sendBeacon is unavailable or queuing failed
+  if (sheetsAuthorized() && store.get("ft_daily_pending")) pushToSheets();
 }
-document.addEventListener("visibilitychange",function(){ if(document.visibilityState==="hidden") flushPendingSync(); });
-window.addEventListener("pagehide",function(){ flushPendingSync(); });
+document.addEventListener("visibilitychange", flushPendingSync);
+window.addEventListener("online", flushPendingSync);
 
 // v8 fix: supplements are fully user-configurable (SUPPS), but Code.gs only
 // ever had two hardcoded names to write to the sheet. This sends the current
@@ -842,38 +823,152 @@ function buildOverloadPayload(){
   });
   return Object.keys(ov).length ? {overload:ov} : null;
 }
-function postPayload(payload){
-  return fetch(SHEETS_URL,{method:"POST",mode:"no-cors",
-    headers:{"Content-Type":"application/x-www-form-urlencoded"},
-    body:"data="+encodeURIComponent(JSON.stringify(payload))});
+var sheetsToken = "", sheetsTokenExpires = 0, sheetsReady = false;
+var sheetsScope = "https://www.googleapis.com/auth/spreadsheets";
+
+function sheetsAuthorized(){
+  return sheetsReady && !!sheetsToken && Date.now() < sheetsTokenExpires;
 }
-// Push-side used to be a blind overwrite: it uploaded whatever the local
-// device had for a day and replaced the whole Sheet row with it, with no
-// merge. That's fine for a single device, but with two devices open at once
-// it's a race — if phone pushes food, then desktop (still holding a stale
-// local copy from before that food existed) pushes moments later for an
-// unrelated reason, desktop's push wipes the phone's food right back out.
-// No error either side — both calls genuinely succeed, they just stomp each
-// other. Pulling + merging (the same union-merge logic mergeRows/mergeDay
-// already use for reads) immediately before building the outgoing payload
-// closes that gap: the payload this device sends always includes whatever
-// the OTHER device already wrote, so a push can add to the row but never
-// silently erase something that arrived after this device's last pull.
-function pushToSheets(){
-  if(!SHEETS_URL) return Promise.resolve();
-  return new Promise(function(resolve){
-    fetchSheet(function(rows,ok){
-      if(ok&&rows){ mergeRows(rows); }
-      resolve();
-    });
-  }).then(function(){
-    var chain = postPayload(buildFtPayload());
-    var wk = buildWkPayload();
-    if(wk){ chain = chain.then(function(){return new Promise(function(r){setTimeout(r,700);});}).then(function(){return postPayload(wk);}); }
-    var ov = buildOverloadPayload();
-    if(ov){ chain = chain.then(function(){return new Promise(function(r){setTimeout(r,700);});}).then(function(){return postPayload(ov);}); }
-    return chain.catch(function(){});
+
+function sheetsConnectionStatus(message){
+  document.getElementById("ft-sheets-auth-status").textContent = message;
+}
+
+function saveSheetsConnection(){
+  var deployment = document.getElementById("ft-sheets-deployment").value.trim();
+  var client = document.getElementById("ft-sheets-client-id").value.trim();
+  if (deployment !== SHEETS_DEPLOYMENT || client !== store.get("ft_sheets_client_id")) {
+    sheetsToken = "";
+    sheetsReady = false;
+    sheetsConnectionStatus("Sign in to verify the connection.");
+  }
+  SHEETS_DEPLOYMENT = deployment;
+  store.set("ft_sheets_deployment", deployment);
+  store.set("ft_sheets_client_id", client);
+  document.getElementById("ft-open-sheet-btn").style.display = deployment ? "block" : "none";
+}
+
+function connectSheets(){
+  saveSheetsConnection();
+  var deployment = SHEETS_DEPLOYMENT;
+  var clientId = store.get("ft_sheets_client_id") || "";
+  if (!/^[\w-]+$/.test(deployment) || !/^[\w-]+\.apps\.googleusercontent\.com$/.test(clientId)) {
+    sheetsConnectionStatus("Enter the API executable deployment ID and Google OAuth web client ID.");
+    return;
+  }
+  if (!window.google || !google.accounts || !google.accounts.oauth2) {
+    sheetsConnectionStatus("Google sign-in could not load. Check your connection and reload.");
+    return;
+  }
+  var oauth = google.accounts.oauth2;
+  oauth.initTokenClient({
+    client_id: clientId,
+    scope: sheetsScope,
+    include_granted_scopes: false,
+    error_callback: function(){ sheetsConnectionStatus("Google sign-in did not finish. Try again."); },
+    callback: async function(response){
+      if (deployment !== SHEETS_DEPLOYMENT || clientId !== store.get("ft_sheets_client_id")) return;
+      if (response.error || !response.access_token || !oauth.hasGrantedAllScopes(response, sheetsScope)) {
+        sheetsConnectionStatus("Google Sheets permission was not granted.");
+        return;
+      }
+      sheetsReady = false;
+      sheetsToken = response.access_token;
+      sheetsTokenExpires = Date.now() + (Number(response.expires_in) - 30) * 1000;
+      sheetsConnectionStatus("Checking the private Sheets connection…");
+      try {
+        var rows = await sheetsRequest("daily", recentSheetsDays(), true);
+        if (!Array.isArray(rows)) throw new Error("Invalid daily log response.");
+        mergeRows(rows);
+        sheetsReady = true;
+        var planChanged = false;
+        if (store.get("ft_config_pending")) await syncConfig();
+        else {
+          var cfg = await sheetsRequest("config");
+          if (!store.get("ft_config_pending")) {
+            planChanged = dsApplySyncedPlan(cfg);
+            if (!store.get("ft_name") && !store.get("ft_cal")) applyConfig(cfg);
+          }
+        }
+        if (store.get("ft_workouts_pending")) await syncWorkouts();
+        if (store.get("ft_daily_pending")) await syncDaily();
+        if (planChanged) toast("Plan synced. Reopen the app to use it.");
+        if (_bn) _bn.style.display = "none";
+        fetchOverloadCache();
+        renderAll();
+        sheetsConnectionStatus("Signed in for Google Sheets sync.");
+      } catch(err) {
+        sheetsConnectionStatus(err.message);
+      }
+    }
+  }).requestAccessToken({prompt:"select_account"});
+}
+
+async function sheetsRequest(operation, value, verifying){
+  if ((!verifying && !sheetsAuthorized()) || !sheetsToken || Date.now() >= sheetsTokenExpires) {
+    throw new Error("Sign in under Settings → Google Sheets & Security.");
+  }
+  var token = sheetsToken, deployment = SHEETS_DEPLOYMENT;
+  var res = await fetch("https://script.googleapis.com/v1/scripts/" + encodeURIComponent(deployment) + ":run", {
+    method:"POST",
+    headers:{"Authorization":"Bearer " + token, "Content-Type":"application/json"},
+    body:JSON.stringify({function:"fitnessSync", parameters:[operation, value == null ? null : value]})
   });
+  var rpc = await res.json();
+  if (deployment !== SHEETS_DEPLOYMENT || token !== sheetsToken) throw new Error("Sheets connection changed during sync.");
+  if (res.status === 401) {
+    sheetsReady = false;
+    sheetsConnectionStatus("Google sign-in expired. Sign in again to resume sync.");
+  }
+  if (res.status === 403) {
+    sheetsReady = false;
+    throw new Error("Google denied access. Use the deploying account and verify the API executable and OAuth client share the same Google Cloud project.");
+  }
+  if (res.status === 404) {
+    sheetsReady = false;
+    throw new Error("Private deployment not found. Enter the API executable deployment ID from Manage deployments.");
+  }
+  if (!res.ok || rpc.error) {
+    var details = rpc.error && rpc.error.details;
+    throw new Error((details && details[0] && details[0].errorMessage) ||
+      (rpc.error && rpc.error.message) || ("Sheets sync failed (HTTP " + res.status + ")."));
+  }
+  if (!rpc.done || !rpc.response || !Object.prototype.hasOwnProperty.call(rpc.response, "result")) {
+    throw new Error("Apps Script did not confirm the request.");
+  }
+  return rpc.response.result;
+}
+
+async function postPayload(payload){
+  var result = await sheetsRequest("write", payload);
+  if (!result || result.status !== "ok") throw new Error("Sheets did not confirm every change. Check Sync Debug and retry.");
+}
+
+function recentSheetsDays(){
+  return Object.keys(appData).filter(function(k){ return /^\d{4}-\d{2}-\d{2}$/.test(k); }).length >= 30 ? 21 : 0;
+}
+
+var dailySyncTask;
+async function syncDaily(){
+  if (dailySyncTask) return dailySyncTask;
+  dailySyncTask = (async function(){
+    var rows = await sheetsRequest("daily", recentSheetsDays());
+    if (!Array.isArray(rows)) throw new Error("Invalid daily log response.");
+    mergeRows(rows);
+    var revision = sheetRevision;
+    var daily = buildFtPayload(), rides = buildWkPayload(), overload = buildOverloadPayload();
+    await postPayload(daily);
+    if (rides) await postPayload(rides);
+    if (overload) await postPayload(overload);
+    if (revision === sheetRevision) store.set("ft_daily_pending", "");
+    else _syncTimer = setTimeout(flushPendingSync, 0);
+  })();
+  try { await dailySyncTask; }
+  finally { dailySyncTask = null; }
+}
+
+function pushToSheets(){
+  if (sheetsAuthorized()) return syncDaily().catch(function(err){ ftCaught(err,"pushToSheets"); });
 }
 
 // ── PROGRESSIVE OVERLOAD CLOUD CACHE (cross-device last-time history) ───
@@ -890,7 +985,7 @@ function dsCleanField(v){
 var DS_CLOUD_VOL = {};   // {date: {exId: sets}} — clean per-day set counts from the Overload sheet
 var DS_CLOUD_HIST = {};  // {exId: [{date,reps,load,sets,rir}, ...]} — full per-date history for the in-app Progress view
 function fetchOverloadCache(){
-  if(!SHEETS_URL) return;
+  if(!SHEETS_DEPLOYMENT) return;
   function ingest(rows){
     if(!rows || !rows.length) return;
     var weekAgo=new Date(); weekAgo.setDate(weekAgo.getDate()-8);
@@ -919,75 +1014,18 @@ function fetchOverloadCache(){
     });
     if(volChanged){ try{ renderAll(); }catch(e){ftCaught(e,'ingest');} }
   }
-  fetch(SHEETS_URL+"?overload=1&nocache="+Date.now())
-    .then(function(r){return r.json();}).then(ingest).catch(function(){
-      var cb="ovCb_"+Date.now();
-      window[cb]=function(rows){ delete window[cb]; ingest(rows); };
-      var s=document.createElement("script");
-      s.onerror=function(){ delete window[cb]; };
-      s.src=SHEETS_URL+"?overload=1&callback="+cb+"&nocache="+Date.now();
-      document.head.appendChild(s);
-    });
+  if (sheetsAuthorized()) sheetsRequest("overload").then(ingest).catch(function(err){ ftCaught(err,"fetchOverloadCache"); });
 }
-// ── LOAD + MERGE FROM SHEET (sheet is source of truth on open/refresh) ───
-// Apps Script cold-starts can genuinely take a few seconds, and a single 8s
-// window (fetch + JSONP fallback, sequential) isn't always enough — without a
-// retry, that shows up to the user as "close and reopen the app a few times
-// until it happens to catch a fast response." This makes that retry automatic
-// and invisible instead: up to 3 attempts, 1.5s apart, before finally giving
-// up and showing the offline banner. Same public signature/behavior for every
-// existing caller — they only ever see the final outcome.
-function fetchSheet(onRows, _attempt){
-  _attempt = _attempt || 1;
-  var MAX_ATTEMPTS = 3;
-  if(!SHEETS_URL){ setTimeout(function(){ onRows(null,false,"no-url"); },0); return; }
-  _fetchSheetOnce(function(rows,ok,why){
-    if(ok){ onRows(rows,ok,why); return; }
-    if(_attempt < MAX_ATTEMPTS){
-      setTimeout(function(){ fetchSheet(onRows,_attempt+1); }, 2000*_attempt);
-    } else {
-      onRows(rows,ok,why);
-    }
+
+function fetchSheet(onRows){
+  window._ftSyncInFlight = (window._ftSyncInFlight || 0) + 1;
+  sheetsRequest("daily", recentSheetsDays()).then(function(rows){
+    if (!Array.isArray(rows)) throw new Error("Invalid daily log response.");
+    return [rows,true];
+  }).catch(function(err){ return [null,false,err.message]; }).then(function(result){
+    window._ftSyncInFlight--;
+    onRows.apply(null,result);
   });
-}
-function _fetchSheetOnce(onRows){
-  if(!SHEETS_URL){ setTimeout(function(){ onRows(null,false,"no-url"); },0); return; }
-  var done = false;
-  window._ftSyncInFlight=(window._ftSyncInFlight||0)+1;
-  function finish(rows, ok, why){ if(done) return; done=true; window._ftSyncInFlight=Math.max(0,(window._ftSyncInFlight||1)-1); onRows(rows,ok,why); }
-
-  // Timeout after 8 seconds regardless
-  var timeout = setTimeout(function(){ finish(null,false,"timeout (20s, both fetch and JSONP fallback never resolved)"); }, 20000);
-  // Regular syncs pull only the last 21 days (this device already has older
-  // history). A new or nearly empty device pulls everything once.
-  var _dayKeys=Object.keys(appData||{}).filter(function(k){return /^\d{4}-\d{2}-\d{2}$/.test(k);}).length;
-  var _range=(_dayKeys>=30)?"&days=21":"";
-
-  // v272: on phones the fetch() to Apps Script can stall (redirect hang) rather
-  // than fail, so the JSONP fallback never started and every attempt burned
-  // the full 20s. Now JSONP also starts if fetch hasn't answered within 7s,
-  // and whichever responds first wins.
-  var _jsonpStarted=false, _fetchErr="still pending after 7s";
-  function startJsonp(){
-    if(_jsonpStarted||done) return; _jsonpStarted=true;
-    var cb="ftCb_"+Date.now()+"_"+Math.floor(Math.random()*1e4);
-    window[cb]=function(rows){ clearTimeout(timeout); delete window[cb]; finish(rows,true); };
-    var s=document.createElement("script");
-    s.onerror=function(){ delete window[cb]; finish(null,false,"fetch failed (\""+_fetchErr+"\") and JSONP <script> also failed to load"); };
-    s.src=SHEETS_URL+"?callback="+cb+"&nocache="+Date.now()+_range;
-    document.head.appendChild(s);
-  }
-  var _jsonpKick=setTimeout(startJsonp,7000);
-  fetch(SHEETS_URL+"?nocache="+Date.now()+_range)
-    .then(function(r){
-      if(!r.ok){ var e=new Error("HTTP "+r.status); e._httpStatus=r.status; throw e; }
-      return r.json();
-    })
-    .then(function(rows){ clearTimeout(timeout); clearTimeout(_jsonpKick); finish(rows,true); })
-    .catch(function(err){
-      _fetchErr = (err && err.message) ? err.message : String(err);
-      clearTimeout(_jsonpKick); startJsonp();
-    });
 }
 // v8 fix: the sheet used to only ever store two hardcoded supplements
 // (fish-oil/simvastatin); it now also stores a comma-joined "Supplements"
@@ -2464,12 +2502,12 @@ function switchTab(id){
 }
 var _lastSheetPull = 0;
 function bgRefresh(){
-  if(!SHEETS_URL) return;
+  if(!sheetsAuthorized()) return;
   var now=Date.now();
   if(now-_lastSheetPull < 10000) return;  // throttle: at most once per 10s
   _lastSheetPull=now;
   fetchSheet(function(rows,ok){ if(ok&&rows){ mergeRows(rows); renderAll(); } });
-  pullConfig(true);
+  if (!store.get("ft_config_pending")) pullConfig(true);
 }
 function shiftDay(delta){
   var d=keyToDate(activeDate); d.setDate(d.getDate()+delta);
@@ -3280,7 +3318,6 @@ function saveHealthSettings(){
   var g=function(id){var e=document.getElementById(id);return e?(e.value||""):"";};
   var nm=g("ft-name-input").trim(); store.set("ft_name",nm); USER_NAME=nm;
   var hn=document.getElementById("hname"); if(hn) hn.textContent=(nm?nm:"Athlete")+" 💪";
-  var url=g("ft-sheets-url").trim(); store.set("ft_sheets_url",url); SHEETS_URL=url;
   var pin=g("ft-pin-input").trim(); if(/^\d{4}$/.test(pin)){ store.set("ft_pin",pin); APP_PIN=pin; } else { store.set("ft_pin",""); APP_PIN=""; }
   var sw=parseFloat(g("ft-start-weight"))||0; if(sw>0){ store.set("ft_start_weight",sw); START_WEIGHT=sw; }
   var gw=parseFloat(g("ft-goal-weight"))||0; store.set("ft_goal_weight",gw||""); GOAL_WEIGHT=gw;
@@ -3294,21 +3331,20 @@ function saveHealthSettings(){
   SUPPS=supps; store.set("ft_supps",JSON.stringify(supps));
   store.set("ft_cfg_ts", String(Date.now()));
   var msg=document.getElementById("ft-settings-msg"); if(msg){ msg.textContent="✓ Saved"; setTimeout(function(){msg.textContent="";},2500); }
-  var b=document.getElementById("ft-open-sheet-btn"); if(b) b.style.display=url?"block":"none";
+  var b=document.getElementById("ft-open-sheet-btn"); if(b) b.style.display=SHEETS_DEPLOYMENT?"block":"none";
   pushConfig();
   renderAll();
 }
 
 function openHealthSheet(){
-  var url = store.get("ft_sheets_url") || "";
-  // Derive spreadsheet URL from Apps Script URL if possible, else open sheets home
-  window.open("https://docs.google.com/spreadsheets/", "_blank");
+  window.open("https://docs.google.com/spreadsheets/", "_blank", "noopener");
 }
 
 function initHealthSettings(){
   var setv=function(id,val){var e=document.getElementById(id); if(e) e.value=val;};
   setv("ft-name-input", store.get("ft_name")||"");
-  setv("ft-sheets-url", store.get("ft_sheets_url")||"");
+  setv("ft-sheets-deployment", SHEETS_DEPLOYMENT);
+  setv("ft-sheets-client-id", store.get("ft_sheets_client_id") || "");
   setv("ft-pin-input", store.get("ft_pin")||"");
   setv("ft-start-weight", store.get("ft_start_weight")||"");
   setv("ft-goal-weight", store.get("ft_goal_weight")||"");
@@ -3317,55 +3353,37 @@ function initHealthSettings(){
   var wd=document.getElementById("ft-weighin-day"); if(wd) wd.value=WEIGHIN_DAY;
   var sups=document.querySelectorAll(".ft-sup-inp");
   for(var i=0;i<sups.length;i++) sups[i].value=(SUPPS[i]&&SUPPS[i].name)||"";
-  if (store.get("ft_sheets_url")) { var b=document.getElementById("ft-open-sheet-btn"); if(b) b.style.display="block"; }
+  if (store.get("ft_sheets_deployment")) { var b=document.getElementById("ft-open-sheet-btn"); if(b) b.style.display="block"; }
   var ts = store.get("ft_last_backup");
   var lbl = document.getElementById("bk-last");
   if (lbl) lbl.textContent = ts ? "Last backup: "+new Date(ts).toLocaleString() : "";
 }
 
 // ── BACKUP (push, then pull TODAY's row and show it) ────────────────────
-function doBackup(){
-  var btn=document.getElementById("bk-btn"), status=document.getElementById("bk-status");
-  // If the URL field has a value that was never saved, adopt + persist it now.
-  if(!SHEETS_URL){
-    var inp=document.getElementById("ft-sheets-url");
-    var v=inp?(inp.value||"").trim():"";
-    if(v){ SHEETS_URL=v; store.set("ft_sheets_url",v); }
-  }
-  if(!SHEETS_URL){
-    status.innerHTML='<span style="color:#fbbf24">No Sheets URL configured. Paste your Apps Script URL above, then try again.</span>';
-    return;
-  }
-  if(SHEETS_URL.indexOf("docs.google.com/spreadsheets")!==-1){
-    status.innerHTML='<span style="color:#fbbf24">That looks like the spreadsheet link. You need the Apps Script <b>web app URL</b> (script.google.com/macros/s/&hellip;/exec) from Deploy \u2192 Manage deployments.</span>';
-    return;
-  }
-  btn.disabled=true; btn.textContent="Backing up...";
-  status.innerHTML='<span style="color:#6fcf97">Sending to Google Sheets…</span>';
-  clearTimeout(_syncTimer);
-  pushToSheets().then(function(){ return new Promise(function(r){setTimeout(r,1500);}); }).then(function(){
-    store.set("ft_last_backup", new Date().toISOString());
-    document.getElementById("bk-last").textContent="Last backup: "+new Date().toLocaleString();
-    // Pull back and confirm today's row from the sheet
+async function doBackup(){
+  var btn = document.getElementById("bk-btn"), status = document.getElementById("bk-status");
+  btn.disabled = true;
+  btn.textContent = "Backing up…";
+  status.textContent = "Sending to Google Sheets…";
+  try {
+    await syncDaily();
+    if (store.get("ft_config_pending")) await syncConfig();
+    if (store.get("ft_workouts_pending")) await syncWorkouts();
+    var now = new Date();
+    store.set("ft_last_backup", now.toISOString());
+    document.getElementById("bk-last").textContent = "Last backup: " + now.toLocaleString();
+    status.textContent = "Google Sheets confirmed the backup.";
     fetchSheet(function(rows,ok){
-      btn.disabled=false; btn.textContent="Backup Now";
-      if(!ok||!Array.isArray(rows)){ status.innerHTML='<span style="color:#fbbf24">Saved. Could not read back to confirm.</span>'; return; }
-      mergeRows(rows); 
-      var tk=todayKey(), row=rows.filter(function(r){return (r["Date"]||"").trim()===tk;})[0];
-      if(row){
-        status.innerHTML='<span style="color:#6fcf97">✓ Backed up &amp; confirmed in the sheet.</span>';
-        showTodayRow(row);
-      } else {
-        status.innerHTML='<span style="color:#6fcf97">✓ Backup sent.</span> <span style="color:#888">No row for today yet — log something first.</span>';
-        document.getElementById("bk-today-row").innerHTML="";
-      }
-      renderAll();
-      setTimeout(function(){status.innerHTML="";},6000);
+      if (!ok) return;
+      var row = rows.find(function(entry){ return entry.Date === todayKey(); });
+      if (row) showTodayRow(row);
     });
-  }).catch(function(){
-    btn.disabled=false; btn.textContent="Backup Now";
-    status.innerHTML='<span style="color:#f87171">✗ Backup failed. Check connection.</span>';
-  });
+  } catch(err) {
+    status.textContent = "Backup failed. " + err.message;
+  } finally {
+    btn.disabled = false;
+    btn.textContent = "Backup Now";
+  }
 }
 function showTodayRow(r){
   var cal=+r["Calories Eaten"]||0, prot=+r["Protein (g)"]||0, burn=+r["Calories Burned"]||0,
@@ -3845,7 +3863,25 @@ function buildConfig(){
   if(pts){ cfg.ds_custom_plan=store.get("ds_custom_plan")||""; cfg.ds_custom_plan_ts=pts; }
   return cfg;
 }
-function pushConfig(){ if(!SHEETS_URL) return Promise.resolve(); return postPayload({config:buildConfig()}).catch(function(){}); }
+var configSyncRevision = 0, configSyncChain = Promise.resolve();
+function syncConfig(){
+  var revision = configSyncRevision, payload = {config:buildConfig()};
+  var deployment = SHEETS_DEPLOYMENT;
+  var task = configSyncChain.then(function(){
+    if (deployment !== SHEETS_DEPLOYMENT) throw new Error("Sheets connection changed during sync.");
+    return postPayload(payload);
+  }).then(function(){
+    if (revision === configSyncRevision) store.set("ft_config_pending", "");
+  });
+  configSyncChain = task.catch(function(err){ ftCaught(err,"syncConfig"); });
+  return task;
+}
+function pushConfig(){
+  configSyncRevision++;
+  store.set("ft_config_pending", "1");
+  if (sheetsAuthorized()) return syncConfig().catch(function(){});
+  return Promise.resolve();
+}
 function applyConfig(cfg){
   if(!cfg||typeof cfg!=="object") return false;
   // A setting saved as the text "undefined" (from an old build) can't be parsed; drop it.
@@ -3904,16 +3940,15 @@ function applyConfig(cfg){
   return true;
 }
 function pullConfig(apply,cb){
-  if(!SHEETS_URL){ if(cb)cb(false); return; }
-  var done=false; function fin(ok,cfg){ if(done)return; done=true; var applied=false; if(ok&&apply&&cfg) applied=applyConfig(cfg); if(cb)cb(ok,cfg,applied); }
-  var to=setTimeout(function(){fin(false);},8000);
-  fetch(SHEETS_URL+"?config=1&nocache="+Date.now()).then(function(r){return r.json();}).then(function(c){clearTimeout(to);fin(true,c);}).catch(function(){
-    var nm="cfgCb_"+Date.now(); window[nm]=function(c){clearTimeout(to);delete window[nm];fin(true,c);};
-    var s=document.createElement("script"); s.onerror=function(){delete window[nm];fin(false);}; s.src=SHEETS_URL+"?config=1&callback="+nm+"&nocache="+Date.now(); document.head.appendChild(s);
+  sheetsRequest("config").then(function(cfg){
+    if (!cfg || typeof cfg !== "object" || Array.isArray(cfg)) throw new Error("Invalid settings response.");
+    return [true,cfg,!!(apply && applyConfig(cfg))];
+  }).catch(function(err){ ftCaught(err,"pullConfig"); return [false]; }).then(function(result){
+    if (cb) cb.apply(null,result);
   });
 }
 function pullConfigManual(){
-  if(!SHEETS_URL){ toast("Add your Apps Script URL first"); return; }
+  if(!SHEETS_DEPLOYMENT){ toast("Connect Google Sheets in Settings first"); return; }
   toast("Loading settings\u2026");
   pullConfig(true,function(ok,cfg,applied){ toast(ok?(applied?"\u2713 Settings loaded from Sheet":"No saved settings in the Sheet yet"):"Couldn\u2019t reach the Sheet"); });
 }
@@ -4190,51 +4225,24 @@ function medBell(){
 
 initHealthSettings();
 
-// Sheet is source of truth: pull + merge on open, then re-render
-var _bn=document.getElementById("sync-banner");
-if(!SHEETS_URL && _bn){ _bn.textContent="\u26A0 Not connected \u2014 Sheets URL missing. Open the Settings tab to enter your Apps Script URL. (Tap this banner to dismiss.)"; _bn.style.color="#fbbf24"; _bn.style.display="block"; _bn.onclick=function(){ _bn.style.display="none"; }; }
-// v248: startup requests run one after another instead of all at once — a
-// cold Apps Script handling three whole-sheet reads in parallel is what pushed
-// the first sync past the timeout.
-function _ftStartupFollowups(){
-  if(SHEETS_URL && !store.get("ft_name") && !store.get("ft_cal")){ pullConfig(true); }
-  // Already set up: still check the Sheet for a newer imported exercise plan on open,
-  // without re-applying every other setting.
-  else if(SHEETS_URL){ pullConfig(false,function(ok,cfg){ if(ok && cfg && dsApplySyncedPlan(cfg)){ toast("Exercise plan synced from Sheet \u2014 reloading\u2026"); setTimeout(function(){ location.reload(); },900); } }); }
-  setTimeout(fetchOverloadCache,1500);
+// A fresh page starts with local data until Google sign-in completes.
+var _bn = document.getElementById("sync-banner");
+if (_bn) {
+  _bn.textContent = "Using local data. Sign in from Settings to sync with Google Sheets.";
+  _bn.style.display = "block";
+  _bn.onclick = function(){ _bn.style.display = "none"; };
 }
-_lastSheetPull=Date.now();
-fetchSheet(function(rows,ok,why){
-  setTimeout(_ftStartupFollowups,300);
-  if(ok&&rows){ mergeRows(rows); renderAll(); if(_bn){_bn.textContent="✓ Synced with Google Sheets \u00b7 "+APP_BUILD;_bn.style.color="#4ade80"; _bn.onclick=function(){_bn.style.display="none";};} }
-  else {
-    renderAll();
-    if(_bn && SHEETS_URL){
-      _bn.textContent="Offline — using local data \u00b7 "+APP_BUILD+" — tap for details";
-      _bn.style.color="#f87171";
-      _bn.onclick=function(){ alert("Sync failure reason:\n\n"+(why||"unknown")+"\n\nURL: "+SHEETS_URL); };
-    }
-  }
-  // Only auto-hide on success; keep the failure banner up (and tappable) so the reason is readable
-  if(_bn && SHEETS_URL && ok) setTimeout(function(){ _bn.style.display="none"; },2200);
-});
+setTimeout(renderAll, 0);
 
-// ── PERIODIC BACKGROUND SYNC (every 1 minute) ──────────────────────────
 setInterval(function(){
-  if(!SHEETS_URL) return;
-  if((window._ftSyncInFlight||0)>0) return; // don't pile requests onto a slow Apps Script
-  fetchSheet(function(rows,ok){
-    if(ok&&rows){
-      mergeRows(rows); renderAll();
-      // Clear a stale red "Offline" banner once a background sync gets through.
-      if(_bn && _bn.style.display!=="none" && /Offline/.test(_bn.textContent)){
-        _bn.textContent="\u2713 Synced with Google Sheets \u00b7 "+APP_BUILD; _bn.style.color="#4ade80";
-        _bn.onclick=function(){_bn.style.display="none";};
-        setTimeout(function(){ _bn.style.display="none"; },2200);
-      }
-    }
-  });
-}, 60 * 1000);
+  if (sheetsReady && !sheetsAuthorized()) {
+    sheetsReady = false;
+    sheetsConnectionStatus("Google sign-in expired. Sign in again to resume sync.");
+  }
+  if (!sheetsAuthorized() || window._ftSyncInFlight || dailySyncTask) return;
+  if (store.get("ft_daily_pending")) flushPendingSync();
+  else fetchSheet(function(rows,ok){ if(ok){ mergeRows(rows); renderAll(); } });
+}, 60000);
 
 // Recover an in-progress GPS tracking session if the page reloaded mid-walk/ride
 // (backgrounded tab getting killed, screen lock causing a refresh, etc.)
@@ -4820,7 +4828,9 @@ function dsLayoutMigrate559(fromPull){
   var changed=false, base=function(x){ return String(x).split('#')[0]; };
   ['mon','thu','sat'].forEach(function(sk){ var L=DS_LAYOUT[sk]; if(!L||typeof L!=='object') return;
     var all=(L.w||[]).concat(L.m||[],L.c||[]); if(all.some(function(x){return base(x)==='up-reardeltfly';})) return;
-    var m=(L.m||[]).slice(), i=-1; m.forEach(function(x,j){ if(base(x)==='thu-facepull') i=j; });
+    var m=(L.m||[]).slice(), i=-1;
+    var facePull=sk==='sat'?'sat-facepull':'thu-facepull';
+    m.forEach(function(x,j){ if(base(x)===facePull) i=j; });
     if(i<0) return; m.splice(i+1,0,'up-reardeltfly'); L.m=m; changed=true; });
   _dsLayCache={}; if(changed) dsLayoutSave();
   if(fromPull) store.set('ds_lay_mig559','1');
@@ -5198,7 +5208,7 @@ function dsImportPlanFile(input){
     if(err){ toast("Plan not imported: "+err); input.value=""; return; }
     try{ store.set('ds_custom_plan', text); }catch(e){ftCaught(e,'reader.onload');}
     dsApplyCustomPlan(obj);
-    dsPlanStampAndPush(SHEETS_URL ? "Plan imported \u2014 saving to Sheet\u2026" : "Plan imported (no Sheet connected \u2014 this device only) \u2014 reloading\u2026");
+    dsPlanStampAndPush(SHEETS_DEPLOYMENT ? "Plan imported \u2014 saving to Sheet\u2026" : "Plan imported (no Sheet connected \u2014 this device only) \u2014 reloading\u2026");
   };
   reader.onerror=function(){ toast("Couldn't read that file"); };
   reader.readAsText(file);
@@ -5233,10 +5243,10 @@ function dsPlanStampAndPush(msg){
 // Manual, verbose version for the Settings button — iOS has no visible console,
 // so every outcome is reported on screen.
 function dsPullPlanManual(){
-  if(!SHEETS_URL){ dsPlanMsg("No Apps Script URL on this device \u2014 add it under Google Sheets & Security"); return; }
+  if(!SHEETS_DEPLOYMENT){ dsPlanMsg("No API executable deployment ID on this device \u2014 add it under Google Sheets & Security"); return; }
   dsPlanMsg("Checking Sheet for a plan\u2026 ("+APP_BUILD+")");
   pullConfig(false,function(ok,cfg){
-    if(!ok){ dsPlanMsg("Couldn\u2019t reach the Sheet \u2014 check the URL and that Code.gs was redeployed as a New version"); return; }
+    if(!ok){ dsPlanMsg("Couldn\u2019t reach the Sheet \u2014 sign in and confirm the API executable uses the latest version of Code.gs"); return; }
     if(!cfg || cfg.ds_custom_plan_ts==null){ dsPlanMsg("Sheet has no saved plan \u2014 re-import the JSON on the main device (needs the updated Code.gs)"); return; }
     var inTs=parseInt(cfg.ds_custom_plan_ts,10)||0, myTs=parseInt(store.get('ds_custom_plan_ts'),10)||0;
     if(inTs<=myTs){ dsPlanMsg("This device already has the newest plan ("+new Date(myTs).toLocaleString()+")"); return; }
@@ -5784,7 +5794,7 @@ function dsNoteLast(id){
 function dsNoteHtml(id){
   var last=dsNoteLast(id), lh='';
   if(last){ var dt=last.date.slice(5).replace('-','/'); lh='<div class="ds-note-last">Last note ('+dt+'): '+peEsc(last.text)+'</div>'; }
-  return '<div class="ds-note"><input type="text" class="ds-note-in" maxlength="300" placeholder="Note \u2014 e.g. mid-range hold 25 s" value="'+peEsc(dsNoteGet(id))+'" oninput="dsNoteSet(\''+id+'\',this.value)" onclick="event.stopPropagation()">'+lh+'</div>';
+  return '<div class="ds-note"><input type="text" class="ds-note-in" maxlength="300" placeholder="Note \u2014 e.g. mid-range hold 25 s" value="'+peEsc(dsNoteGet(id))+'" oninput="dsNoteSet(\''+attrId(id)+'\',this.value)" onclick="event.stopPropagation()">'+lh+'</div>';
 }
 // ── JOINT / PAIN LOG ─────────────────────────────────────────────────────
 // Kept in local storage rather than the Sheets payload, because the Apps Script
@@ -5922,7 +5932,7 @@ function dsSaveUI(){ try{store.set("ds_ui",JSON.stringify(DS_UI));}catch(e){ftCa
 // without needing its own bespoke sync plumbing. 1.2s coalesces rapid edits (e.g.
 // several quick swaps or pain-log taps) into a single push.
 var _cfgPushTimer=null;
-function dsQueueConfigPush(){ clearTimeout(_cfgPushTimer); _cfgPushTimer=setTimeout(function(){ try{pushConfig();}catch(e){ftCaught(e,'dsQueueConfigPush');} },1200); }
+function dsQueueConfigPush(){ store.set("ft_config_pending","1"); configSyncRevision++; clearTimeout(_cfgPushTimer); _cfgPushTimer=setTimeout(function(){ try{pushConfig();}catch(e){ftCaught(e,'dsQueueConfigPush');} },1200); }
 function dsSaveSwaps(){ try{store.set("ds_swaps",JSON.stringify(DS_SWAPS));}catch(e){ftCaught(e,'dsSaveSwaps');}
   dsQueueConfigPush(); }
 function dsDayState(){ if(!DS_UI[activeDate])DS_UI[activeDate]={}; return DS_UI[activeDate]; }
@@ -6367,7 +6377,7 @@ function peSave(){
   if(noMus.length && !confirm(noMus.length+' exercise'+(noMus.length>1?'s have':' has')+' no muscles set, so '+(noMus.length>1?'they':'it')+' won\u2019t count on the Volume tab:\n\n'+noMus.slice(0,8).join('\n')+(noMus.length>8?'\n\u2026':'')+'\n\nSave anyway?')) return;
   try{ store.set('ds_custom_plan', JSON.stringify(o)); }catch(e){ ftCaught(e,'peSave'); alert('Could not save on this device.'); return; }
   dsPlanEditorClose(true);
-  dsPlanStampAndPush(SHEETS_URL ? 'Plan saved \u2014 syncing to Sheet\u2026' : 'Plan saved on this device \u2014 reloading\u2026');
+  dsPlanStampAndPush(SHEETS_DEPLOYMENT ? 'Plan saved \u2014 syncing to Sheet\u2026' : 'Plan saved on this device \u2014 reloading\u2026');
 }
 
 // ── GYM EXERCISE LIBRARY ────────────────────────────────────────────────
@@ -11075,14 +11085,24 @@ if('serviceWorker' in navigator){
   function today(){var d=new Date();return d.getFullYear()+"-"+pad(d.getMonth()+1)+"-"+pad(d.getDate());}
   function loadDone(){try{return JSON.parse(localStorage.getItem("eg_done")||"{}")||{};}catch(e){ ftCaught(e,'loadDone');return {};}}
   function saveDone(o){try{localStorage.setItem("eg_done",JSON.stringify(o));}catch(e){ftCaught(e,'saveDone');}}
-  function url(){return localStorage.getItem("ft_sheets_url")||"";}
-  var syncTimer=null;
-  function scheduleSync(){ if(!url())return; clearTimeout(syncTimer); syncTimer=setTimeout(pushSync,4000); }
-  function pushSync(){
-    var u=url(); if(!u) return;
-    fetch(u,{method:"POST",mode:"no-cors",headers:{"Content-Type":"application/x-www-form-urlencoded"},
-      body:"data="+encodeURIComponent(JSON.stringify({workouts:loadDone()}))}).catch(function(){});
+  var syncTimer = null, revision = 0, chain = Promise.resolve();
+  function scheduleSync(){
+    revision++;
+    store.set("ft_workouts_pending", "1");
+    clearTimeout(syncTimer);
+    if (sheetsAuthorized()) syncTimer = setTimeout(function(){ window.syncWorkouts().catch(function(){}); },4000);
   }
+  window.syncWorkouts = function(){
+    var sent = revision, workouts = loadDone(), deployment = SHEETS_DEPLOYMENT;
+    var task = chain.then(function(){
+      if (deployment !== SHEETS_DEPLOYMENT) throw new Error("Sheets connection changed during sync.");
+      return postPayload({workouts:workouts});
+    }).then(function(){
+      if (sent === revision) store.set("ft_workouts_pending", "");
+    });
+    chain = task.catch(function(err){ ftCaught(err,"syncWorkouts"); });
+    return task;
+  };
   window.egIsDone=function(exid){ return !!((loadDone()[today()]||{})[exid]); };
   window.egSetDone=function(exid,on){ var d=loadDone(),t=today(); d[t]=d[t]||{}; if(on)d[t][exid]=true; else delete d[t][exid]; if(!Object.keys(d[t]).length)delete d[t]; saveDone(d); scheduleSync(); };
 })();

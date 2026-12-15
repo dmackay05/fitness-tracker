@@ -1,11 +1,11 @@
 // ═══════════════════════════════════════════════════════════════════════════
 // DAVID'S HEALTH SUITE — Google Apps Script
 // Paste into Extensions → Apps Script in your Google Sheet.
-// Deploy as Web App: Execute as "Me", Access "Anyone".
-// No SS_ID needed — automatically uses the sheet this script is attached to.
+// Deploy as an API executable with access set to "Only myself".
+// Run configureFitnessSheet once to select this spreadsheet.
 //
 // FIRST TIME SETUP:
-//   1. Paste this code, Save, Deploy as Web App.
+//   1. Paste this code, save, run configureFitnessSheet, and follow the deployment steps in README.
 //   2. Tap Backup Now in the app.
 //
 // IF YOU HAVE DUPLICATE ROWS from a previous version:
@@ -147,79 +147,49 @@ var FOOD_DETAIL_HEADERS = ["Date","Food","Grams","FDC ID","Calories",
 
 
 
-// ── doGet — returns all daily rows as JSON (supports JSONP for CORS fallback)
-function doGet(e) {
-  var ss       = SpreadsheetApp.getActiveSpreadsheet();
-  var callback = e && e.parameter && e.parameter.callback;
-  var json;
-  if (e && e.parameter && e.parameter.config) {
-    json = JSON.stringify(getConfig_(ss));
-  } else if (e && e.parameter && e.parameter.overload) {
-    json = JSON.stringify(getOverloadRows_(ss));
-  } else {
-    // v13: ?days=N returns only the last N days. Regular syncs only need
-    // recent days; sending the whole history every pull made doGet slow
-    // enough to time out on the phone as the log grew.
-    var days = e && e.parameter && parseInt(e.parameter.days, 10);
-    json = JSON.stringify(getDailyRows(ss, days > 0 ? days : 0));
-  }
-  if (callback) {
-    return ContentService.createTextOutput(callback + "(" + json + ")")
-      .setMimeType(ContentService.MimeType.JAVASCRIPT);
-  }
-  return ContentService.createTextOutput(json)
-    .setMimeType(ContentService.MimeType.JSON);
+// Private Google Apps Script API executable. See README for setup.
+function doGet() {
+  return ContentService.createTextOutput("Fitness Tracker uses its private API executable for Sheets sync.");
 }
 
+function configureFitnessSheet() {
+  var sheet = SpreadsheetApp.getActiveSpreadsheet();
+  if (!sheet) throw new Error("Run this from the script bound to your fitness spreadsheet.");
+  PropertiesService.getScriptProperties().setProperty("FITNESS_SPREADSHEET_ID", sheet.getId());
+}
 
-
-
-// ── doPost — receives full appData blob and writes to sheets
-function doPost(e) {
+function fitnessSync(operation, value) {
+  var id = PropertiesService.getScriptProperties().getProperty("FITNESS_SPREADSHEET_ID");
+  if (!id) throw new Error("Run configureFitnessSheet in the Apps Script editor.");
+  var ss = SpreadsheetApp.openById(id);
+  var lock = LockService.getScriptLock();
+  lock.waitLock(20000);
   try {
-    var raw     = (e && e.parameter && e.parameter.data) || "{}";
-    var payload = JSON.parse(raw);
-    if (!payload || typeof payload !== "object") return okResponse("invalid");
-    var ss = SpreadsheetApp.getActiveSpreadsheet();
-
-
-
-
-    // Config payload (settings sync): { config: {...} }
-    if (payload.config) {
-      saveConfig_(ss, payload.config);
-      return okResponse("config-saved");
+    if (operation === "daily") return getDailyRows(ss, value === 21 ? 21 : 0);
+    if (operation === "config") return getConfig_(ss);
+    if (operation === "overload") return getOverloadRows_(ss);
+    if (operation !== "write" || !value || typeof value !== "object" || Array.isArray(value)) {
+      throw new Error("Invalid sync request.");
     }
 
-
-
-
-    // Rides payload is a separate push: { rides: [...] }
-    if (payload.rides || payload.workouts || payload.overload || payload.labs) {
-      processSupplementalData(ss, payload);
-      logSyncDebug_(ss, "supplemental", payload);
+    SYNC_ERRS_ = [];
+    if (value.config) {
+      saveConfig_(ss, value.config);
+    } else if (value.rides || value.workouts || value.overload || value.labs) {
+      processSupplementalData(ss, value);
     } else {
-      processDailyData(ss, payload);
-      try { writeFoodDetail_(ss, payload); }   // v2: per-food analysis sheet
-      catch (fe) { SYNC_ERRS_.push("food detail: " + (fe && fe.stack || fe)); }
-      logSyncDebug_(ss, "daily", payload);
+      processDailyData(ss, value);
+      try { writeFoodDetail_(ss, value); }
+      catch (err) { SYNC_ERRS_.push("food detail: " + String(err)); }
     }
-    return okResponse("saved");
-  } catch(err) {
-    console.error("doPost failed: " + (err && err.stack || err));
-    try { logSyncDebug_(SpreadsheetApp.getActiveSpreadsheet(), "CRASH", null, "doPost failed: " + (err && err.stack || err)); } catch (e2) {}
-    return ContentService.createTextOutput(
-      JSON.stringify({ status: "error", message: err.toString() }))
-      .setMimeType(ContentService.MimeType.JSON);
+    logSyncDebug_(ss, "api", value);
+    SpreadsheetApp.flush();
+    return {status: SYNC_ERRS_.length ? "partial" : "ok"};
+  } finally {
+    lock.releaseLock();
   }
 }
 
-
-
-
-// ═══════════════════════════════════════════════════════════════════════════
-// PROCESS — Daily health data (food, water, weight, wellness, supplements)
-// ═══════════════════════════════════════════════════════════════════════════
 function processDailyData(ss, data) {
   var sheet   = getOrCreate(ss, SHEET_DAILY,   DAILY_HEADERS);
   ensureHeaders_(sheet, DAILY_HEADERS);  // v2/v3/v8: adds trailing new labels to existing sheets
@@ -842,14 +812,6 @@ function uniqueArr(arr) {
     seen[v] = true;
     return true;
   });
-}
-
-
-
-
-function okResponse(msg) {
-  return ContentService.createTextOutput(JSON.stringify({ status: "ok", msg: msg }))
-    .setMimeType(ContentService.MimeType.JSON);
 }
 
 

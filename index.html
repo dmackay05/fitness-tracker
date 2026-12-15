@@ -13,7 +13,7 @@
 <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,300;0,400;0,600;1,300;1,400&family=DM+Sans:wght@400;500;700;900&family=DM+Mono:wght@400;700&display=swap" rel="stylesheet"/>
 
 
-<link rel="stylesheet" href="styles.css?v=564">
+<link rel="stylesheet" href="styles.css?v=565">
 <script>(function(){try{var t=localStorage.getItem('ft_theme');if(t==='light'||t==='gray'){document.documentElement.className+=' th-pending';document.documentElement.style.background=t==='light'?'#f6f6f8':'#27272b';}}catch(e){}})();</script>
 <style>html.th-pending body{visibility:hidden}</style>
 </head>
@@ -1436,8 +1436,12 @@
       </div>
       <div class="card">
         <div class="card-title">Google Sheets &amp; Security</div>
-        <div class="rlbl" style="margin-top:0">Apps Script URL</div>
-        <input type="text" id="ft-sheets-url" placeholder="https://script.google.com/macros/s/…/exec" style="font-size:11px;margin-bottom:8px" onchange="SHEETS_URL=this.value.trim();store.set('ft_sheets_url',SHEETS_URL);" />
+        <label class="rlbl" for="ft-sheets-deployment">API executable deployment ID</label>
+        <input type="text" id="ft-sheets-deployment" autocomplete="off" spellcheck="false" onchange="saveSheetsConnection()" />
+        <label class="rlbl" for="ft-sheets-client-id">Google OAuth web client ID</label>
+        <input type="text" id="ft-sheets-client-id" autocomplete="off" spellcheck="false" onchange="saveSheetsConnection()" />
+        <button type="button" class="bo bfull" onclick="connectSheets()">Sign in to sync with Google Sheets</button>
+        <div class="bk-status" id="ft-sheets-auth-status" role="status">Sign in with the Google account that deployed the API executable.</div>
         <div style="font-size:10px;color:#888;margin-bottom:8px">Install ID: <span id="ft-install-id" style="font-family:'DM Sans',system-ui,-apple-system,'Segoe UI',sans-serif;user-select:all;-webkit-user-select:all">…</span></div>
         <div id="ft-errlog" style="font-size:10px;color:#888;margin-bottom:8px"></div>
         <div class="rlbl">PIN (optional, 4 digits)</div>
@@ -1511,7 +1515,7 @@
       <div class="card">
         <div class="card-title">🗓️ Exercise Plan (Mon–Sun)</div>
         <div style="font-size:11px;color:#888;font-family:'DM Sans',system-ui,-apple-system,'Segoe UI',sans-serif;margin-bottom:6px" id="ds-plan-status">Using default plan</div>
-        <div data-mu="1" style="font-size:11px;color:#888;font-family:'DM Sans',system-ui,-apple-system,'Segoe UI',sans-serif;margin-bottom:10px">Replace the built-in Mon–Sun workout structure with your own — a different person can run this same app with their own days, exercises, and sets/reps. Upload a JSON file shaped like the built-in plan (ask your developer for the template). Days you don't include keep the default. <b style="color:#6fcf97">Imports save to your Google Sheet</b> — on another device, connect the same Apps Script URL and the plan loads automatically (or tap Load Settings from Sheet).</div>
+        <div data-mu="1" style="font-size:11px;color:#888;font-family:'DM Sans',system-ui,-apple-system,'Segoe UI',sans-serif;margin-bottom:10px">Replace the built-in Mon–Sun workout structure with your own — a different person can run this same app with their own days, exercises, and sets/reps. Upload a JSON file shaped like the built-in plan (ask your developer for the template). Days you don't include keep the default. <b style="color:#6fcf97">Imports save to your Google Sheet</b> — on another device, enter the same API deployment and OAuth client IDs and sign in (or tap Load Settings from Sheet).</div>
         <input type="file" id="ds-plan-file" accept="application/json,.json" style="display:none" onchange="dsImportPlanFile(this)" />
         <button class="bp bfull" onclick="dsPlanEditorOpen()" style="margin-top:0">✎ Edit Plan</button>
         <button data-mu="1" class="bs bfull" onclick="document.getElementById('ds-plan-file').click()" style="margin-top:6px">⬆ Import Plan (JSON)</button>
@@ -1823,11 +1827,12 @@
   </div>
 </div>
 
-<script src="data-figures.js?v=564"></script>
-<script src="data-exercises.js?v=564"></script>
-<script src="data-food.js?v=564"></script>
-<script src="data-yoga.js?v=564"></script>
-<script src="app.js?v=564"></script>
+<script src="data-figures.js?v=565"></script>
+<script src="data-exercises.js?v=565"></script>
+<script src="data-food.js?v=565"></script>
+<script src="data-yoga.js?v=565"></script>
+<script src="https://accounts.google.com/gsi/client" async></script>
+<script src="app.js?v=565"></script>
 <div id="weighin-banner" aria-live="polite"></div>
 </body>
 </html>
