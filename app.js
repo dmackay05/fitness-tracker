@@ -179,7 +179,7 @@ var store = (function() {
 })();
 
 // ── SECRETS — stored in localStorage, entered via Settings UI ───────────
-var APP_BUILD = "v565 — 2026-12-14";
+var APP_BUILD = "v566 — 2026-12-15";
 try{ console.log("Fitness Tracker build:", APP_BUILD); }catch(e){}
 var SHEETS_DEPLOYMENT   = store.get('ft_sheets_deployment')  || "";
 var APP_PIN = (function(){ var p=store.get('ft_pin'); p=(p==null?"":String(p)).trim(); return /^\d{4}$/.test(p)?p:""; })();
@@ -439,7 +439,8 @@ var TREND_METRICS=[
   {key:"hips",    label:"Hips",     unit:"in",  dir:"lower",   color:"#2dd4bf", get:function(d){return _meas(d,"hips");}},
   {key:"thighs",  label:"Thighs",   unit:"in",  dir:"lower",   color:"#34d399", get:function(d){return _meas(d,"thighs");}},
   {key:"neck",    label:"Neck",     unit:"in",  dir:"lower",   color:"#60a5fa", get:function(d){return _meas(d,"neck");}},
-  {key:"biceps",  label:"Biceps",   unit:"in",  dir:"higher",  color:"#c084fc", get:function(d){return _meas(d,"biceps");}},
+  {key:"biceps",  label:"Biceps (relaxed)", unit:"in",  dir:"higher",  color:"#c084fc", get:function(d){return _meas(d,"biceps");}},
+  {key:"bicepsFlexed", label:"Biceps (flexed)", unit:"in",  dir:"higher",  color:"#e879f9", get:function(d){return _meas(d,"bicepsFlexed");}},
   {key:"cal",     label:"Calories", unit:"kcal",dir:"neutral", color:"#6fcf97", goal:function(){return calGoalForKey(todayKey())||0;}, get:function(d){return (d.foods&&d.foods.length)?d.foods.reduce(function(a,x){return a+(+x.cal||0);},0):null;}},
   {key:"protein", label:"Protein",  unit:"g",   dir:"higher",  color:"#fbbf24", goal:function(){return GOALS.protein||0;}, get:function(d){return (d.foods&&d.foods.length)?d.foods.reduce(function(a,x){return a+(+x.protein||0);},0):null;}},
   {key:"fiber",   label:"Fiber",    unit:"g",   dir:"higher",  color:"#4ade80", goal:function(){return GOALS.fiber||0;}, get:function(d){if(!d.foods||!d.foods.length)return null;var s=d.foods.reduce(function(a,x){return a+(+x.fiber||0);},0);return s>0?Math.round(s*10)/10:null;}},
@@ -1081,7 +1082,7 @@ function rowToDay(row){
       } : undefined
     },
     supplements:_parseSuppsFromSheet(row),
-    measurements:{waist:row["Waist (in)"]||"",chest:row["Chest (in)"]||"",hips:row["Hips (in)"]||"",thighs:row["Thighs (in)"]||"",neck:row["Neck (in)"]||"",biceps:row["Biceps (in)"]||""},
+    measurements:{waist:row["Waist (in)"]||"",chest:row["Chest (in)"]||"",hips:row["Hips (in)"]||"",thighs:row["Thighs (in)"]||"",neck:row["Neck (in)"]||"",biceps:row["Biceps (in)"]||"",bicepsFlexed:row["Biceps Flexed (in)"]||""},
     bodyComp:{},
     habits:{}
   };
@@ -2945,7 +2946,7 @@ function renderRhrHistory(){
 // ── LOG: MEASUREMENTS ───────────────────────────────────────────────────
 function logMeasurements(){
   var d=getDay(); d.measurements=d.measurements||{};
-  ["waist","chest","hips","thighs","neck","biceps"].forEach(function(k){
+  ["waist","chest","hips","thighs","neck","biceps","bicepsFlexed"].forEach(function(k){
     var v=document.getElementById("m-"+k).value; if(v!=="") d.measurements[k]=v;
   });
   saveDay(d);
@@ -2955,7 +2956,7 @@ function logMeasurements(){
 }
 function renderMeasurements(){
   var ms=getDay().measurements||{};
-  ["waist","chest","hips","thighs","neck","biceps"].forEach(function(k){ var el=document.getElementById("m-"+k); if(el) el.value=ms[k]||""; });
+  ["waist","chest","hips","thighs","neck","biceps","bicepsFlexed"].forEach(function(k){ var el=document.getElementById("m-"+k); if(el) el.value=ms[k]||""; });
   // recent waist trend
   var keys=Object.keys(appData).filter(function(k){return appData[k].measurements&&appData[k].measurements.waist;}).sort().slice(-5);
   var el=document.getElementById("measurements-history");

@@ -129,13 +129,14 @@ var DAILY_HEADERS = [
   "Habits Completed",  // v6: appended at the end, same reasoning
   "Sodium (mg)",        // v7: appended at the end, same reasoning
   "Supplements",        // v8: appended at the end, same reasoning — see v8 note below
-  "Sat Fat (g)","Cholesterol (mg)"  // v9: appended at the end, same reasoning
+  "Sat Fat (g)","Cholesterol (mg)",  // v9: appended at the end, same reasoning
+  "Biceps Flexed (in)"  // v10: flexed biceps tracked separately from relaxed, appended at the end
 ];
 
 
 
 
-var MEASURE_HEADERS  = ["Date","Waist (in)","Chest (in)","Hips (in)","Thighs (in)","Neck (in)","Biceps (in)"];
+var MEASURE_HEADERS  = ["Date","Waist (in)","Chest (in)","Hips (in)","Thighs (in)","Neck (in)","Biceps (in)","Biceps Flexed (in)"];
 var RIDE_HEADERS     = ["Date","Miles","Duration (min)","Effort","With Daughter","Notes","Avg HR (bpm)"];
 var WORKOUT_HEADERS  = ["Date","Exercises Completed","Exercise Count"];
 var OVERLOAD_HEADERS = ["Row Key","Exercise ID","Exercise","Date","Band / Weight","Reps","Sets","RIR"];
@@ -384,6 +385,7 @@ function processDailyData(ss, data) {
     var cholSum   = realFoods.reduce(function(a, f) { return a + (parseFloat(f.chol)   || 0); }, 0);
     row.push(satFatSum > 0 ? round1_(satFatSum) : "");
     row.push(cholSum   > 0 ? Math.round(cholSum) : "");
+    row.push(meas.bicepsFlexed || "");  // v10
 
 
 
@@ -394,9 +396,9 @@ function processDailyData(ss, data) {
 
 
     // Measurements on separate sheet too
-    if (meas.waist || meas.chest || meas.hips || meas.thighs || meas.neck || meas.biceps) {
+    if (meas.waist || meas.chest || meas.hips || meas.thighs || meas.neck || meas.biceps || meas.bicepsFlexed) {
       upsertRow(msSheet, dateKey,
-        [dateKey, meas.waist||"", meas.chest||"", meas.hips||"", meas.thighs||"", meas.neck||"", meas.biceps||""],
+        [dateKey, meas.waist||"", meas.chest||"", meas.hips||"", meas.thighs||"", meas.neck||"", meas.biceps||"", meas.bicepsFlexed||""],
         msIdx);
     }
   }
@@ -801,7 +803,7 @@ function hasWellnessData(w) {
 
 function hasMeasurementData(m) {
   if (!m) return false;
-  return m.waist || m.chest || m.hips || m.thighs || m.neck || m.biceps;
+  return m.waist || m.chest || m.hips || m.thighs || m.neck || m.biceps || m.bicepsFlexed;
 }
 
 
