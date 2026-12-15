@@ -179,7 +179,7 @@ var store = (function() {
 })();
 
 // ── SECRETS — stored in localStorage, entered via Settings UI ───────────
-var APP_BUILD = "v566 — 2026-12-15";
+var APP_BUILD = "v567 — 2026-12-15";
 try{ console.log("Fitness Tracker build:", APP_BUILD); }catch(e){}
 var SHEETS_DEPLOYMENT   = store.get('ft_sheets_deployment')  || "";
 var APP_PIN = (function(){ var p=store.get('ft_pin'); p=(p==null?"":String(p)).trim(); return /^\d{4}$/.test(p)?p:""; })();
@@ -849,28 +849,68 @@ function saveSheetsConnection(){
   document.getElementById("ft-open-sheet-btn").style.display = deployment ? "block" : "none";
 }
 
-function connectSheets(){
+function sheetsConfigured(){ return !!SHEETS_DEPLOYMENT && !!store.get("ft_sheets_client_id"); }
+
+// v567: banner shown whenever Sheets sync is not signed in. Tap = sign in (or open Settings if not set up).
+function updateSigninBanner(){
+  var b=document.getElementById("sync-banner"); if(!b) return;
+  if(sheetsAuthorized()){ b.style.display="none"; return; }
+  b.textContent = sheetsConfigured()
+    ? "Not signed in to Google Sheets \u2014 tap to sign in. Your workouts are saved on this phone and sync after you sign in."
+    : "Google Sheets sync is not set up. Tap to open Settings.";
+  b.style.display="block";
+}
+function signinBannerTap(){ if(sheetsConfigured()) connectSheets(); else openSettings(); }
+
+// v567: quiet sign-in. Uses Google's no-prompt flow, so there is no account picker when Google already
+// knows you. If the browser blocks it (it can without a tap), the banner stays up for a manual tap.
+var _silentTry=0;
+function sheetsSilentSignIn(){
+  if(!sheetsConfigured() || sheetsAuthorized()) return Promise.resolve(false);
+  if(Date.now()-_silentTry<30000) return Promise.resolve(false);
+  _silentTry=Date.now();
+  return new Promise(function(resolve){
+    var finished=false, fin=function(ok){ if(finished) return; finished=true; resolve(ok); };
+    setTimeout(function(){ fin(false); },10000);
+    connectSheets(true, fin);
+  });
+}
+// Wait briefly for Google's script (loaded async), then try the quiet sign-in.
+function sheetsAutoSignIn(){
+  var tries=0, t=setInterval(function(){
+    tries++;
+    if(window.google && google.accounts && google.accounts.oauth2){ clearInterval(t); sheetsSilentSignIn(); }
+    else if(tries>24){ clearInterval(t); }
+  },250);
+}
+
+function connectSheets(silent, done){
+  var _done=function(ok){ try{ updateSigninBanner(); }catch(e){ftCaught(e,'connectSheets');} if(typeof done==="function") done(ok); };
   saveSheetsConnection();
   var deployment = SHEETS_DEPLOYMENT;
   var clientId = store.get("ft_sheets_client_id") || "";
   if (!/^[\w-]+$/.test(deployment) || !/^[\w-]+\.apps\.googleusercontent\.com$/.test(clientId)) {
     sheetsConnectionStatus("Enter the API executable deployment ID and Google OAuth web client ID.");
-    return;
+    _done(false); return;
   }
   if (!window.google || !google.accounts || !google.accounts.oauth2) {
-    sheetsConnectionStatus("Google sign-in could not load. Check your connection and reload.");
-    return;
+    if (!silent) sheetsConnectionStatus("Google sign-in could not load. Check your connection and reload.");
+    _done(false); return;
   }
   var oauth = google.accounts.oauth2;
   oauth.initTokenClient({
     client_id: clientId,
     scope: sheetsScope,
     include_granted_scopes: false,
-    error_callback: function(){ sheetsConnectionStatus("Google sign-in did not finish. Try again."); },
+    error_callback: function(){
+      if (!silent) sheetsConnectionStatus("Google sign-in did not finish. Try again.");
+      _done(false);
+    },
     callback: async function(response){
-      if (deployment !== SHEETS_DEPLOYMENT || clientId !== store.get("ft_sheets_client_id")) return;
+      if (deployment !== SHEETS_DEPLOYMENT || clientId !== store.get("ft_sheets_client_id")) { _done(false); return; }
       if (response.error || !response.access_token || !oauth.hasGrantedAllScopes(response, sheetsScope)) {
-        sheetsConnectionStatus("Google Sheets permission was not granted.");
+        if (!silent) sheetsConnectionStatus("Google Sheets permission was not granted.");
+        _done(false);
         return;
       }
       sheetsReady = false;
@@ -892,21 +932,32 @@ function connectSheets(){
           }
         }
         if (store.get("ft_workouts_pending")) await syncWorkouts();
-        if (store.get("ft_daily_pending")) await syncDaily();
+        // v567: back up automatically right after every sign-in (not only when something is pending).
+        var backedUp = false;
+        try {
+          await syncDaily();
+          var nowB = new Date();
+          store.set("ft_last_backup", nowB.toISOString());
+          var bkLast = document.getElementById("bk-last"); if (bkLast) bkLast.textContent = "Last backup: " + nowB.toLocaleString();
+          backedUp = true;
+        } catch(be) { ftCaught(be,'connectSheets'); sheetsConnectionStatus("Signed in, but the automatic backup failed: " + be.message); }
         if (planChanged) toast("Plan synced. Reopen the app to use it.");
         if (_bn) _bn.style.display = "none";
         fetchOverloadCache();
         renderAll();
-        sheetsConnectionStatus("Signed in for Google Sheets sync.");
+        if (backedUp) sheetsConnectionStatus("Signed in. Backed up to Google Sheets.");
+        _done(true);
       } catch(err) {
         sheetsConnectionStatus(err.message);
+        _done(false);
       }
     }
-  }).requestAccessToken({prompt:"select_account"});
+  }).requestAccessToken({prompt: silent ? "" : "select_account"});
 }
 
 async function sheetsRequest(operation, value, verifying){
   if ((!verifying && !sheetsAuthorized()) || !sheetsToken || Date.now() >= sheetsTokenExpires) {
+    if (!verifying) { try{ updateSigninBanner(); sheetsSilentSignIn(); }catch(e){ftCaught(e,'sheetsRequest');} } // v567: retry quietly; pending data syncs after sign-in
     throw new Error("Sign in under Settings → Google Sheets & Security.");
   }
   var token = sheetsToken, deployment = SHEETS_DEPLOYMENT;
@@ -4229,10 +4280,13 @@ initHealthSettings();
 // A fresh page starts with local data until Google sign-in completes.
 var _bn = document.getElementById("sync-banner");
 if (_bn) {
-  _bn.textContent = "Using local data. Sign in from Settings to sync with Google Sheets.";
-  _bn.style.display = "block";
-  _bn.onclick = function(){ _bn.style.display = "none"; };
+  _bn.onclick = signinBannerTap;
+  updateSigninBanner();
+  sheetsAutoSignIn();
 }
+document.addEventListener("visibilitychange", function(){
+  if (document.visibilityState === "visible" && !sheetsAuthorized()) { updateSigninBanner(); sheetsSilentSignIn(); }
+});
 setTimeout(renderAll, 0);
 
 setInterval(function(){
@@ -4240,6 +4294,7 @@ setInterval(function(){
     sheetsReady = false;
     sheetsConnectionStatus("Google sign-in expired. Sign in again to resume sync.");
   }
+  if (!sheetsAuthorized()) { updateSigninBanner(); sheetsSilentSignIn(); } // v567
   if (!sheetsAuthorized() || window._ftSyncInFlight || dailySyncTask) return;
   if (store.get("ft_daily_pending")) flushPendingSync();
   else fetchSheet(function(rows,ok){ if(ok){ mergeRows(rows); renderAll(); } });
