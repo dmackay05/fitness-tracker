@@ -711,11 +711,13 @@ function upsertRow(sheet, key, row, index) {
     r.setNumberFormat("@");
     r.setValues([row]);
   } else {
-    sheet.appendRow(row);
-    index[key] = sheet.getLastRow();
-    // Force the whole row to plain text so Sheets never auto-converts
-    // slash-separated values (reps like "10/12", band like "30/40") into dates.
-    sheet.getRange(index[key], 1, 1, row.length).setNumberFormat("@");
+    // Set the new row to plain text BEFORE writing it. appendRow() converts values first, so a
+    // reps string like "8/8/9" became the date 8/8/2009 and the format change came too late.
+    var newRow = sheet.getLastRow() + 1;
+    var nr = sheet.getRange(newRow, 1, 1, row.length);
+    nr.setNumberFormat("@");
+    nr.setValues([row]);
+    index[key] = newRow;
   }
 }
 
