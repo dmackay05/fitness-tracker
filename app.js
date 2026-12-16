@@ -179,7 +179,7 @@ var store = (function() {
 })();
 
 // ── SECRETS — stored in localStorage, entered via Settings UI ───────────
-var APP_BUILD = "v568 — 2026-12-15";
+var APP_BUILD = "v569 — 2026-12-16";
 try{ console.log("Fitness Tracker build:", APP_BUILD); }catch(e){}
 var SHEETS_DEPLOYMENT   = store.get('ft_sheets_deployment')  || "";
 var APP_PIN = (function(){ var p=store.get('ft_pin'); p=(p==null?"":String(p)).trim(); return /^\d{4}$/.test(p)?p:""; })();
@@ -6816,9 +6816,11 @@ function renderGrocery(targetId){
 var RL_CATS=[["breakfast","Breakfast"],["sweet","Sweet Breakfast"],["lunch","Lunch"],["dinner","Dinner"],["snack","Snacks & Treats"],["prep","Make-Ahead & Prep"]];
 // RL_TIPS, RL_DATA live in data-food.js
 var MP_TOPUPS=[{"id":"t1","name":"Almonds","note":"1 oz (28 g)","cal":162,"protein":6,"carbs":6,"fat":14,"fiber":4},{"id":"t2","name":"Peanut butter + celery","note":"1 Tbsp (16 g) PB, 2 celery sticks","cal":107,"protein":5,"carbs":6,"fat":8,"fiber":2},{"id":"t3","name":"Avocado","note":"1/3 avocado (50 g), salt and lemon","cal":80,"protein":1,"carbs":4,"fat":7,"fiber":3},{"id":"t4","name":"Cheese + cucumber","note":"1 oz (28 g) cheese, a cucumber","cal":128,"protein":7,"carbs":4,"fat":9,"fiber":0},{"id":"t5","name":"Berries & cream","note":"1/2 cup berries + 2 Tbsp heavy cream, whipped","cal":145,"protein":1,"carbs":12,"fat":11,"fiber":2}];
-// v506: rotation rebuilt around the cookbook's own recipes (40 of 56 slots), one
-// breakfast-for-dinner every two weeks (never on an egg-breakfast day), and sized for the lean cut.
-var MP_ROTATION=[[["rb3","rl2","s1","rd1"],["rb5","rl11","rn2","d11"],["rs7","w3","m14","rd9"],["rb4","rl5","w11","d5"],["rb6","rl9","s1","rd4"],["rs5","l5","rn2","d13"],["rb2","rl4","m14","rd5"]],[["rb7","l2","m14","rd6"],["rb1","rl1","w11","rd2"],["rs2","rl4","m30","d12"],["b1","rl7","w11","rd7"],["rs4","rl2","s1","d3"],["rs6","m22","m30","d8"],["rb3","rl11","rs3","rd8"]]];
+// v569: 4-week rotation (was 2). Built so no recipe repeats inside a week or on back-to-back days, repeats are spaced at
+// least a week apart (10+ days for dinners), weekend lunches are family-size recipes, breakfast-for-dinner shows up at most
+// once per two weeks and never on an egg-breakfast day, and each day lands near 2,080 kcal / 185+ g protein / 37+ g fiber
+// before trims. Cycle starts Mon 2026-12-21 (MP_ANCHOR).
+var MP_ROTATION=[[["rb3","l2","ns1","d13"],["nb2","l4","rs3","rd8"],["rs4","rl3","rn2","d10"],["rs1","m40","m32","m2"],["b2","rl1","m18","d11"],["rb7","nl1","rn3","rd6"],["rb5","rl4","rn6","d3"]],[["rs6","l1","m29","rd1"],["rs2","nl2","rs3","nd1"],["rs7","m22","rn1","d8"],["rb4","rl3","m30","rd4"],["rb6","rl10","rn2","rd9"],["nb1","rl11","s1","d4"],["rb3","rl4","rn6","w8"]],[["rb5","rl8","m46","d12"],["m36","l3","m31","m27"],["rs5","m41","rs3","rd5"],["rb1","rl5","m15","rd8"],["rs1","m1d","m14","rd7"],["rs6","w3","m16","m26"],["rb4","rl6","rn2","d7"]],[["rb6","rl11","rn1","m8"],["rb2","m1e","m45","m5"],["w9","rl7","w11","m24"],["b1","rl2","rn3","rd2"],["rs7","rl9","w12","nd2"],["m39","l5","s4","m12"],["rs6","rl6","ns2","m9"]]];
 // Dinners that are breakfast-for-dinner; the rotation holds one per two weeks.
 var MP_BFD={d13:1,d6:1};
 // item text -> [rank, cal, protein, carbs, fat, fiber]  (removing the item)
@@ -6932,7 +6934,7 @@ function rlRender(keepFocus){
     '<div style="display:flex;gap:6px;flex-wrap:wrap;margin-bottom:4px">'+chips+'</div></div>'+
     '<div id="rl-body">'+body+'</div>';
 }
-// v457: Food tab — today's meal plan on top, then the 2-week plan, Recipe Library and grocery list.
+// v457: Food tab — today's meal plan on top, then the 4-week plan, Recipe Library and grocery list.
 function renderFoodTab(){
   infoSecInit();
   try{ mpRenderToday(); }catch(e){ftCaught(e,'renderFoodTab');}
@@ -6952,13 +6954,13 @@ function renderMealsTab(){
   try{ rlRender(); }catch(e){ftCaught(e,'renderMealsTab');}
   try{ mpRenderPlan(); }catch(e){ftCaught(e,'renderMealsTab');}
 }
-// ── 2-WEEK FAMILY MEAL PLAN ─────────────────────────────────────────────
-// Rotation anchored to Mon 2026-10-26 = Week 1, Monday. Breakfast and dinner
+// ── 4-WEEK FAMILY MEAL PLAN ─────────────────────────────────────────────
+// Rotation anchored to Mon 2026-12-21 = Week 1, Monday (4-week cycle). Breakfast and dinner
 // are family meals (family batch + picky-plate notes); lunch and snack are
 // David's. Macros are David's portion, computed from per-ingredient USDA-style
 // values. v506: each day is fitted to calGoalForKey() by mpAutoTrims (skips add-ons, keeps protein at goal);
 // on days still under target the Top-ups fill the gap.
-// v454: the 2-week rotation now draws from the merged Recipe Library (cookbook rules).
+// v454: the rotation (now 4 weeks) draws from the merged Recipe Library (cookbook rules).
 // Each library recipe with a David portion (r.me) and a slot is a plannable meal.
 var MP_DATA=(function(){
   var meals=RL_DATA.filter(function(r){return r.me&&r.slot;}).map(function(r){
@@ -6967,7 +6969,7 @@ var MP_DATA=(function(){
   });
   return {meals:meals,topups:MP_TOPUPS,rotation:MP_ROTATION};
 })();
-var MP_ANCHOR = "2026-10-26";
+var MP_ANCHOR = "2026-12-21";
 var MP_SLOTS = ["Breakfast","Lunch","Snack","Dinner"];
 var MP_DOW = ["Monday","Tuesday","Wednesday","Thursday","Friday","Saturday","Sunday"];
 var MP_BY = {}; MP_DATA.meals.forEach(function(m){ MP_BY[m.id]=m; });
@@ -6975,11 +6977,11 @@ var MP_BY = {}; MP_DATA.meals.forEach(function(m){ MP_BY[m.id]=m; });
 Object.keys(MP_MERGED).forEach(function(o){ if(MP_BY[MP_MERGED[o]]) MP_BY[o]=MP_BY[MP_MERGED[o]]; });
 var mpViewWeek = null, mpViewDay = null;
 function mpParse(k){ var p=k.split("-"); return new Date(+p[0],+p[1]-1,+p[2]); }
-function mpWeekOff(){ return parseInt(store.get("ft_mp_weekoff"))===1?1:0; }
+function mpWeekOff(){ var n=parseInt(store.get("ft_mp_weekoff4")); return (n>=0&&n<4)?n:0; }
 function mpPos(dateKey){
   var days=Math.round((mpParse(dateKey)-mpParse(MP_ANCHOR))/86400000);
   var dow=((days%7)+7)%7, wk=Math.floor(days/7);
-  return {week:((((wk+mpWeekOff())%2)+2)%2), day:dow};
+  return {week:((((wk+mpWeekOff())%4)+4)%4), day:dow};
 }
 function mpSwaps(){ try{ return JSON.parse(store.get("ft_mp_swaps")||"{}")||{}; }catch(e){ ftCaught(e,'mpSwaps'); return {}; } }
 function mpMealsAt(week,day,dateKey){
@@ -7113,7 +7115,7 @@ function mpRenderTomorrow(){
     (din?'<div style="font-size:12px;color:#9a9d8c;margin-top:8px">Dinner tomorrow: <b style="color:#d8d8d0">'+din.meal.name+'</b> — thaw or marinate tonight if needed.</div>':'');
 }
 function mpSetView(w,d){ if(w!=null) mpViewWeek=w; if(d!=null) mpViewDay=d; mpRenderPlan(); }
-function mpToggleWeekOff(){ try{ store.set("ft_mp_weekoff", mpWeekOff()?"0":"1"); }catch(e){ftCaught(e,'mpToggleWeekOff');} mpViewWeek=null; renderAll(); mpRenderPlan(); }
+function mpToggleWeekOff(){ try{ store.set("ft_mp_weekoff4", String((mpWeekOff()+1)%4)); }catch(e){ftCaught(e,'mpToggleWeekOff');} mpViewWeek=null; renderAll(); mpRenderPlan(); }
 function mpAddGroceries(w){
   var c=grCustom(), base={}; GROCERY_LIST.forEach(function(g){ g.items.forEach(function(n){ base[n.replace(/&amp;/g,"&").toLowerCase()]=1; }); });
   var added=0;
@@ -7168,11 +7170,11 @@ function mpRenderPlan(){
   if(mpViewDay==null) mpViewDay=now.day;
   var w=mpViewWeek, d=mpViewDay, list=mpMealsAt(w,d,null), vKey=null;
   // v506: the next date that lands on this rotation day sets the calorie target for trims.
-  for(var i=0;i<14&&!vKey;i++){ var dd=mpParse(todayKey()); dd.setDate(dd.getDate()+i); var kk=localDateKey(dd), pp=mpPos(kk); if(pp.week===w&&pp.day===d) vKey=kk; }
+  for(var i=0;i<28&&!vKey;i++){ var dd=mpParse(todayKey()); dd.setDate(dd.getDate()+i); var kk=localDateKey(dd), pp=mpPos(kk); if(pp.week===w&&pp.day===d) vKey=kk; }
   var vGoal=vKey?calGoalForKey(vKey):0, trims=vGoal?mpTrimsFor(list,vGoal,null):{};
   var s=mpSum(list.map(function(x){ return {meal:mpTrimmedMeal(x.meal,x.slot,trims)}; }));
   function chip(lbl,on,fn){ return '<span class="tag" style="cursor:pointer;background:'+(on?"#4ade8022":"#88888816")+';color:'+(on?"#4ade80":"#aaa")+';border:1px solid '+(on?"#4ade8055":"#88888830")+'" onclick="'+fn+'">'+lbl+'</span>'; }
-  var wk=[0,1].map(function(i){ return chip("Week "+(i+1)+(i===now.week?" · now":""),i===w,"mpSetView("+i+",null)"); }).join(" ");
+  var wk=[0,1,2,3].map(function(i){ return chip("Week "+(i+1)+(i===now.week?" · now":""),i===w,"mpSetView("+i+",null)"); }).join(" ");
   var dy=MP_DOW.map(function(n,i){ return chip(n.slice(0,3)+(w===now.week&&i===now.day?" •":""),i===d,"mpSetView(null,"+i+")"); }).join(" ");
   var cards=list.map(function(x){ var m=x.meal, am=mpTrimmedMeal(m,x.slot,trims);
     return '<div class="card" style="margin-top:10px">'+
@@ -7185,14 +7187,14 @@ function mpRenderPlan(){
       mpRecipeBlock(m.id,d>=5)+
     '</div>'; }).join("");
   el.innerHTML='<div class="card">'+
-      '<div style="font-size:11px;color:#888;font-family:\'DM Sans\',system-ui,-apple-system,\'Segoe UI\',sans-serif;margin-bottom:10px">Two-week rotation from the Recipe Library. Breakfast and dinner feed the family; weekday lunch is for you and Adri, weekend lunch for the whole family; snacks are yours. Numbers are your portion. Log meals from the Log tab.</div>'+
+      '<div style="font-size:11px;color:#888;font-family:\'DM Sans\',system-ui,-apple-system,\'Segoe UI\',sans-serif;margin-bottom:10px">Four-week rotation from the Recipe Library. Breakfast and dinner feed the family; weekday lunch is for you and Adri, weekend lunch for the whole family; snacks are yours. Numbers are your portion. Log meals from the Log tab.</div>'+
       '<div style="display:flex;gap:6px;flex-wrap:wrap;margin-bottom:8px">'+wk+'</div>'+
       '<div style="display:flex;gap:6px;flex-wrap:wrap">'+dy+'</div>'+
       '<div style="font-size:12px;color:#9a9d8c;margin-top:10px">Day total: '+mpStatLine(s,vGoal)+'</div>'+
       '<div style="font-size:11px;color:#888;line-height:1.5;margin-top:6px">Every meal follows the cookbook: protein first, half the plate non-starchy vegetables, starch small or optional, no added sugar. Most meals are the cookbook\'s own recipes, with one breakfast-for-dinner every two weeks. Each day is fitted to your calorie target by skipping add-ons (nuts, avocado, small starch, extra sides) while keeping protein at goal; crossed-out items are skipped. On Today\'s Meal Plan, tap an add-on to skip it or add it back. Weigh portions against the gram amounts.</div>'+
       '<div style="display:flex;gap:8px;flex-wrap:wrap;margin-top:10px">'+
         '<button class="bs" id="mp-gr-btn" onclick="mpAddGroceries('+w+')">Add Week '+(w+1)+' to grocery list</button>'+
-        '<button class="bs" onclick="mpToggleWeekOff()">Swap which week is current</button>'+
+        '<button class="bs" onclick="mpToggleWeekOff()">Shift which week is current</button>'+
       '</div>'+
       '<div style="font-size:11px;color:#888;line-height:1.5;margin-top:8px">Sunday prep: batch-cook 2–3 lb chicken and a pot of brown rice for weekday lunches.</div>'+
     '</div>'+cards;

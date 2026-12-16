@@ -12,7 +12,7 @@
 // (Any byte change to this file triggers the update cycle on next launch.)
 // ═══════════════════════════════════════════════════════════════════════
 
-var CACHE_VERSION = "v568";
+var CACHE_VERSION = "v569";
 
 self.addEventListener("install", function (e) {
   self.skipWaiting();
