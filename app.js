@@ -179,7 +179,7 @@ var store = (function() {
 })();
 
 // ── SECRETS — stored in localStorage, entered via Settings UI ───────────
-var APP_BUILD = "v567 — 2026-12-15";
+var APP_BUILD = "v568 — 2026-12-15";
 try{ console.log("Fitness Tracker build:", APP_BUILD); }catch(e){}
 var SHEETS_DEPLOYMENT   = store.get('ft_sheets_deployment')  || "";
 var APP_PIN = (function(){ var p=store.get('ft_pin'); p=(p==null?"":String(p)).trim(); return /^\d{4}$/.test(p)?p:""; })();
@@ -884,8 +884,10 @@ function sheetsAutoSignIn(){
   },250);
 }
 
+var _connectVerifying=false;
 function connectSheets(silent, done){
-  var _done=function(ok){ try{ updateSigninBanner(); }catch(e){ftCaught(e,'connectSheets');} if(typeof done==="function") done(ok); };
+  var _done=function(ok){ _connectVerifying=false; try{ updateSigninBanner(); }catch(e){ftCaught(e,'connectSheets');} if(typeof done==="function") done(ok); };
+  if (_connectVerifying) { if(typeof done==="function") done(false); return; } // v568: a sign-in check is already running
   saveSheetsConnection();
   var deployment = SHEETS_DEPLOYMENT;
   var clientId = store.get("ft_sheets_client_id") || "";
@@ -913,6 +915,8 @@ function connectSheets(silent, done){
         _done(false);
         return;
       }
+      if (_connectVerifying) { if(typeof done==="function") done(false); return; } // v568: second token arrived mid-check; keep the first
+      _connectVerifying = true;
       sheetsReady = false;
       sheetsToken = response.access_token;
       sheetsTokenExpires = Date.now() + (Number(response.expires_in) - 30) * 1000;
@@ -967,7 +971,8 @@ async function sheetsRequest(operation, value, verifying){
     body:JSON.stringify({function:"fitnessSync", parameters:[operation, value == null ? null : value]})
   });
   var rpc = await res.json();
-  if (deployment !== SHEETS_DEPLOYMENT || token !== sheetsToken) throw new Error("Sheets connection changed during sync.");
+  // v568: a refreshed token is fine; only a changed deployment or a cleared sign-in invalidates this response.
+  if (deployment !== SHEETS_DEPLOYMENT || !sheetsToken) throw new Error("Sheets connection changed during sync.");
   if (res.status === 401) {
     sheetsReady = false;
     sheetsConnectionStatus("Google sign-in expired. Sign in again to resume sync.");
