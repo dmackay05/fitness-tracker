@@ -179,7 +179,7 @@ var store = (function() {
 })();
 
 // ── SECRETS — stored in localStorage, entered via Settings UI ───────────
-var APP_BUILD = "v571 — 2026-12-20";
+var APP_BUILD = "v572 — 2026-12-20";
 try{ console.log("Fitness Tracker build:", APP_BUILD); }catch(e){}
 var SHEETS_DEPLOYMENT   = store.get('ft_sheets_deployment')  || "";
 var APP_PIN = (function(){ var p=store.get('ft_pin'); p=(p==null?"":String(p)).trim(); return /^\d{4}$/.test(p)?p:""; })();
@@ -4256,7 +4256,7 @@ var AR_STATE={ecc:false,days:{}}; try{ var _arS=JSON.parse(store.get('ds_armreha
 var AR_OPEN=false, AR_RUN=null;
 var AR_EX=[
   {n:'Prone External Rotation',sets:3,s:20,rest:30,c:'Face down, forehead on your other hand (or a rolled towel). Right elbow at 90° in line with the shoulder. Pull the shoulder blade back and down toward your back pocket, then lift the fist while driving the elbow into the floor. Hold. No weight.'},
-  {n:'Incline Biceps Isometric',sets:3,s:30,rest:45,c:'Lean back on the stool or ball so the right arm hangs slightly behind your torso. Light load: a band under your seat, or the 10 lb dumbbell for this one. Elbow bent 90° with the wrist level with the elbow; squeeze and drive the wrist toward the shoulder. Hold completely still.'},
+  {n:'Bayesian Biceps Isometric',sets:3,s:30,rest:45,c:'Same setup as your Bayesian curl: face away from the low door anchor, band taut, right upper arm slightly behind your torso. Light tension. Raise the hand until the wrist is level with the elbow (about 90°), squeeze toward the shoulder and hold completely still.'},
   {n:'Standing Biceps Eccentric',ecc:true,sets:3,s:35,rest:60,c:'Moderate load, abs and glutes tight. Curl up with the left hand helping, let go, and lower with the right arm over 3–5 s all the way into a stretch. About 5 slow lowers per set.'}
 ];
 function arSteps(){
@@ -7949,12 +7949,13 @@ DS_SETUPPICS['Rehab \u2014 Prone External Rotation']=function(){
     dsMk(st,{title:'Start (fist on floor)',arrow:true,arrowLabel:'Lift',work:[[[84,218],[84,218],[52,224]]],hand:[52,225],elbow:[84,218],labels:[[70,190,'Elbow stays down']]}),
     dsMk(st,{title:'Hold (fist lifted)',work:[[[84,218],[84,218],[56,188]]],hand:[56,186],bw:4,elbow:[84,218],labels:[[70,170,'Press elbow into floor']]}),
     ['Elbow at 90° in line with the shoulder, blade back and down','Lift the fist, hold, lower slowly · no weight']); };
-DS_SETUPPICS['Rehab \u2014 Incline Biceps Isometric']=function(){
-  var st={head:[78,72],torso:[[88,86],[126,160]],legs:[[126,160],[160,168],[164,246],[180,246]],lines:[[62,96,112,176],[112,176,146,178],[118,178,118,252]],tags:[[8,268,'Seat leans back']]};
+DS_SETUPPICS['Rehab \u2014 Bayesian Biceps Isometric']=function(){
+  var st={head:[95,60],torso:[[95,76],[95,146]],legs:[[95,146],[98,200],[95,246],[112,246]],
+    props:[{t:'rect',x:2,y:150,w:8,h:102,rx:2}],anchor:[12,246],elbow:[78,140],tags:[[8,268,'Low door anchor']]};
   return dsPic2(
-    dsMk(st,{title:'Start (arm hangs)',arrow:true,arrowLabel:'Lift',work:[[[96,98],[100,150],[102,196]]],hand:[102,198],elbow:[100,150],circles:[[102,206,7]]}),
-    dsMk(st,{title:'Hold (still)',work:[[[96,98],[100,150],[140,150]]],hand:[140,150],bw:4,elbow:[100,150],circles:[[146,150,7]],labels:[[96,186,'Wrist level'],[96,200,'with elbow']]}),
-    ['Light load, right arm only, relax head and neck','Hold 30 s, squeeze, don\u2019t move · then lower slowly']); };
+    dsMk(st,{title:'Start (arm behind, stretched)',arrow:true,arrowLabel:'Lift',work:[[[95,86],[78,140],[60,186]]],hand:[60,188],band:[[12,248],[60,192]],labels:[[8,126,'Elbow'],[8,140,'stays back']]}),
+    dsMk(st,{title:'Hold (wrist level)',work:[[[95,86],[78,140],[118,140]]],hand:[118,140],band:[[12,248],[118,142]],bw:4,labels:[[8,126,'Elbow'],[8,140,'stays back'],[130,118,'Squeeze']]}),
+    ['Face away from the door, band taut, upper arm stays back','Hold 30 s, squeeze, don\u2019t move \u00b7 then lower slowly']); };
 DS_SETUPPICS['Rehab \u2014 Standing Biceps Eccentric']=function(){
   var st={head:[95,60],torso:[[95,76],[95,146]],legs:[[95,146],[98,200],[95,246],[112,246]],tags:[[8,268,'Abs and glutes tight']]};
   return dsPic2(
