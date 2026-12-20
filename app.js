@@ -179,7 +179,7 @@ var store = (function() {
 })();
 
 // ── SECRETS — stored in localStorage, entered via Settings UI ───────────
-var APP_BUILD = "v569 — 2026-12-16";
+var APP_BUILD = "v570 — 2026-12-20";
 try{ console.log("Fitness Tracker build:", APP_BUILD); }catch(e){}
 var SHEETS_DEPLOYMENT   = store.get('ft_sheets_deployment')  || "";
 var APP_PIN = (function(){ var p=store.get('ft_pin'); p=(p==null?"":String(p)).trim(); return /^\d{4}$/.test(p)?p:""; })();
@@ -4244,6 +4244,84 @@ function dsBackResetCardHtml(){
   else if(DS_BR_OPEN){
     h+='<div style="margin-top:10px">'+DS_BACKRESET.map(function(p){ return '<div style="padding:7px 0;border-top:1px solid #ffffff10"><div style="display:flex;justify-content:space-between;font-size:13px"><b>'+p.n+'</b><span style="color:#888;font-family:\'DM Sans\',system-ui,-apple-system,\'Segoe UI\',sans-serif">'+p.s+'s</span></div><div style="font-size:11px;color:#999;line-height:1.5;margin-top:2px">'+p.c+'</div></div>'; }).join('')
       +'<button class="bs" style="width:100%;margin-top:8px" onclick="dsBrToggleDone()">'+(ok?'Mark not done':'Mark done (did it without the timer)')+'</button></div>';
+  }
+  return h+'</div>';
+}
+// v570 (Dec 20 2026): Right Arm Tendon Rehab — guided add-on for the right biceps tendon
+// (3-step loading plan: protect, calm, rebuild). Like Daily Back Reset it sits below the
+// session on the Today tab and no session swap replaces it. Device-local (store 'ds_armrehab'):
+// {ecc:bool, days:{date:{done,pain,secs}}}. Eccentrics are off until the holds feel calm.
+var AR_PAUSE=5;
+var AR_STATE={ecc:false,days:{}}; try{ var _arS=JSON.parse(store.get('ds_armrehab')||'null'); if(_arS&&typeof _arS==='object'){ AR_STATE.ecc=!!_arS.ecc; AR_STATE.days=_arS.days&&typeof _arS.days==='object'?_arS.days:{}; } }catch(e){ ftCaught(e,'startup'); }
+var AR_OPEN=false, AR_RUN=null;
+var AR_EX=[
+  {n:'Prone External Rotation',sets:3,s:20,rest:30,c:'Face down, forehead on your other hand (or a rolled towel). Right elbow at 90° in line with the shoulder. Pull the shoulder blade back and down toward your back pocket, then lift the fist while driving the elbow into the floor. Hold. No weight.'},
+  {n:'Incline Biceps Isometric',sets:3,s:30,rest:45,c:'Lean back on the stool or ball so the right arm hangs slightly behind your torso. Light load: a band under your seat, or the 10 lb dumbbell for this one. Wrist stacked over the elbow, squeeze and drive the wrist toward the shoulder. Hold completely still.'},
+  {n:'Standing Biceps Eccentric',ecc:true,sets:3,s:35,rest:60,c:'Moderate load, abs and glutes tight. Curl up with the left hand helping, let go, and lower with the right arm over 3–5 s all the way into a stretch. About 5 slow lowers per set.'}
+];
+function arSteps(){
+  var out=[], ex=AR_EX.filter(function(e){ return !e.ecc||AR_STATE.ecc; });
+  ex.forEach(function(e,ei){ for(var k=1;k<=e.sets;k++){
+    out.push({n:e.n+' \u2014 set '+k+'/'+e.sets,s:e.s,c:e.c,kind:'work'});
+    if(!(ei===ex.length-1&&k===e.sets)) out.push({n:'Rest',s:e.rest,c:'Shake the arm out and breathe.',kind:'rest'});
+  } });
+  return out;
+}
+function arSave(){ try{ dsTrimDateKeys(AR_STATE.days,120); }catch(e){ftCaught(e,'arSave');} try{ store.set('ds_armrehab',JSON.stringify(AR_STATE)); }catch(e){ftCaught(e,'arSave');} }
+function arDay(){ return AR_STATE.days[activeDate]||{}; }
+function arMins(){ return Math.round(arSteps().reduce(function(a,p){return a+p.s+(p.kind==='work'?AR_PAUSE:0);},0)/60); }
+function arToggleOpen(){ AR_OPEN=!AR_OPEN; dsRender(); }
+function arToggleEcc(){ AR_STATE.ecc=!AR_STATE.ecc; arSave(); dsRender(); }
+function arToggleDone(){ var d=AR_STATE.days[activeDate]||(AR_STATE.days[activeDate]={}); d.done=!d.done; arSave(); dsRender(); }
+function arSetPain(n){ var d=AR_STATE.days[activeDate]||(AR_STATE.days[activeDate]={}); d.pain=(d.pain===n?null:n); arSave(); dsRender(); }
+function arBegin(i){ var st=AR_RUN.steps[i]; AR_RUN.i=i; if(st.kind==='work'){ AR_RUN.gap=true; AR_RUN.left=AR_PAUSE; } else { AR_RUN.gap=false; AR_RUN.left=st.s; } }
+function arStart(){ arStop(true); dsBrBeep(660,150); AR_RUN={steps:arSteps(),t0:Date.now(),i:0,gap:true,left:AR_PAUSE}; arBegin(0); AR_OPEN=true; AR_RUN.t=setInterval(arTick,1000); try{ medWakeOn(); }catch(e){ftCaught(e,'arStart');} dsRender(); }
+function arStop(silent){ if(AR_RUN&&AR_RUN.t) clearInterval(AR_RUN.t); AR_RUN=null; try{ medWakeOff(); }catch(e){ftCaught(e,'arStop');} if(!silent) dsRender(); }
+function arSkip(){ if(!AR_RUN) return; AR_RUN.left=1; arTick(); }
+function arTick(){
+  if(!AR_RUN) return;
+  AR_RUN.left--;
+  var st=AR_RUN.steps[AR_RUN.i];
+  if(AR_RUN.left>0&&AR_RUN.left<=3) dsBrBeep(AR_RUN.gap?660:520,120);
+  if(AR_RUN.left<=0){
+    if(AR_RUN.gap){ AR_RUN.gap=false; AR_RUN.left=st.s; dsBrBeep(880,400); }
+    else {
+      try{ if(navigator.vibrate) navigator.vibrate(200); }catch(e){}
+      if(AR_RUN.i+1>=AR_RUN.steps.length){
+        dsBrBeep(784,250); setTimeout(function(){dsBrBeep(1047,500);},280);
+        var secs=Math.round((Date.now()-AR_RUN.t0)/1000); arStop(true);
+        var d=AR_STATE.days[activeDate]||(AR_STATE.days[activeDate]={}); d.done=true; d.secs=secs; arSave(); dsRender(); return;
+      }
+      arBegin(AR_RUN.i+1); dsBrBeep(440,300);
+    }
+  }
+  arPaint();
+}
+function arPaint(){ var el=document.getElementById('ds-ar-run'); if(!el||!AR_RUN) return;
+  var p=AR_RUN.steps[AR_RUN.i], nx=AR_RUN.steps[AR_RUN.i+1], gp=AR_RUN.gap, rs=p.kind==='rest';
+  el.innerHTML='<div style="font-size:11px;color:#888">'+(gp?'GET INTO POSITION \u00b7 ':'')+(AR_RUN.i+1)+' / '+AR_RUN.steps.length+'</div>'
+    +'<div style="font-weight:700;font-size:16px;margin-top:4px">'+p.n+'</div>'
+    +'<div style="font-size:34px;font-weight:700;color:'+(gp||rs?'#7dd3fc':'#f87171')+';margin:6px 0">'+AR_RUN.left+'s</div>'
+    +'<div style="font-size:12px;color:#aaa;line-height:1.5">'+p.c+'</div>'
+    +((nx&&!gp)?'<div style="font-size:11px;color:#777;margin-top:8px">Next: '+nx.n+'</div>':'')
+    +'<div style="display:flex;gap:8px;margin-top:10px"><button class="bs" style="flex:1" onclick="arSkip()">Next \u203a</button><button class="bs" style="flex:1" onclick="arStop()">Stop</button></div>';
+}
+function dsArmRehabCardHtml(){
+  if(!ftIsOwner()) return '';
+  var dd=arDay(), ok=!!dd.done;
+  var h='<div style="margin:0 0 14px;padding:14px;border-radius:12px;border:1px solid '+(ok?'#6fcf9755':'#f8717144')+';background:'+(ok?'#6fcf9711':'#f8717111')+'">'
+    +'<div style="display:flex;justify-content:space-between;align-items:center;gap:10px">'
+    +'<div style="min-width:0;cursor:pointer" onclick="arToggleOpen()"><div style="font-weight:700;font-size:14px">'+(ok?'\u2713 ':'')+'\ud83e\uddb5 Right Arm Tendon Rehab</div>'
+    +'<div style="font-size:11px;color:#888;margin-top:3px">~'+arMins()+' min \u00b7 protect, calm'+(AR_STATE.ecc?', rebuild':'')+' \u00b7 3\u20134\u00d7/week '+(AR_OPEN?'\u25be':'\u25b8')+'</div></div>'
+    +'<button class="bp" style="padding:10px 14px;font-size:12px;white-space:nowrap" onclick="arStart()">'+(ok?'Again':'\u25b7 Start')+'</button></div>';
+  if(AR_RUN) h+='<div id="ds-ar-run" style="margin-top:12px;padding-top:12px;border-top:1px solid #ffffff14"></div>';
+  else if(AR_OPEN){
+    h+='<div style="margin-top:10px">'+AR_EX.map(function(e){ var off=e.ecc&&!AR_STATE.ecc; return '<div style="padding:7px 0;border-top:1px solid #ffffff10'+(off?';opacity:.45':'')+'"><div style="display:flex;justify-content:space-between;font-size:13px"><b>'+e.n+'</b><span style="color:#888">'+e.sets+'\u00d7'+(e.ecc?'5 slow':e.s+'s')+(off?' \u00b7 off':'')+'</span></div><div style="font-size:12px;color:#aaa;line-height:1.5;margin-top:3px">'+e.c+'</div></div>'; }).join('')+'</div>'
+      +'<button class="bs" style="width:100%;margin-top:8px" onclick="arToggleEcc()">'+(AR_STATE.ecc?'Eccentrics ON \u2014 tap to turn off':'Add the eccentrics once the holds feel calm (tap to turn on)')+'</button>'
+      +'<div style="margin-top:12px;font-size:11px;color:#888">Pain after (0\u201310)</div>'
+      +'<div style="display:flex;gap:4px;margin-top:6px">'+[0,1,2,3,4,5,6,7,8,9,10].map(function(n){ var on=dd.pain===n; return '<button class="bs" style="flex:1;padding:8px 0;font-size:12px;'+(on?'background:#f8717133;border-color:#f87171;color:#f87171;':'')+'" onclick="arSetPain('+n+')">'+n+'</button>'; }).join('')+'</div>'
+      +'<div style="font-size:11px;color:#888;line-height:1.5;margin-top:8px">'+(dd.pain>=5?'That\u2019s too high. Cut the load or sets next time, and keep your normal right-arm curls paused.':'Stay at 3/10 or lower during the work and settled by the next morning. If it\u2019s worse the next day, drop the load, reps or sets. See a PT for sudden weakness, a pop or bulge, night pain, or no improvement in 3\u20134 weeks.')+'</div>'
+      +'<button class="bs" style="width:100%;margin-top:8px" onclick="arToggleDone()">'+(ok?'Mark not done':'Mark done (did it without the timer)')+'</button>';
   }
   return h+'</div>';
 }
@@ -9601,6 +9679,7 @@ function dsRender(){
     }
     html+=dsMeditateCardHtml();
     html+=dsBackResetCardHtml();
+    html+=dsArmRehabCardHtml();
     var _customMoves=dsCustomMoves(sk);
     if(_customMoves.length){
       html+=dsRenderSection('Custom Set',_customMoves.length+' move'+(_customMoves.length===1?'':'s')+' \u00b7 '+DS_DAYLABEL[sk],'#fbbf24',_customMoves,'Your own picks for '+DS_DAYLABEL[sk]+'. <span style="text-decoration:underline;cursor:pointer" onclick="dsCustomOpen()">Edit set</span>');
