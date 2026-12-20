@@ -179,7 +179,7 @@ var store = (function() {
 })();
 
 // ── SECRETS — stored in localStorage, entered via Settings UI ───────────
-var APP_BUILD = "v570 — 2026-12-20";
+var APP_BUILD = "v571 — 2026-12-20";
 try{ console.log("Fitness Tracker build:", APP_BUILD); }catch(e){}
 var SHEETS_DEPLOYMENT   = store.get('ft_sheets_deployment')  || "";
 var APP_PIN = (function(){ var p=store.get('ft_pin'); p=(p==null?"":String(p)).trim(); return /^\d{4}$/.test(p)?p:""; })();
@@ -4228,7 +4228,7 @@ function dsBrPaint(){ var el=document.getElementById('ds-br-run'); if(!el||!DS_B
   el.innerHTML='<div style="font-size:11px;color:#888;font-family:\'DM Sans\',system-ui,-apple-system,\'Segoe UI\',sans-serif">'+(gp?'GET INTO POSITION \u00b7 ':'')+(DS_BR_RUN.i+1)+' / '+DS_BACKRESET.length+'</div>'
     +'<div style="font-weight:700;font-size:16px;margin-top:4px">'+p.n+'</div>'
     +'<div style="font-size:34px;font-weight:700;color:'+(gp?'#7dd3fc':'#c9a96e')+';margin:6px 0;font-family:\'DM Sans\',system-ui,-apple-system,\'Segoe UI\',sans-serif">'+DS_BR_RUN.left+'s</div>'
-    +'<div style="font-size:12px;color:#aaa;line-height:1.5">'+p.c+'</div>'
+    +'<div style="font-size:12px;color:#aaa;line-height:1.5">'+p.c+'</div>'+(p.kind==='work'?arFig(p.ex):'')
     +((nx&&!gp)?'<div style="font-size:11px;color:#777;margin-top:8px">Next: '+nx.n+'</div>':'')
     +'<div style="display:flex;gap:8px;margin-top:10px"><button class="bs" style="flex:1" onclick="dsBrSkip()">Next ›</button><button class="bs" style="flex:1" onclick="dsBrStop()">Stop</button></div>';
 }
@@ -4256,13 +4256,13 @@ var AR_STATE={ecc:false,days:{}}; try{ var _arS=JSON.parse(store.get('ds_armreha
 var AR_OPEN=false, AR_RUN=null;
 var AR_EX=[
   {n:'Prone External Rotation',sets:3,s:20,rest:30,c:'Face down, forehead on your other hand (or a rolled towel). Right elbow at 90° in line with the shoulder. Pull the shoulder blade back and down toward your back pocket, then lift the fist while driving the elbow into the floor. Hold. No weight.'},
-  {n:'Incline Biceps Isometric',sets:3,s:30,rest:45,c:'Lean back on the stool or ball so the right arm hangs slightly behind your torso. Light load: a band under your seat, or the 10 lb dumbbell for this one. Wrist stacked over the elbow, squeeze and drive the wrist toward the shoulder. Hold completely still.'},
+  {n:'Incline Biceps Isometric',sets:3,s:30,rest:45,c:'Lean back on the stool or ball so the right arm hangs slightly behind your torso. Light load: a band under your seat, or the 10 lb dumbbell for this one. Elbow bent 90° with the wrist level with the elbow; squeeze and drive the wrist toward the shoulder. Hold completely still.'},
   {n:'Standing Biceps Eccentric',ecc:true,sets:3,s:35,rest:60,c:'Moderate load, abs and glutes tight. Curl up with the left hand helping, let go, and lower with the right arm over 3–5 s all the way into a stretch. About 5 slow lowers per set.'}
 ];
 function arSteps(){
   var out=[], ex=AR_EX.filter(function(e){ return !e.ecc||AR_STATE.ecc; });
   ex.forEach(function(e,ei){ for(var k=1;k<=e.sets;k++){
-    out.push({n:e.n+' \u2014 set '+k+'/'+e.sets,s:e.s,c:e.c,kind:'work'});
+    out.push({n:e.n+' \u2014 set '+k+'/'+e.sets,s:e.s,c:e.c,kind:'work',ex:e});
     if(!(ei===ex.length-1&&k===e.sets)) out.push({n:'Rest',s:e.rest,c:'Shake the arm out and breathe.',kind:'rest'});
   } });
   return out;
@@ -4306,6 +4306,7 @@ function arPaint(){ var el=document.getElementById('ds-ar-run'); if(!el||!AR_RUN
     +((nx&&!gp)?'<div style="font-size:11px;color:#777;margin-top:8px">Next: '+nx.n+'</div>':'')
     +'<div style="display:flex;gap:8px;margin-top:10px"><button class="bs" style="flex:1" onclick="arSkip()">Next \u203a</button><button class="bs" style="flex:1" onclick="arStop()">Stop</button></div>';
 }
+function arFig(e){ try{ var f=DS_SETUPPICS['Rehab \u2014 '+e.n]; return f?'<div style="margin-top:8px">'+f()+'</div>':''; }catch(x){ ftCaught(x,'arFig'); return ''; } }
 function dsArmRehabCardHtml(){
   if(!ftIsOwner()) return '';
   var dd=arDay(), ok=!!dd.done;
@@ -4316,7 +4317,7 @@ function dsArmRehabCardHtml(){
     +'<button class="bp" style="padding:10px 14px;font-size:12px;white-space:nowrap" onclick="arStart()">'+(ok?'Again':'\u25b7 Start')+'</button></div>';
   if(AR_RUN) h+='<div id="ds-ar-run" style="margin-top:12px;padding-top:12px;border-top:1px solid #ffffff14"></div>';
   else if(AR_OPEN){
-    h+='<div style="margin-top:10px">'+AR_EX.map(function(e){ var off=e.ecc&&!AR_STATE.ecc; return '<div style="padding:7px 0;border-top:1px solid #ffffff10'+(off?';opacity:.45':'')+'"><div style="display:flex;justify-content:space-between;font-size:13px"><b>'+e.n+'</b><span style="color:#888">'+e.sets+'\u00d7'+(e.ecc?'5 slow':e.s+'s')+(off?' \u00b7 off':'')+'</span></div><div style="font-size:12px;color:#aaa;line-height:1.5;margin-top:3px">'+e.c+'</div></div>'; }).join('')+'</div>'
+    h+='<div style="margin-top:10px">'+AR_EX.map(function(e){ var off=e.ecc&&!AR_STATE.ecc; return '<div style="padding:7px 0;border-top:1px solid #ffffff10'+(off?';opacity:.45':'')+'"><div style="display:flex;justify-content:space-between;font-size:13px"><b>'+e.n+'</b><span style="color:#888">'+e.sets+'\u00d7'+(e.ecc?'5 slow':e.s+'s')+(off?' \u00b7 off':'')+'</span></div><div style="font-size:12px;color:#aaa;line-height:1.5;margin-top:3px">'+e.c+'</div>'+arFig(e)+'</div>'; }).join('')+'</div>'
       +'<button class="bs" style="width:100%;margin-top:8px" onclick="arToggleEcc()">'+(AR_STATE.ecc?'Eccentrics ON \u2014 tap to turn off':'Add the eccentrics once the holds feel calm (tap to turn on)')+'</button>'
       +'<div style="margin-top:12px;font-size:11px;color:#888">Pain after (0\u201310)</div>'
       +'<div style="display:flex;gap:4px;margin-top:6px">'+[0,1,2,3,4,5,6,7,8,9,10].map(function(n){ var on=dd.pain===n; return '<button class="bs" style="flex:1;padding:8px 0;font-size:12px;'+(on?'background:#f8717133;border-color:#f87171;color:#f87171;':'')+'" onclick="arSetPain('+n+')">'+n+'</button>'; }).join('')+'</div>'
@@ -7941,6 +7942,25 @@ DS_SETUPPICS['Single-Leg Band Extension']=function(){ return dsPic2(
   ['Loop around ONE ankle, thigh stays planted','1 sec up \u00b7 1 sec squeeze \u00b7 3 sec down \u00b7 weaker leg first']); };
 // Band External Rotation — front view, working arm on the left, door anchor on the right at
 // elbow height. Band runs across the belly: hand starts across the body, finishes rotated out.
+/* v571: Right Arm Tendon Rehab figures (shown inside the rehab card). */
+DS_SETUPPICS['Rehab \u2014 Prone External Rotation']=function(){
+  var st={head:[30,206],torso:[[46,218],[138,218]],legs:[[138,218],[182,218]],props:[{t:'rect',x:14,y:228,w:44,h:5,rx:2}],tags:[[8,262,'Face down on the floor']]};
+  return dsPic2(
+    dsMk(st,{title:'Start (fist on floor)',arrow:true,arrowLabel:'Lift',work:[[[84,218],[84,218],[52,224]]],hand:[52,225],elbow:[84,218],labels:[[70,190,'Elbow stays down']]}),
+    dsMk(st,{title:'Hold (fist lifted)',work:[[[84,218],[84,218],[56,188]]],hand:[56,186],bw:4,elbow:[84,218],labels:[[70,170,'Press elbow into floor']]}),
+    ['Elbow at 90° in line with the shoulder, blade back and down','Lift the fist, hold, lower slowly · no weight']); };
+DS_SETUPPICS['Rehab \u2014 Incline Biceps Isometric']=function(){
+  var st={head:[78,72],torso:[[88,86],[126,160]],legs:[[126,160],[160,168],[164,246],[180,246]],lines:[[62,96,112,176],[112,176,146,178],[118,178,118,252]],tags:[[8,268,'Seat leans back']]};
+  return dsPic2(
+    dsMk(st,{title:'Start (arm hangs)',arrow:true,arrowLabel:'Lift',work:[[[96,98],[100,150],[102,196]]],hand:[102,198],elbow:[100,150],circles:[[102,206,7]]}),
+    dsMk(st,{title:'Hold (still)',work:[[[96,98],[100,150],[140,150]]],hand:[140,150],bw:4,elbow:[100,150],circles:[[146,150,7]],labels:[[96,186,'Wrist level'],[96,200,'with elbow']]}),
+    ['Light load, right arm only, relax head and neck','Hold 30 s, squeeze, don\u2019t move · then lower slowly']); };
+DS_SETUPPICS['Rehab \u2014 Standing Biceps Eccentric']=function(){
+  var st={head:[95,60],torso:[[95,76],[95,146]],legs:[[95,146],[98,200],[95,246],[112,246]],tags:[[8,268,'Abs and glutes tight']]};
+  return dsPic2(
+    dsMk(st,{title:'Top (left hand helps)',arrow:true,arrowLabel:'Lower',work:[[[95,86],[95,140],[122,106]]],arm2:[[95,88],[102,134],[126,116]],hand:[122,106],elbow:[95,140],band:[[100,248],[122,108]],circles:[[126,100,6]]}),
+    dsMk(st,{title:'Bottom (full stretch)',work:[[[95,86],[95,140],[100,190]]],hand:[100,192],elbow:[95,140],band:[[100,248],[100,194]],bw:4,circles:[[100,198,6]],labels:[[112,150,'Lower over'],[112,164,'3\u20135 sec']]}),
+    ['Right arm lowers, left hand only helps it up','Moderate load · about 5 slow lowers']); };
 DS_SETUPPICS['Band External Rotation']=function(){
   var fr={head:[95,60],torso:[[95,76],[95,138]],legs:[[95,138],[84,192],[82,246],[70,246]],legs2:[[95,138],[106,192],[108,246],[120,246]],
     lines:[[184,96,184,156]],circles:[[184,126,4]]};
