@@ -715,3 +715,52 @@ var DS_PRE={key:'pre',title:'Pre-Workout Activation',accent:'var(--accent)',meta
     {id:'p-bridge',name:'Glute Bridge Activation',rx:'2×10',cal:13,demo:'bridge',log:'done',target:'Glutes · SI Stabilizers',
       setup:'On your back, knees bent, feet flat. Drive through heels, squeeze glutes hard 2 sec at the top, lower slow. 2×10, no weight — activation, not a workout. Ball version (upper back on the stability ball) is recommended for the SI joint.'}
   ]};
+
+// v573 (Dec 21 2026): Home / Gym toggle. Each home move id maps to a gym version with its own
+// id, so gym weights keep their own history and progression. Sets, reps and order come from
+// whatever the home session has that day; only leg press changes the rep range.
+// [home id, gym id, name, equipment, cue, rx override]
+var DS_GYM_MOVES=[
+  ['mon-inclinepress','gym-inclinepress','Incline Machine Press','Incline press machine or Smith machine · bench ~30°','Shoulder blades back and down, lower to upper chest, stop just short of locking out'],
+  ['thu-row','gym-row','Chest-Supported Row','Chest-supported row machine','Chest stays on the pad, drive elbows back, squeeze 1 sec'],
+  ['mon-standbandpress','gym-chestpress','Machine Chest Press','Flat chest press machine · handles at mid-chest','Set the seat so handles line up with mid-chest; control the stretch'],
+  ['ut-slpulldown','gym-slpulldown','Single-Arm Cable Pulldown','High cable · single handle','Reach up fully, then drive the elbow down to your side'],
+  ['mon-pulldown','gym-pulldown','Lat Pulldown','Lat pulldown machine','Chest tall, pull to the upper chest, full reach at the top'],
+  ['thu-pullover','gym-pullover','Cable Straight-Arm Pulldown','High cable · rope or bar','Arms nearly straight, sweep down to the thighs'],
+  ['mon-ohp','gym-ohp','Machine Shoulder Press','Shoulder press machine','Ribs down, press without arching the low back'],
+  ['mon-lateral','gym-lateral','Cable Lateral Raise','Low cable · single handle','Lead with the elbow to shoulder height, slow on the way down'],
+  ['mon-fly','gym-fly','Pec Deck Fly','Pec deck machine','Soft elbows, open to a comfortable stretch, squeeze in front'],
+  ['up-l2hfly','gym-l2hfly','Low-to-High Cable Fly','Two low cables','Sweep up and in to chin height'],
+  ['sat-curl','gym-curl','Bayesian Cable Curl','Low cable, facing away · single handle','Arm slightly behind you, elbow still, full stretch each rep'],
+  ['mon-curl','gym-curl2','Cable Curl','Low cable · straight or EZ bar','Elbows pinned, no swinging'],
+  ['thu-hammer','gym-hammer','Cable Rope Hammer Curl','Low cable · rope','Thumbs up, elbows pinned'],
+  ['sat-ohtriceps','gym-ohtri','Cable Overhead Triceps Extension','Cable · rope, facing away','Elbows point forward, deep stretch behind the head'],
+  ['mon-tri','gym-pushdown','Cable Pushdown','High cable · rope or bar','Elbows at your sides, lock out fully'],
+  ['up-kickback','gym-kickback','Cable Triceps Kickback','Low cable','Upper arm level with torso, only the forearm moves'],
+  ['thu-facepull','gym-facepull','Cable Face Pull','High cable · rope','Pull toward the eyes, elbows high'],
+  ['up-reardeltfly','gym-reardelt','Reverse Pec Deck','Pec deck, facing the pad','Arms wide, move from the shoulders'],
+  ['sat-shrug','gym-shrug','Machine Shrug','Smith machine or shrug machine','Straight up, pause 1–2 sec at the top'],
+  ['mon-bandcrunch','gym-crunch','Cable Crunch','High cable · rope, kneeling','Curl ribs toward pelvis, hips stay still'],
+  ['tue-spanish','gym-legpress','Leg Press','Leg press or hack squat machine','Feet shoulder width, lower as far as your low back stays on the pad','8–12'],
+  ['low-splitsquat','gym-splitsquat','Smith Split Squat (back foot on floor)','Smith machine','Long stance, drop straight down, start with the bar alone'],
+  ['fri-slrdl','gym-rdl','Smith Machine RDL','Smith machine','Hips back, flat back, stop where your hamstrings stop you. Start light'],
+  ['mon-calf','gym-calf','Standing Calf Raise Machine','Calf raise machine','Full stretch at the bottom, pause, full rise'],
+  ['sat-hipthrust','gym-hipthrust','Hip Thrust Machine','Hip thrust machine','Chin tucked, ribs down, squeeze 1 sec at the top'],
+  ['tue-legext','gym-legext','Leg Extension Machine','Leg extension machine','Knee lined up with the pivot, control down'],
+  ['fri-seatcurl','gym-seatcurl','Seated Leg Curl Machine','Seated leg curl machine','Thigh pad snug, curl fully, slow return']
+];
+var DS_GYM_BY_HOME={};
+(function(){ try{
+  var all=[]; ['mon','tue','thu','fri','sat'].forEach(function(d){ all=all.concat(DS_SESSIONS[d].moves); });
+  all=all.concat(DS_RESERVE_MOVES);
+  DS_GYM_MOVES.forEach(function(r){
+    var home=null; for(var i=0;i<all.length;i++){ if(all[i]&&all[i].id===r[0]){ home=all[i]; break; } }
+    if(!home) return;
+    var g={id:r[1],name:r[2],equip:r[3],cue:r[4],rxReps:r[5]||null,gym:true,load:true,log:'setsreps',
+      slot:home.slot,target:home.target,cal:home.cal,sets:home.sets,rx:home.rx,tempo:home.tempo};
+    if(r[5]) g.rx=(g.sets||3)+'×'+r[5];
+    DS_GYM_BY_HOME[r[0]]=g;
+    DS_RESERVE_MOVES.push(g);
+    if(DS_MV[r[0]]) DS_MV[g.id]=DS_MV[r[0]];
+  });
+}catch(e){ console.error('gym moves',e); } })();
