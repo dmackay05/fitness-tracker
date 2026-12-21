@@ -179,7 +179,7 @@ var store = (function() {
 })();
 
 // ── SECRETS — stored in localStorage, entered via Settings UI ───────────
-var APP_BUILD = "v572 — 2026-12-20";
+var APP_BUILD = "v573 — 2026-12-21";
 try{ console.log("Fitness Tracker build:", APP_BUILD); }catch(e){}
 var SHEETS_DEPLOYMENT   = store.get('ft_sheets_deployment')  || "";
 var APP_PIN = (function(){ var p=store.get('ft_pin'); p=(p==null?"":String(p)).trim(); return /^\d{4}$/.test(p)?p:""; })();
@@ -3911,7 +3911,7 @@ function toast(msg){
 
 // ── BATCH C: SETTINGS SYNC TO SHEET ─────────────────────────────────────
 function buildConfig(){
-  var keys=["ft_stiff","ft_name","ft_start_weight","ft_goal_weight","ft_cal","ft_cal_rest","ft_goal_mode","ft_cal_maint","ft_last_deload","ft_cal_recovery","ft_cal_active","ft_cal_ride","ft_protein","ft_carbs","ft_fat","ft_burned","ft_water","ft_supps","ds_swaps","ds_usermoves","ds_ut_on","ds_lt_on","ds_backreset","ds_pain","ds_step_max","ds_prog","ds_rotate","ds_var_rotate","ds_custom","ds_hidden","ds_layout","ds_flowcustom","ft_cfg_ts","ft_height_in","ft_age","ft_sex","ft_proj","ft_lr_force"];
+  var keys=["ft_stiff","ft_name","ft_start_weight","ft_goal_weight","ft_cal","ft_cal_rest","ft_goal_mode","ft_cal_maint","ft_last_deload","ft_cal_recovery","ft_cal_active","ft_cal_ride","ft_protein","ft_carbs","ft_fat","ft_burned","ft_water","ft_supps","ds_swaps","ds_usermoves","ds_ut_on","ds_lt_on","ds_gym_on","ds_backreset","ds_pain","ds_step_max","ds_prog","ds_rotate","ds_var_rotate","ds_custom","ds_hidden","ds_layout","ds_flowcustom","ft_cfg_ts","ft_height_in","ft_age","ft_sex","ft_proj","ft_lr_force"];
   var cfg={}; keys.forEach(function(k){ var v=store.get(k); if(v!=null&&v!=="") cfg[k]=v; });
   // Imported Mon–Sun plan travels with a timestamp so the newest import/reset wins
   // across devices. Only sent once this device has touched the plan (ts set), so a
@@ -3943,7 +3943,7 @@ function applyConfig(cfg){
   if(!cfg||typeof cfg!=="object") return false;
   // A setting saved as the text "undefined" (from an old build) can't be parsed; drop it.
   for(var _ck in cfg){ if(cfg[_ck]==='undefined'||cfg[_ck]===undefined) delete cfg[_ck]; }
-  var allow={ft_stiff:1,ft_name:1,ft_start_weight:1,ft_goal_weight:1,ft_cal:1,ft_cal_rest:1,ft_goal_mode:1,ft_cal_maint:1,ft_last_deload:1,ft_cal_recovery:1,ft_cal_active:1,ft_cal_ride:1,ft_protein:1,ft_carbs:1,ft_fat:1,ft_burned:1,ft_water:1,ft_supps:1,ds_swaps:1,ds_usermoves:1,ds_ut_on:1,ds_lt_on:1,ds_backreset:1,ds_pain:1,ds_step_max:1,ds_prog:1,ds_rotate:1,ds_var_rotate:1,ds_hidden:1,ds_flowcustom:1,ft_cfg_ts:1,ft_height_in:1,ft_age:1,ft_sex:1,ft_proj:1,ft_lr_force:1};
+  var allow={ft_stiff:1,ft_name:1,ft_start_weight:1,ft_goal_weight:1,ft_cal:1,ft_cal_rest:1,ft_goal_mode:1,ft_cal_maint:1,ft_last_deload:1,ft_cal_recovery:1,ft_cal_active:1,ft_cal_ride:1,ft_protein:1,ft_carbs:1,ft_fat:1,ft_burned:1,ft_water:1,ft_supps:1,ds_swaps:1,ds_usermoves:1,ds_ut_on:1,ds_lt_on:1,ds_gym_on:1,ds_backreset:1,ds_pain:1,ds_step_max:1,ds_prog:1,ds_rotate:1,ds_var_rotate:1,ds_hidden:1,ds_flowcustom:1,ft_cfg_ts:1,ft_height_in:1,ft_age:1,ft_sex:1,ft_proj:1,ft_lr_force:1};
   // Settings saved on this device are timestamped (ft_cfg_ts). If the Sheet's copy is
   // older (e.g. a background pull lands before the Save push reaches Apps Script),
   // keep the local ft_* settings instead of reverting them, and re-push them.
@@ -3982,6 +3982,7 @@ function applyConfig(cfg){
   try{ var umv=JSON.parse(cfg.ds_usermoves||'null'); if(umv&&typeof umv==='object'){ for(var k1 in umv) DS_USERMOVES[k1]=umv[k1]; store.set('ds_usermoves',JSON.stringify(DS_USERMOVES)); } }catch(e){ftCaught(e,'applyConfig');}
   try{ var brv=JSON.parse(cfg.ds_backreset||'null'); if(brv&&typeof brv==='object'){ for(var k5 in brv) DS_BR_DONE[k5]=brv[k5]; store.set('ds_backreset',JSON.stringify(DS_BR_DONE)); } }catch(e){ftCaught(e,'applyConfig');}
   try{ var ltv=JSON.parse(cfg.ds_lt_on||'null'); if(ltv&&typeof ltv==='object'){ for(var k4 in ltv) DS_LT_ON[k4]=ltv[k4]; store.set('ds_lt_on',JSON.stringify(DS_LT_ON)); } }catch(e){ftCaught(e,'applyConfig');}
+  try{ var gyv=JSON.parse(cfg.ds_gym_on||'null'); if(gyv&&typeof gyv==='object'){ for(var k5 in gyv) DS_GYM_ON[k5]=gyv[k5]; store.set('ds_gym_on',JSON.stringify(DS_GYM_ON)); } }catch(e){ftCaught(e,'applyConfig');}
   try{ var utv=JSON.parse(cfg.ds_ut_on||'null'); if(utv&&typeof utv==='object'){ for(var k3 in utv) DS_UT_ON[k3]=utv[k3]; store.set('ds_ut_on',JSON.stringify(DS_UT_ON)); } }catch(e){ftCaught(e,'applyConfig');}
 
   try{ var smv=JSON.parse(cfg.ds_step_max||'null'); if(smv&&typeof smv==='object'){ for(var k4 in smv) DS_STEP_LIM[k4]=smv[k4]; store.set('ds_step_max',JSON.stringify(DS_STEP_LIM)); } }catch(e){ftCaught(e,'applyConfig');}
@@ -5038,7 +5039,51 @@ function dsLayoutReset(sk){
   if(!confirm('Reset '+DS_DAYLABEL[sk]+' back to the original program moves?')) return;
   delete DS_LAYOUT[sk]; DS_LAYOUT[sk]=null; dsLayoutSave(); dsRender(); try{ renderAll(); }catch(e){ftCaught(e,'dsLayoutReset');}
 }
+/* v573: Home / Gym, per date. Applied on top of whatever the day already is (your layout,
+   removed moves, Total swaps), so the toggle never changes the home plan. */
+var DS_GYM_ON={}; try{ DS_GYM_ON=JSON.parse(store.get("ds_gym_on")||"{}")||{}; }catch(e){ ftCaught(e,'startup'); DS_GYM_ON={}; }
+var DS_GYM_INTRO_DAYS=14;
+function dsGymDayOK(sk){ return sk!=='wed'&&sk!=='sun'&&ftIsOwner()&&!dsDayIsCustom(sk); }
+function dsGymOn(sk){ return !!DS_GYM_ON[activeDate]&&sk===dsSessionKey(activeDate)&&dsGymDayOK(sk); }
+// First two weeks at the gym (counted from the first gym date): stop about 3 reps short.
+function dsGymIntro(){
+  var first=Object.keys(DS_GYM_ON).filter(function(k){ return DS_GYM_ON[k]; }).sort()[0];
+  if(!first) return false;
+  var n=(new Date(activeDate+'T12:00:00')-new Date(first+'T12:00:00'))/86400000;
+  return n>=0&&n<DS_GYM_INTRO_DAYS;
+}
+function dsGymSession(S){
+  var moves=S.moves.map(function(m){
+    var g=m&&DS_GYM_BY_HOME[m.id]; if(!g) return m;
+    var c={}; for(var k in g) c[k]=g[k];
+    c.sets=m.sets||g.sets; c.slot=m.slot||g.slot; c.rx=g.rxReps?((c.sets||3)+'\u00d7'+g.rxReps):(m.rx||g.rx);
+    return c;
+  });
+  var out={}; for(var k2 in S) out[k2]=S[k2];
+  out.moves=moves; out._gym=true; delete out._layout; delete out._secOf;
+  out.title=S.title+' \u00b7 Gym';
+  return out;
+}
+function dsSetGym(on){
+  DS_GYM_ON[activeDate]=!!on;
+  if(on) DS_EDIT_MODE=false;
+  dsTrimDateKeys(DS_GYM_ON,120);
+  try{ store.set('ds_gym_on',JSON.stringify(DS_GYM_ON)); }catch(e){ftCaught(e,'dsSetGym');}
+  dsQueueConfigPush(); dsRender(); try{ renderAll(); }catch(e){ftCaught(e,'dsSetGym');}
+}
+function dsGymBarHtml(sk){
+  if(!dsGymDayOK(sk)||dsOneDayOn()) return '';
+  var on=!!DS_GYM_ON[activeDate];
+  var b=function(label,val,sel){ return '<button onclick="dsSetGym('+val+')" aria-pressed="'+sel+'" style="flex:1;padding:12px;border-radius:10px;border:0;font-family:\'DM Sans\',system-ui,sans-serif;font-size:14px;font-weight:700;cursor:pointer;background:'+(sel?'#38bdf8':'transparent')+';color:'+(sel?'#0b1220':'#aaa')+'">'+label+'</button>'; };
+  var h='<div style="display:flex;gap:4px;padding:4px;margin:0 0 14px;border:1px solid #ffffff1a;border-radius:13px">'+b('\ud83c\udfe0 Home','false',!on)+b('\ud83c\udfcb\ufe0f Gym','true',on)+'</div>';
+  if(on&&dsGymIntro()) h+='<div style="margin:-4px 0 14px;padding:10px 12px;border-radius:10px;border:1px solid #fbbf2466;background:#fbbf2410;font-size:13px;line-height:1.45;color:#fbbf24">First two weeks at the gym: stop every set about 3 reps short of failure, and start light on the leg press and RDL.</div>';
+  return h;
+}
 function dsSessOf(sk){
+  var S=dsSessOfHome(sk);
+  return (S&&!S._oneday&&Array.isArray(S.moves)&&dsGymOn(sk))?dsGymSession(S):S;
+}
+function dsSessOfHome(sk){
   if(dsLayoutOn(sk)) return dsLayoutSession(sk);
   var S=dsSessOfRaw(sk), hid=DS_HIDDEN[sk];
   if(!S || S._oneday || !hid || !hid.length || !Array.isArray(S.moves)) return S;
@@ -6122,7 +6167,9 @@ function dsProgDecision(id){
   var rir=dsParseLastRir(lt), r=Math.round(base), rng=dsRepRange(id);
   var raw=dsRawItem(id), band=raw?dsWantsLoad(dsViewOf(raw)):false;
   // v430: one clear ladder, easiest change first.
-  var up=band?'step 6\u201312 in further from the anchor (mark the spot). Already at the end of the room? Slow the lowering to 3\u20134 sec with a 1\u20132 sec pause, then the next band':'make it harder (3-sec lowering, a pause in the stretch, or the next harder variation)';
+  var gym=!!(raw&&raw.gym);
+  if(gym) band=false;
+  var up=gym?'add the smallest weight jump (one plate or pin)':band?'step 6\u201312 in further from the anchor (mark the spot). Already at the end of the room? Slow the lowering to 3\u20134 sec with a 1\u20132 sec pause, then the next band':'make it harder (3-sec lowering, a pause in the stretch, or the next harder variation)';
   if(!rng){
     if(rir!=null&&rir>=2.5) return {reps:r+2,note:'\u26A1 Had reps left last time \u2014 aim for '+(r+2)+'.'};
     return {reps:r,note:null};
@@ -6145,9 +6192,9 @@ function dsProgDecision(id){
   var sameLoad=hist.length>=2&&normLoad(hist[0])===normLoad(hist[1]);
   // v536: pain logged on this exercise in either of the last two sessions blocks moving up.
   var pain=0; hist.forEach(function(h){ var pg=dsPainGet(id,h.date); if(pg&&pg.lvl>pain) pain=pg.lvl; });
-  if(pain>=3) return {reps:Math.max(rng.lo,Math.min(r,rng.hi)),painHold:true,note:'\u26a0 Sharp pain logged here recently \u2014 don\u2019t move up. Drop one '+(band?'band step':'variation step')+' or swap the exercise until it settles.'};
+  if(pain>=3) return {reps:Math.max(rng.lo,Math.min(r,rng.hi)),painHold:true,note:'\u26a0 Sharp pain logged here recently \u2014 don\u2019t move up. Drop one '+(gym?'weight step':band?'band step':'variation step')+' or swap the exercise until it settles.'};
   if(pain>=1&&hist.length>=2&&sameLoad&&hist.every(topAtTarget))
-    return {reps:rng.hi,painHold:true,note:'\u26a0 You\u2019d qualify to move up, but you logged '+DS_PAIN_LVL[pain]+' pain here recently. Stay at this band until a session is pain-free.'};
+    return {reps:rng.hi,painHold:true,note:'\u26a0 You\u2019d qualify to move up, but you logged '+DS_PAIN_LVL[pain]+' pain here recently. Stay at this '+(gym?'weight':'band')+' until a session is pain-free.'};
   // v546: every set beat the top of the range by 5+ reps in the last same-day session -> band is
   // clearly too light, move up now instead of waiting for a second confirming session.
   var _lastH=hist[hist.length-1], _ov=_lastH?dsSetReps(_lastH):[];
@@ -6155,7 +6202,7 @@ function dsProgDecision(id){
   if(overshoot&&!pain){
     if(band&&dsStepOf(_lastH.load)>=dsStepMax(id)) up='move to the next band or tube stack and set Step back to 0';
     else if(band) up='add a step (stand 6\u201312 in further back) or go to the next band';
-    return {reps:rng.lo,bandUp:true,maxStep:band&&dsStepOf(_lastH.load)>=dsStepMax(id),note:'\u25B2 Every set went '+(rng.hi+5)+'+ reps last time (target '+rng.lo+'\u2013'+rng.hi+') \u2014 the band is too light. '+up.charAt(0).toUpperCase()+up.slice(1)+'. Aim for '+rng.lo+'\u2013'+rng.hi+'.'};
+    return {reps:rng.lo,bandUp:true,maxStep:band&&dsStepOf(_lastH.load)>=dsStepMax(id),note:'\u25B2 Every set went '+(rng.hi+5)+'+ reps last time (target '+rng.lo+'\u2013'+rng.hi+') \u2014 the '+(gym?'weight':'band')+' is too light. '+up.charAt(0).toUpperCase()+up.slice(1)+'. Aim for '+rng.lo+'\u2013'+rng.hi+'.'};
   }
   if(hist.length>=2&&sameLoad&&hist.every(topAtTarget))
     { if(band&&dsStepOf(hist[1].load)>=dsStepMax(id)) up='you\u2019re at the last useful step for this band \u2014 move to the next band or tube stack and set Step back to 0';
@@ -6169,9 +6216,9 @@ function dsProgDecision(id){
     return {reps:tp,push:true,note:'\ud83d\udd25 Two sessions in a row with reps left in the tank. The target is a minimum: go until another clean rep is unlikely (aim '+tp+'+) and log the real number.'};
   }
   if(r<rng.lo)
-    return {reps:rng.lo,note:'\u2193 Came in under '+rng.lo+' last time \u2014 aim for '+rng.lo+'. Short again next time? '+(band?'Drop one band step.':'Use an easier variation.')};
+    return {reps:rng.lo,note:'\u2193 Came in under '+rng.lo+' last time \u2014 aim for '+rng.lo+'. Short again next time? '+(gym?'Lower the weight one step.':band?'Drop one band step.':'Use an easier variation.')};
   if(r>=rng.hi)
-    return {reps:rng.hi,note:'\u2713 Hit the top ('+rng.hi+') last time \u2014 match it on all '+needSets+' sets (last set can be 1\u20132 short) at the same band with a rep in reserve and you move up next session.'};
+    return {reps:rng.hi,note:'\u2713 Hit the top ('+rng.hi+') last time \u2014 match it on all '+needSets+' sets (last set can be 1\u20132 short) at the same '+(gym?'weight':'band')+' with a rep in reserve and you move up next session.'};
   if(rir!=null&&rir>=2.5){ var t=Math.min(rng.hi,r+2); return {reps:t,note:'\u26A1 Had reps left at '+r+' \u2014 aim for '+t+' this session.'}; }
   if(rir!=null&&rir<0.5) return {reps:r,note:'\u2192 Hit failure at '+r+' \u2014 match '+r+' with a rep in reserve before adding more.'};
   var t2=Math.min(rng.hi,r+1);
@@ -7538,14 +7585,15 @@ function dsSetTableHtml(item,lt,st,target){
   // to failure on isolation moves, 1 rep short on compounds (hips/low back stay safe).
   var rr=null; try{ rr=dsRepRange(item.id); }catch(e){ftCaught(e,'dsSetTableHtml');}
   var comp=false; try{ comp=dsIsCompound(item); }catch(e){ftCaught(e,'dsSetTableHtml');}
-  var tgt=function(i){ if(!rr) return '\u2013'; if(i===target-1) return comp?'<span class="ds-sttgt-last">1 short</span>':'<span class="ds-sttgt-last fail">Fail</span>'; return (rr.lo===rr.hi?String(rr.lo):rr.lo+'\u2013'+rr.hi); };
+  var ease=false; try{ ease=String(item.id).indexOf('gym-')===0&&dsGymIntro(); }catch(e){ftCaught(e,'dsSetTableHtml');}
+  var tgt=function(i){ if(!rr) return '\u2013'; if(ease&&i===target-1) return '<span class="ds-sttgt-last">3 short</span>'; if(i===target-1) return comp?'<span class="ds-sttgt-last">1 short</span>':'<span class="ds-sttgt-last fail">Fail</span>'; return (rr.lo===rr.hi?String(rr.lo):rr.lo+'\u2013'+rr.hi); };
   for(var i=0;i<n;i++){
     var prev=uni?((pL[i]||'\u2013')+' / '+(pR[i]||'\u2013')):(pA[i]||'\u2013');
     var s=st.sets[i], done=!!s, cur=done?((s.repsL!=null&&s.repsR!=null)?(s.repsL+' / '+s.repsR):s.reps):'';
     rows+='<div class="ds-strow'+(done?' done':'')+(i===st.sets.length?' next':'')+'"><span>'+(i+1)+'</span><span class="ds-stprev">'+prev+'</span><span class="ds-sttgt">'+tgt(i)+'</span><span class="ds-stcur">'+(done?cur:(i===st.sets.length?'up next':''))+'</span><span class="ds-stchk">'+(done?'\u2713':'')+'</span></div>';
   }
   var planned=0; st.sets.forEach(function(x){ planned+=(+x.reps||0); });
-  return '<div class="ds-settable"><div class="ds-strow ds-sthead"><span>Set</span><span>Last '+(function(){try{return ['Sun','Mon','Tue','Wed','Thu','Fri','Sat'][new Date(activeDate+'T12:00:00').getDay()];}catch(e){return '';}})()+'</span><span>Target</span><span>Reps</span><span>Done</span></div>'+(rr?'<div class="ds-sttip">Stop 1\u20132 reps short until the last set</div>':'')+((lt&&lt.load)?'<div class="ds-stload">Last time: <b>'+lt.load+'</b></div>':'')+rows
+  return '<div class="ds-settable"><div class="ds-strow ds-sthead"><span>Set</span><span>Last '+(function(){try{return ['Sun','Mon','Tue','Wed','Thu','Fri','Sat'][new Date(activeDate+'T12:00:00').getDay()];}catch(e){return '';}})()+'</span><span>Target</span><span>Reps</span><span>Done</span></div>'+(rr?'<div class="ds-sttip">'+(ease?'Stop about 3 reps short on every set':'Stop 1\u20132 reps short until the last set')+'</div>':'')+((lt&&lt.load)?'<div class="ds-stload">Last time: <b>'+lt.load+'</b></div>':'')+rows
     +'<div class="ds-stfoot"><span>'+Math.min(st.sets.length,target)+' of '+target+' sets complete</span>'+(planned?'<span class="ds-sttot">'+planned+' reps logged</span>':'')+'</div></div>';
 }
 function dsParseLastRir(lt){
@@ -8780,6 +8828,8 @@ function dsRenderItem(rawItem,idx,accent){
       var _prng=dsRepRange(item.id);
       if(_prog.reps>_prog.prevReps){
         _box+='<div class="ds-progline" style="font-size:11px;color:#c084fc;margin:2px 0 6px;line-height:1.4">\u2191 Target up to '+_prog.reps+' reps (was '+_prog.prevReps+') \u2014 you earned it last session.</div>';
+      } else if(_prog.bandUp && rawItem.gym){
+        _box+='<div class="ds-progline" style="font-size:11px;color:#c084fc;margin:2px 0 6px;line-height:1.4">\u25B2 Progress day: add the smallest weight jump and restart at '+_prog.reps+' reps.</div>';
       } else if(_prog.bandUp){
         _box+='<div class="ds-progline" style="font-size:11px;color:#c084fc;margin:2px 0 6px;line-height:1.4">'+((dsDecMaxStep(item.id))?'\u25B2 Progress day: you\u2019re at the step limit \u2014 switch to the next band or tube stack, set Step to 0, and restart at '+_prog.reps+' reps.':'\u25B2 Progress day: add one step (+ next to Step) and stand 6\u201312 in further back. Restart at '+_prog.reps+' reps.')+'</div>';
       } else if(_prng){
@@ -8789,7 +8839,7 @@ function dsRenderItem(rawItem,idx,accent){
     }
     h+=dsSetTableHtml(item,dsLastSameDay(item.id)||lt,st,target); // v537: Set / Previous / Reps / Done table
     var _deloadFill = dsDeloadActive() && st._load && !st._loadTouched;
-    var loadFld = dsWantsLoad(item) ? '<input class="ds-wt'+(_deloadFill?' ds-wt-deload':'')+'" id="ds-load-'+item.id+'" placeholder="band / lb" title="'+(_deloadFill?'Suggested \u2014 ~30% below last session for deload week':'')+'" value="'+(st._load||'')+'" oninput="dsRememberLoad(\''+item.id+'\')">'+(dsIsElasticBand(item)?dsBandPickerHTML(item.id)+dsStepCtlHTML(item.id,lt):'') : '';
+    var loadFld = dsWantsLoad(item) ? '<input class="ds-wt'+(_deloadFill?' ds-wt-deload':'')+'" id="ds-load-'+item.id+'" placeholder="'+(rawItem.gym?'weight (lb)':'band / lb')+'" title="'+(_deloadFill?'Suggested \u2014 ~30% below last session for deload week':'')+'" value="'+(st._load||'')+'" oninput="dsRememberLoad(\''+item.id+'\')">'+(dsIsElasticBand(item)?dsBandPickerHTML(item.id)+dsStepCtlHTML(item.id,lt):'') : '';
     if(dsIsUnilateral(item)){
       h+='<div class="ds-logrow"><span class="ds-lbl">L</span><div class="ds-stepper"><button class="ds-stepbtn" onclick="dsBumpSide(\''+item.id+'\',\'L\',-1)">\u2212</button><input type="number" inputmode="numeric" min="0" max="999" class="ds-stepval ds-stepinput" id="ds-repsL-'+item.id+'" value="'+_dsSideVal(st._repsL)+'" oninput="dsRepsInputSide(\''+item.id+'\',\'L\')" onblur="dsRepsBlurSide(\''+item.id+'\',\'L\')"><button class="ds-stepbtn" onclick="dsBumpSide(\''+item.id+'\',\'L\',1)">+</button></div>'
         +'<span class="ds-lbl" style="margin-left:8px">R</span><div class="ds-stepper"><button class="ds-stepbtn" onclick="dsBumpSide(\''+item.id+'\',\'R\',-1)">\u2212</button><input type="number" inputmode="numeric" min="0" max="999" class="ds-stepval ds-stepinput" id="ds-repsR-'+item.id+'" value="'+_dsSideVal(st._repsR)+'" oninput="dsRepsInputSide(\''+item.id+'\',\'R\')" onblur="dsRepsBlurSide(\''+item.id+'\',\'R\')"><button class="ds-stepbtn" onclick="dsBumpSide(\''+item.id+'\',\'R\',1)">+</button></div>'
@@ -9673,10 +9723,10 @@ function dsRender(){
     var _editBtn='<div style="margin:0 0 14px;"><button onclick="dsToggleEditMode()" style="width:100%;padding:11px 14px;border-radius:12px;font-family:\'DM Sans\',system-ui,-apple-system,\'Segoe UI\',sans-serif;font-size:12px;letter-spacing:.04em;cursor:pointer;border:1px solid '+(DS_EDIT_MODE?'#6fcf97':'#ffffff1a')+';background:'+(DS_EDIT_MODE?'#6fcf9718':'transparent')+';color:'+(DS_EDIT_MODE?'#6fcf97':'#888')+';">'+(DS_EDIT_MODE?'\u2713 Done editing':(SS&&SS._layout?'\u270E Edit day \u2014 remove exercises':'\u270E Edit exercises \u2014 remove or add'))+'</button></div>';
     // v481: every "change today" option lives in one collapsed menu so a normal day shows just the plan.
     // The menu opens itself when one of them is switched on, so it's always one tap to undo.
-    html=(SS&&SS._layout?_editBtn:(_odBtn+_utBtn+_satHeatBtn+_tcBtn+_editBtn))+_flowBar+_flowEdit;
+    html=dsGymBarHtml(sk)+((SS&&SS._gym)?_tcBtn:(SS&&SS._layout?_editBtn:(_odBtn+_utBtn+_satHeatBtn+_tcBtn+_editBtn)))+_flowBar+_flowEdit;
     DS_ITEM_CTX={sk:sk};
     var _splitDays=dsSplitDaysMap();
-    var _totOn=!!(SS&&(SS._ut||SS._lt));
+    var _totOn=!!(SS&&(SS._ut||SS._lt||SS._gym));
     if(SS&&SS._layout){
       var _so=SS._secOf||{}, _acc={w:DS_SEC_ACCENT_WARMUP,m:DS_SEC_ACCENT_MAIN,c:DS_SEC_ACCENT_CORE};
       DS_LAYOUT_SECS.forEach(function(p){
