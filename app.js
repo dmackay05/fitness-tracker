@@ -179,7 +179,7 @@ var store = (function() {
 })();
 
 // ── SECRETS — stored in localStorage, entered via Settings UI ───────────
-var APP_BUILD = "v576 — 2026-12-21";
+var APP_BUILD = "v577 — 2026-12-21";
 try{ console.log("Fitness Tracker build:", APP_BUILD); }catch(e){}
 var SHEETS_DEPLOYMENT   = store.get('ft_sheets_deployment')  || "";
 var APP_PIN = (function(){ var p=store.get('ft_pin'); p=(p==null?"":String(p)).trim(); return /^\d{4}$/.test(p)?p:""; })();
@@ -5052,8 +5052,32 @@ function dsGymIntro(){
   var n=(new Date(activeDate+'T12:00:00')-new Date(first+'T12:00:00'))/86400000;
   return n>=0&&n<DS_GYM_INTRO_DAYS;
 }
-function dsGymSession(S){
-  var moves=S.moves.map(function(m){
+// v577: upper days at the gym run a short fixed list (about an hour) instead of mirroring the home
+// session move for move. [gym id, sets, home ids to take the day's rep range from]. Lower days still mirror.
+var DS_GYM_UPPER=[
+  ['gym-inclinepress',3,['mon-inclinepress']],['gym-row',3,['thu-row']],['gym-pulldown',3,['mon-pulldown','ut-slpulldown']],
+  ['gym-fly',2,['mon-fly']],['gym-lateral',3,['mon-lateral']],['gym-reardelt',3,['up-reardeltfly']],
+  ['gym-curl',3,['sat-curl']],['gym-ohtri',3,['sat-ohtriceps']]
+];
+function dsGymUpper(S){
+  var byId={}; S.moves.forEach(function(m){ if(m) byId[m.id]=m; });
+  var list=S.moves.filter(function(m){ return m&&/^warmup/.test(m.id); });
+  DS_GYM_UPPER.forEach(function(row){
+    var homeId=null; for(var h in DS_GYM_BY_HOME){ if(DS_GYM_BY_HOME[h].id===row[0]){ homeId=h; break; } }
+    if(!homeId) return;
+    var g=DS_GYM_BY_HOME[homeId], src=null;
+    row[2].forEach(function(id){ if(!src&&byId[id]) src=byId[id]; });
+    var c={}; for(var k in g) c[k]=g[k];
+    c.sets=row[1];
+    var reps=String((src&&src.rx)||g.rx||'').replace(/^\s*\d+\s*\u00d7\s*/,'').replace('/side','');
+    c.rx=row[1]+'\u00d7'+(reps||'10\u201315');
+    list.push(c);
+  });
+  return list;
+}
+function dsGymSession(S,sk){
+  var upper=sk==='mon'||sk==='thu'||sk==='sat';
+  var moves=upper?dsGymUpper(S):S.moves.map(function(m){
     var g=m&&DS_GYM_BY_HOME[m.id]; if(!g) return m;
     var c={}; for(var k in g) c[k]=g[k];
     c.sets=m.sets||g.sets; c.slot=m.slot||g.slot; c.rx=g.rxReps?((c.sets||3)+'\u00d7'+g.rxReps):(m.rx||g.rx);
@@ -5084,7 +5108,7 @@ function dsGymBarBuild(sk){
 }
 function dsSessOf(sk){
   var S=dsSessOfHome(sk);
-  try{ if(S&&!S._oneday&&Array.isArray(S.moves)&&dsGymOn(sk)) return dsGymSession(S); }catch(e){ ftCaught(e,'dsGymSession'); }
+  try{ if(S&&!S._oneday&&Array.isArray(S.moves)&&dsGymOn(sk)) return dsGymSession(S,sk); }catch(e){ ftCaught(e,'dsGymSession'); }
   return S; // any gym error falls back to the home session
 }
 function dsSessOfHome(sk){
