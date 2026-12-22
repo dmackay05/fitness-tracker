@@ -764,3 +764,31 @@ var DS_GYM_BY_HOME={};
     if(DS_MV[r[0]]) DS_MV[g.id]=DS_MV[r[0]];
   });
 }catch(e){ console.error('gym moves',e); } })();
+
+// v578: one-tap backups for a busy machine. Each backup is its own move so its weights log separately.
+// [id, name, equip, cue]
+var DS_GYM_BACKUPS=[
+  ['gym-alt-dbincline','Dumbbell Incline Press','Dumbbells · bench ~30°','Shoulder blades back and down, lower to upper chest'],
+  ['gym-alt-cablerow','Seated Cable Row','Seated cable row station','Sit tall, drive elbows back, squeeze 1 sec, no rocking'],
+  ['gym-alt-dblateral','Dumbbell Lateral Raise','Dumbbells','Lead with the elbows to shoulder height, slow down'],
+  ['gym-alt-dbcurl','Dumbbell Curl','Dumbbells','Elbows still, palms up, no swinging'],
+  ['gym-alt-hacksquat','Hack Squat','Hack squat machine','Back flat on the pad, lower under control, start with the sled alone'],
+  ['gym-alt-dbsplit','Dumbbell Split Squat','Dumbbells','Long stance, both feet on the floor, drop straight down'],
+  ['gym-alt-dbrdl','Dumbbell RDL','Dumbbells','Hips back, flat back, dumbbells close to your legs'],
+  ['gym-alt-smiththrust','Smith Hip Thrust','Smith machine and bench · pad the bar','Chin tucked, ribs down, squeeze 1 sec at the top'],
+  ['gym-alt-pressCalf','Leg Press Calf Raise','Leg press machine','Balls of the feet on the plate edge, safeties on, full stretch and rise'],
+  ['gym-alt-lyingcurl','Lying Leg Curl','Lying leg curl machine','Hips down, curl fully, slow return']
+];
+// planned move -> backups, first choice first
+var DS_GYM_ALTS={
+  'gym-inclinepress':['gym-alt-dbincline','gym-chestpress'],'gym-row':['gym-alt-cablerow'],
+  'gym-pulldown':['gym-slpulldown'],'gym-fly':['gym-l2hfly'],'gym-lateral':['gym-alt-dblateral'],
+  'gym-reardelt':['gym-facepull'],'gym-curl':['gym-alt-dbcurl','gym-curl2'],'gym-ohtri':['gym-pushdown'],
+  'gym-legpress':['gym-alt-hacksquat'],'gym-splitsquat':['gym-alt-dbsplit'],'gym-rdl':['gym-alt-dbrdl'],
+  'gym-calf':['gym-alt-pressCalf'],'gym-hipthrust':['gym-alt-smiththrust'],'gym-seatcurl':['gym-alt-lyingcurl']
+};
+(function(){ try{
+  DS_GYM_BACKUPS.forEach(function(r){
+    DS_RESERVE_MOVES.push({id:r[0],name:r[1],equip:r[2],cue:r[3],gym:true,load:true,log:'setsreps',sets:3,rx:'3×10–15',cal:20});
+  });
+}catch(e){ console.error('gym backups',e); } })();

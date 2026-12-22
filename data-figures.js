@@ -1456,4 +1456,8 @@ var DS_DEMOMAP={"thu-ballpullover": "pullover", "pu-warm-thread": "tspinetwist",
     {title:'Legs out',legs:[[56,184],[112,186],[164,188]],work:[[[56,184],[112,186],[164,188]]],circles:[[158,200,7],[104,174,7]],labels:[[104,120,'Thigh pad'],[104,134,'snug']]},
     {title:'Curled',legs:[[56,184],[112,186],[94,236]],work:[[[56,184],[112,186],[94,236]]],circles:[[84,230,7],[104,174,7]],labels:[[104,120,'Squeeze']]},
     'Knees lined up with the pivot','1 sec curl · 3 sec back');
+  // Backups that move the same way as an existing drawing reuse it.
+  [['Dumbbell RDL','Smith Machine RDL'],['Smith Hip Thrust','Hip Thrust Machine'],['Dumbbell Split Squat','Split Squat (back foot on floor)']].forEach(function(r){
+    DS_SETUPPICS[r[0]]=function(){ return DS_SETUPPICS[r[1]](); };
+  });
 }catch(e){ console.error('gym figures',e); } })();

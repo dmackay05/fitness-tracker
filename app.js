@@ -179,7 +179,7 @@ var store = (function() {
 })();
 
 // ── SECRETS — stored in localStorage, entered via Settings UI ───────────
-var APP_BUILD = "v577 — 2026-12-21";
+var APP_BUILD = "v578 — 2026-12-21";
 try{ console.log("Fitness Tracker build:", APP_BUILD); }catch(e){}
 var SHEETS_DEPLOYMENT   = store.get('ft_sheets_deployment')  || "";
 var APP_PIN = (function(){ var p=store.get('ft_pin'); p=(p==null?"":String(p)).trim(); return /^\d{4}$/.test(p)?p:""; })();
@@ -5083,10 +5083,38 @@ function dsGymSession(S,sk){
     c.sets=m.sets||g.sets; c.slot=m.slot||g.slot; c.rx=g.rxReps?((c.sets||3)+'\u00d7'+g.rxReps):(m.rx||g.rx);
     return c;
   });
+  moves=moves.map(function(m){ try{ return dsGymApplyAlt(m); }catch(e){ ftCaught(e,'dsGymApplyAlt'); return m; } });
   var out={}; for(var k2 in S) out[k2]=S[k2];
   out.moves=moves; out._gym=true; delete out._layout; delete out._secOf;
   out.title=S.title+' \u00b7 Gym';
   return out;
+}
+// v578: today's busy-machine swaps, {date:{plannedId:backupId}}. Kept on this device only.
+var DS_GYM_PICK={}; try{ DS_GYM_PICK=JSON.parse(store.get('ds_gym_pick')||'{}')||{}; }catch(e){ ftCaught(e,'startup'); DS_GYM_PICK={}; }
+function dsGymFind(id){ for(var i=0;i<DS_RESERVE_MOVES.length;i++){ if(DS_RESERVE_MOVES[i].id===id) return DS_RESERVE_MOVES[i]; } return null; }
+function dsGymApplyAlt(m){
+  if(!m||!m.gym||!DS_GYM_ALTS[m.id]) return m;
+  var pick=(DS_GYM_PICK[activeDate]||{})[m.id];
+  var src=(pick&&DS_GYM_ALTS[m.id].indexOf(pick)>=0&&dsGymFind(pick))||m;
+  var c={}; for(var k in src) c[k]=src[k];
+  c.sets=m.sets; c.rx=String(m.rx||'').replace('/side','')+(c.id==='gym-slpulldown'?'/side':'');
+  c.slot=m.slot; c.target=m.target; c.tempo=m.tempo; c._gymSlot=m.id;
+  return c;
+}
+function dsGymSwap(slot,id){
+  if(!DS_GYM_PICK[activeDate]) DS_GYM_PICK[activeDate]={};
+  if(id===slot) delete DS_GYM_PICK[activeDate][slot]; else DS_GYM_PICK[activeDate][slot]=id;
+  dsTrimDateKeys(DS_GYM_PICK,30);
+  try{ store.set('ds_gym_pick',JSON.stringify(DS_GYM_PICK)); }catch(e){ ftCaught(e,'dsGymSwap'); }
+  dsItemState(id)._open=true; dsSaveUI(); dsRender(); try{ renderAll(); }catch(e){ ftCaught(e,'dsGymSwap'); }
+}
+function dsGymSwapHtml(slot,curId){
+  if(!slot||!DS_GYM_ALTS[slot]) return '';
+  return '<div style="margin:8px 0 4px"><div style="font-size:12px;color:#aaa;margin-bottom:4px">Machine taken? Tap to swap for today</div>'
+    +[slot].concat(DS_GYM_ALTS[slot]).filter(function(id){ return id!==curId; }).map(function(id){
+      var m=dsGymFind(id); if(!m) return '';
+      return '<button type="button" onclick="event.stopPropagation();dsGymSwap(\''+slot+'\',\''+id+'\')" style="display:block;width:100%;text-align:left;margin-top:6px;padding:11px 12px;border-radius:10px;border:1px solid #38bdf866;background:#38bdf814;color:#e8e8f0;font-size:14px;font-weight:600;cursor:pointer">\u21C4 '+(id===slot?'Back to ':'')+m.name+'</button>';
+    }).join('')+'</div>';
 }
 function dsSetGym(on){
   DS_GYM_ON[activeDate]=!!on;
@@ -8811,6 +8839,7 @@ function dsRenderItem(rawItem,idx,accent){
   var _fig=h; h='';
   if(DS_GRIPS[item.name])h+='<div class="ds-grip" style="font-size:15px;line-height:1.45;color:#fff;margin:2px 0 6px;padding:8px 10px;border:2px solid #38bdf8;border-radius:8px;background:rgba(56,189,248,.14)"><b style="color:#38bdf8;margin-right:6px">\u270B HOW TO HOLD</b> '+DS_GRIPS[item.name]+'</div>';
   if(_equip)h+='<div class="ds-lt-r" style="font-size:14px;line-height:1.45;color:#f0f0f0;margin-top:3px"><b style="color:#fdba74;margin-right:4px">Equipment</b> '+dsHi(_equip,_q)+'</div>';
+  if(item.gym){ try{ h+=dsGymSwapHtml(item._gymSlot||rawItem._gymSlot,item.id); }catch(e){ ftCaught(e,'dsGymSwapHtml'); } }
   if(item.cue)h+='<div class="ds-lt-r" style="font-size:14px;line-height:1.45;color:#f0f0f0;margin-top:3px"><b style="color:#fdba74;margin-right:4px">Cue</b> '+dsHi(item.cue,_q)+'</div>';
   h+=dsLoadTipHtml(item.name,true)||dsLoadTipHtml(rawItem.name,true);
   if(/^wed-flow-/.test(item.id)){ try{ var _fi=dsFlowActiveIds(), _fp=_fi.indexOf(item.id); if(_fp>0){ var _pr=dsRawItem(_fi[_fp-1]); if(_pr) h+='<div class="ds-mtrans">Coming from: '+String(_pr.name).split(/ \u2014 | \(/)[0]+'</div>'; } }catch(e){ftCaught(e,'dsRenderItem');} }
