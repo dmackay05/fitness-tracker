@@ -179,7 +179,7 @@ var store = (function() {
 })();
 
 // ── SECRETS — stored in localStorage, entered via Settings UI ───────────
-var APP_BUILD = "v579 — 2026-12-22";
+var APP_BUILD = "v580 — 2026-12-22";
 try{ console.log("Fitness Tracker build:", APP_BUILD); }catch(e){}
 var SHEETS_DEPLOYMENT   = store.get('ft_sheets_deployment')  || "";
 var APP_PIN = (function(){ var p=store.get('ft_pin'); p=(p==null?"":String(p)).trim(); return /^\d{4}$/.test(p)?p:""; })();
@@ -3513,10 +3513,68 @@ var FT_RUN_WEEKS=[
   {t:'Run 25 min',s:[['r',1500]]},
   {t:'Run 30 min, then race (easy 20 min two days before)',s:[['r',1800]]}
 ];
+// v580: two-panel figures for the Run tab. Each panel is written in left-panel coordinates.
+function ftRunPic(a,b,lab,notes){ a.arrow=true; a.arrowLabel=lab; return dsPic2(a,b,notes); }
+function ftP(title,head,torso,legs,arm,more){ return dsMk({title:title,head:head,torso:torso,legs:legs,arm:arm},more||{}); }
+var FT_STAND_T=[[95,76],[95,146]], FT_STAND_L=[[95,146],[95,198],[95,249],[112,249]], FT_WALL=[[170,60,170,252]];
+var FT_RUN_FIGS={
+  walk:function(){ return ftRunPic(
+    ftP('Step',[95,56],[[95,72],[95,142]],[[95,142],[118,194],[134,249],[148,247]],[[95,86],[82,118],[70,142]],{legs2:[[95,142],[78,196],[58,247],[70,251]],arm2:[[95,86],[110,116],[128,132]]}),
+    ftP('Next step',[95,56],[[95,72],[95,142]],[[95,142],[78,196],[58,247],[70,251]],[[95,86],[110,116],[128,132]],{legs2:[[95,142],[118,194],[134,249],[148,247]],arm2:[[95,86],[82,118],[70,142]]}),
+    'Step',['Quick, easy pace with swinging arms','You should feel warmer, not tired']); },
+  legswing:function(){ var w={lines:FT_WALL,legs2:FT_STAND_L}; return ftRunPic(
+    ftP('Swing forward',[108,60],[[108,76],[108,146]],[[108,146],[140,184],[166,214]],[[108,90],[140,104],[168,104]],dsMk(w,{legs2:[[108,146],[108,198],[108,249],[124,249]]})),
+    ftP('Swing back',[108,60],[[108,76],[108,146]],[[108,146],[76,190],[48,222]],[[108,90],[140,104],[168,104]],dsMk(w,{legs2:[[108,146],[108,198],[108,249],[124,249]]})),
+    'Swing',['Hold a wall, stay tall, swing loosely','Then face the wall and swing side to side']); },
+  lunge:function(){ return ftRunPic(
+    ftP('Step out',[95,60],[[95,76],[95,146]],[[95,146],[118,196],[134,249],[150,249]],[[95,90],[88,120],[92,148]],{legs2:[[95,146],[76,198],[56,249],[70,249]]}),
+    ftP('Sink down',[95,92],[[95,108],[95,178]],[[95,178],[142,188],[142,249],[158,249]],[[95,122],[88,150],[92,178]],{legs2:[[95,178],[72,232],[36,240],[34,250]]}),
+    'Lower',['Front knee over the foot, back knee near the floor','Stand up and step through with the other leg']); },
+  highknees:function(){ return ftRunPic(
+    ftP('High knees',[95,60],[[95,76],[95,146]],[[95,146],[140,142],[138,194],[152,196]],[[95,90],[78,116],[96,134]],{legs2:FT_STAND_L,arm2:[[95,90],[120,108],[130,82]]}),
+    ftP('Butt kicks',[95,60],[[95,76],[95,146]],[[95,146],[96,198],[54,164],[46,176]],[[95,90],[78,116],[96,134]],{legs2:FT_STAND_L,arm2:[[95,90],[120,108],[130,82]]}),
+    'Then',['Light, quick feet, switching legs','20 seconds of each, twice']); },
+  ankle:function(){ var s={lines:FT_WALL,legs2:FT_STAND_L}; return ftRunPic(
+    ftP('Toes up',[95,60],[[95,76],[95,146]],[[95,146],[130,184],[140,228],[156,216]],[[95,90],[132,108],[168,108]],s),
+    ftP('Toes down',[95,60],[[95,76],[95,146]],[[95,146],[130,184],[140,228],[148,244]],[[95,90],[132,108],[168,108]],s),
+    'Circle',['Lift one foot and draw slow circles','10 each way, then the other foot']); },
+  bridge:function(){ return ftRunPic(
+    ftP('Start',[32,237],[[48,240],[108,240]],[[108,240],[145,200],[156,249],[172,249]],[[56,243],[80,249],[102,249]]),
+    ftP('Top (squeeze)',[32,237],[[48,238],[108,206]],[[108,206],[154,196],[156,249],[172,249]],[[56,243],[80,249],[102,249]]),
+    'Lift',['On your back, knees bent, feet flat','Drive through the heels, squeeze, lower slowly']); },
+  sideplank:function(){ return ftRunPic(
+    ftP('Set up',[38,206],[[54,214],[108,240]],[[108,240],[145,244],[180,248]],[[58,218],[52,249],[84,249]]),
+    ftP('Hold',[38,192],[[54,200],[108,218]],[[108,218],[145,233],[180,248]],[[58,202],[54,249],[86,249]]),
+    'Lift',['Elbow under shoulder, lift hips into a straight line','Hold 20 seconds each side. Knees down is fine']); },
+  birddog:function(){ var k=[[120,190],[120,247],[152,249]]; return ftRunPic(
+    ftP('Start',[44,176],[[60,186],[120,190]],k,[[62,188],[62,218],[62,249]]),
+    ftP('Reach',[44,176],[[60,186],[120,190]],[[120,190],[154,188],[186,186]],[[62,190],[38,202],[10,204]],{legs2:k,arm2:[[68,188],[68,218],[68,249]]}),
+    'Reach',['Reach the opposite arm and leg, back stays flat','Hold 2 seconds, switch sides']); },
+  calfstretch:function(){ var a=[[100,100],[136,108],[168,100]]; return ftRunPic(
+    ftP('Set up',[100,70],[[98,86],[84,152]],[[84,152],[112,198],[112,249],[128,249]],a,{lines:FT_WALL,legs2:[[84,152],[64,200],[44,249],[60,249]]}),
+    ftP('Stretch',[116,86],[[112,101],[90,162]],[[90,162],[126,200],[112,249],[128,249]],[[111,112],[140,122],[168,108]],{lines:FT_WALL,work:[[[90,162],[66,206],[42,249]]]}),
+    'Lean',['Hands on the wall, back leg straight, heel down','Lean in until the back calf stretches']); },
+  hipflex:function(){ var l=[[95,188],[142,192],[142,249],[158,249]], b=[[95,188],[74,244],[36,246]]; return ftRunPic(
+    ftP('Half kneel',[95,102],[[95,118],[95,188]],l,[[95,132],[112,160],[124,188]],{legs2:b}),
+    ftP('Shift forward',[110,104],[[110,120],[108,192]],[[108,192],[150,196],[142,249],[158,249]],[[110,134],[126,164],[140,192]],{work:[[[108,192],[78,246],[40,248]]]}),
+    'Shift',['Tuck the hips under, stay tall','Ease forward until the front of the back hip stretches']); },
+  hamstring:function(){ var box=[{t:'rect',x:142,y:218,w:40,h:34}], s=[[86,152],[88,200],[88,249],[104,249]]; return ftRunPic(
+    ftP('Heel on step',[88,66],[[88,82],[86,152]],[[86,152],[120,184],[154,216],[154,202]],[[88,96],[94,128],[98,156]],{props:box,legs2:s}),
+    ftP('Hinge forward',[124,92],[[112,102],[68,156]],[[68,156],[112,188],[154,216],[154,202]],[[108,108],[118,142],[122,170]],{props:box,legs2:[[68,156],[86,202],[84,249],[100,249]]}),
+    'Hinge',['Front leg straight, toes up, back knee soft','Push hips back with a flat back']); },
+  quad:function(){ var s={lines:FT_WALL}; return ftRunPic(
+    ftP('Catch the ankle',[105,60],[[105,76],[105,146]],[[105,146],[104,198],[66,178]],[[105,90],[84,132],[68,176]],dsMk(s,{legs2:[[105,146],[105,198],[105,249],[121,249]],arm2:[[105,90],[138,104],[168,104]]})),
+    ftP('Heel to glute',[105,60],[[105,76],[105,146]],[[105,146],[100,198],[82,150]],[[105,90],[80,120],[82,148]],dsMk(s,{legs2:[[105,146],[105,198],[105,249],[121,249]],arm2:[[105,90],[138,104],[168,104]]})),
+    'Pull',['Hold the wall, knees side by side','Tuck hips under until the front thigh stretches']); },
+  figure4:function(){ var s={lines:FT_WALL}; return ftRunPic(
+    ftP('Cross ankle',[105,60],[[105,76],[105,146]],[[105,146],[142,172],[102,194]],[[105,90],[138,108],[168,108]],dsMk(s,{legs2:[[105,146],[105,198],[105,249],[121,249]]})),
+    ftP('Sit back',[100,96],[[94,111],[66,170]],[[66,170],[126,182],[98,214]],[[92,118],[130,122],[168,112]],dsMk(s,{legs2:[[66,170],[116,208],[96,249],[112,249]]})),
+    'Sit',['Ankle over the opposite knee, hold the wall','Sit back until the outer hip stretches']); }
+};
 var FT_RUN_LISTS=[
-  ['Warm-up (8 min, every run)',['Brisk walk, 3 min','Leg swings front-back and side-side, 10 each leg','Walking lunges, 8 each leg','High knees and butt kicks, 2 × 20 sec each','Ankle circles, 10 each way']],
-  ['Cool-down (30 sec each side)',['Calf stretch against a wall','Half-kneeling hip flexor stretch','Hamstring stretch, heel on a low step','Standing quad stretch','Figure-four glute stretch']],
-  ['Strength (2 rounds, twice a week)',['Glute bridge, 12','Split squat, 8 each leg','Calf raise, 15','Side plank, 20 sec each side','Bird dog, 8 each side','Dad: skip this on lower-body days']],
+  ['Warm-up (8 min, every run)',[['Brisk walk, 3 min','walk'],['Leg swings front-back and side-side, 10 each leg','legswing'],['Walking lunges, 8 each leg','lunge'],['High knees and butt kicks, 2 × 20 sec each','highknees'],['Ankle circles, 10 each way','ankle']]],
+  ['Cool-down (30 sec each side)',[['Calf stretch against a wall','calfstretch'],['Half-kneeling hip flexor stretch','hipflex'],['Hamstring stretch, heel on a low step','hamstring'],['Standing quad stretch','quad'],['Figure-four glute stretch','figure4']]],
+  ['Strength (2 rounds, twice a week)',[['Glute bridge, 12','bridge'],['Split squat, 8 each leg','Split Squat (back foot on floor)'],['Calf raise, 15','Standing Calf Raise'],['Side plank, 20 sec each side','sideplank'],['Bird dog, 8 each side','birddog'],'Dad: skip this on lower-body days']],
   ['Tips',['3 days a week with a rest day between','Pace: slow enough to talk in full sentences','Wiped out or sore? Repeat the week','Stop for sharp pain, limping, chest pain or dizziness. See a doctor if pain lasts more than a few days','Icy or cold: warm up indoors, or use a treadmill or indoor track']]
 ];
 var ftRunT={week:-1,start:0,held:0,paused:false,iv:null,seg:-1,ctx:null,wl:null};
@@ -3548,6 +3606,14 @@ function ftRunTick(){
     +'<div style="font-size:56px;font-weight:800">'+ftRunClock(end-e)+'</div>'
     +'<div style="font-size:13px;opacity:.7">Part '+(i+1)+' of '+segs.length+'</div>';
 }
+function ftRunItem(x){
+  if(typeof x==='string') return '<li>'+x+'</li>';
+  var draw=FT_RUN_FIGS[x[1]]||DS_SETUPPICS[x[1]], fig='';
+  var was=DS_PIC_NAME; DS_PIC_NAME=x[1];
+  try{ if(draw) fig=draw(); }catch(e){ ftCaught(e,'ftRunItem'); }
+  DS_PIC_NAME=was;
+  return '<li><details><summary style="cursor:pointer;padding:6px 0">'+x[0]+' <span style="color:#6fcf97;font-size:12px">figure</span></summary>'+fig+'</details></li>';
+}
 function ftRunRender(){
   var el=document.getElementById('panel-run'); if(!el) return;
   if(ftRunSel===null) ftRunSel=ftRunNextWeek();
@@ -3562,7 +3628,7 @@ function ftRunRender(){
   for(var n=0;n<3;n++){ h+='<div style="display:flex;gap:8px;align-items:center;margin-bottom:8px"><div style="flex:1">Run '+(n+1)+'</div>';
     FT_RUN_WHO.forEach(function(who,p){ var k=w+'-'+n+'-'+p; h+=btn((d[k]?'✓ ':'')+who,"ftRunToggle('"+k+"')",!!d[k]); }); h+='</div>'; }
   h+='</div>';
-  FT_RUN_LISTS.forEach(function(l){ h+='<div class="card"><div class="card-title">'+l[0]+'</div><ul style="margin:0;padding-left:18px;line-height:1.8">'+l[1].map(function(x){return '<li>'+x+'</li>';}).join('')+'</ul></div>'; });
+  FT_RUN_LISTS.forEach(function(l){ h+='<div class="card"><div class="card-title">'+l[0]+'</div><ul style="margin:0;padding-left:18px;line-height:1.8">'+l[1].map(ftRunItem).join('')+'</ul></div>'; });
   el.innerHTML=h;
   if(live) ftRunTick();
 }
