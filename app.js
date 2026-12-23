@@ -179,7 +179,7 @@ var store = (function() {
 })();
 
 // ── SECRETS — stored in localStorage, entered via Settings UI ───────────
-var APP_BUILD = "v578 — 2026-12-21";
+var APP_BUILD = "v579 — 2026-12-22";
 try{ console.log("Fitness Tracker build:", APP_BUILD); }catch(e){}
 var SHEETS_DEPLOYMENT   = store.get('ft_sheets_deployment')  || "";
 var APP_PIN = (function(){ var p=store.get('ft_pin'); p=(p==null?"":String(p)).trim(); return /^\d{4}$/.test(p)?p:""; })();
@@ -2555,6 +2555,7 @@ function switchTab(id){
   if(id==="dash") dsRenderMuscleVolume();
   if(id==="meals") renderMealsTab();
   if(id==="food") renderFoodTab();
+  if(id==="run") ftRunRender();
   document.querySelector(".content").scrollTop=0;
 }
 var _lastSheetPull = 0;
@@ -3485,7 +3486,7 @@ function checkPin(){
 
 document.querySelectorAll(".tab-btn").forEach(function(btn){ btn.addEventListener("click",function(){ switchTab(btn.dataset.tab); }); });
 // v501: hide Food / Yoga / Learn tabs from Settings → App (per device)
-var FT_HIDEABLE_TABS=[['food','Food'],['yoga','Yoga'],['meals','Learn']];
+var FT_HIDEABLE_TABS=[['food','Food'],['yoga','Yoga'],['run','Run'],['meals','Learn']];
 function ftHiddenTabs(){ try{ return JSON.parse(store.get('ft_hidden_tabs')||'[]')||[]; }catch(e){ ftCaught(e,'ftHiddenTabs'); return []; } }
 function ftApplyHiddenTabs(){
   var hid=ftHiddenTabs();
@@ -3496,6 +3497,77 @@ function ftApplyHiddenTabs(){
 }
 function ftToggleTab(t){ var hid=ftHiddenTabs(), i=hid.indexOf(t); if(i>=0) hid.splice(i,1); else hid.push(t); store.set('ft_hidden_tabs',JSON.stringify(hid)); ftApplyHiddenTabs(); }
 try{ ftApplyHiddenTabs(); }catch(e){ ftCaught(e,'startup'); }
+// v579: Run tab — 10-week couch-to-5K for two. Checkoffs are saved on this device only.
+var FT_RUN_WHO=['Dad','Daughter'];
+// Each week is a list of [kind, seconds] pairs: r = run, w = walk
+function ftRunRepeat(run,walk,n){ var a=[]; for(var i=0;i<n;i++) a.push(['r',run*60],['w',walk*60]); return a; }
+var FT_RUN_WEEKS=[
+  {t:'Run 1 min, walk 2 × 8',s:ftRunRepeat(1,2,8)},
+  {t:'Run 1.5 min, walk 2 × 7',s:ftRunRepeat(1.5,2,7)},
+  {t:'Run 2 min, walk 2 × 6',s:ftRunRepeat(2,2,6)},
+  {t:'Run 3 min, walk 2 × 5',s:ftRunRepeat(3,2,5)},
+  {t:'Run 5 min, walk 2 × 3',s:ftRunRepeat(5,2,3)},
+  {t:'Run 8 min, walk 2 × 2',s:ftRunRepeat(8,2,2)},
+  {t:'Run 10 min, walk 2 × 2',s:ftRunRepeat(10,2,2)},
+  {t:'Run 15 min, walk 2, run 8',s:[['r',900],['w',120],['r',480]]},
+  {t:'Run 25 min',s:[['r',1500]]},
+  {t:'Run 30 min, then race (easy 20 min two days before)',s:[['r',1800]]}
+];
+var FT_RUN_LISTS=[
+  ['Warm-up (8 min, every run)',['Brisk walk, 3 min','Leg swings front-back and side-side, 10 each leg','Walking lunges, 8 each leg','High knees and butt kicks, 2 × 20 sec each','Ankle circles, 10 each way']],
+  ['Cool-down (30 sec each side)',['Calf stretch against a wall','Half-kneeling hip flexor stretch','Hamstring stretch, heel on a low step','Standing quad stretch','Figure-four glute stretch']],
+  ['Strength (2 rounds, twice a week)',['Glute bridge, 12','Split squat, 8 each leg','Calf raise, 15','Side plank, 20 sec each side','Bird dog, 8 each side','Dad: skip this on lower-body days']],
+  ['Tips',['3 days a week with a rest day between','Pace: slow enough to talk in full sentences','Wiped out or sore? Repeat the week','Stop for sharp pain, limping, chest pain or dizziness. See a doctor if pain lasts more than a few days','Icy or cold: warm up indoors, or use a treadmill or indoor track']]
+];
+var ftRunT={week:-1,start:0,held:0,paused:false,iv:null,seg:-1,ctx:null,wl:null};
+var ftRunSel=null;
+function ftRunDone(){ try{ return JSON.parse(store.get('ft_run_done')||'{}')||{}; }catch(e){ ftCaught(e,'ftRunDone'); return {}; } }
+function ftRunToggle(key){ var d=ftRunDone(); if(d[key]) delete d[key]; else d[key]=todayKey(); store.set('ft_run_done',JSON.stringify(d)); ftRunRender(); }
+function ftRunNextWeek(){ var d=ftRunDone(); for(var w=0;w<FT_RUN_WEEKS.length;w++) for(var n=0;n<3;n++) for(var p=0;p<FT_RUN_WHO.length;p++) if(!d[w+'-'+n+'-'+p]) return w; return FT_RUN_WEEKS.length-1; }
+function ftRunPick(w){ ftRunStop(); ftRunSel=w; ftRunRender(); }
+function ftRunElapsed(){ return ftRunT.paused?ftRunT.held:(Date.now()-ftRunT.start)/1000; }
+function ftRunBeep(f){ try{ var c=ftRunT.ctx; if(!c) return; var o=c.createOscillator(),g=c.createGain(); o.frequency.value=f; o.connect(g); g.connect(c.destination); g.gain.setValueAtTime(0.3,c.currentTime); g.gain.exponentialRampToValueAtTime(0.001,c.currentTime+0.6); o.start(); o.stop(c.currentTime+0.6); }catch(e){ftCaught(e,'ftRunBeep');} }
+function ftRunWake(){ try{ if('wakeLock' in navigator) navigator.wakeLock.request('screen').then(function(l){ftRunT.wl=l;}).catch(function(){}); }catch(e){} }
+function ftRunStop(){ if(ftRunT.iv) clearInterval(ftRunT.iv); ftRunT.iv=null; ftRunT.week=-1; ftRunT.seg=-1; ftRunT.paused=false; try{ if(ftRunT.wl) ftRunT.wl.release(); }catch(e){} ftRunT.wl=null; }
+function ftRunStart(w){
+  ftRunStop();
+  try{ var C=window.AudioContext||window.webkitAudioContext; if(C){ if(!ftRunT.ctx) ftRunT.ctx=new C(); if(ftRunT.ctx.state==='suspended') ftRunT.ctx.resume(); } }catch(e){ftCaught(e,'ftRunStart');}
+  ftRunT.week=w; ftRunT.start=Date.now(); ftRunT.iv=setInterval(ftRunTick,500); ftRunWake(); ftRunRender();
+}
+function ftRunPause(){ if(ftRunT.paused){ ftRunT.start=Date.now()-ftRunT.held*1000; ftRunT.paused=false; } else { ftRunT.held=ftRunElapsed(); ftRunT.paused=true; } ftRunRender(); }
+function ftRunEnd(){ ftRunStop(); ftRunRender(); }
+function ftRunClock(s){ s=Math.max(0,Math.ceil(s)); return Math.floor(s/60)+':'+('0'+(s%60)).slice(-2); }
+function ftRunTick(){
+  if(ftRunT.week<0) return;
+  var segs=FT_RUN_WEEKS[ftRunT.week].s, e=ftRunElapsed(), i=0, end=0;
+  for(;i<segs.length;i++){ end+=segs[i][1]; if(e<end) break; }
+  if(i!==ftRunT.seg){ if(ftRunT.seg>=0){ ftRunBeep(i>=segs.length?1046:(segs[i][0]==='r'?880:440)); try{ navigator.vibrate&&navigator.vibrate(400); }catch(_){} } ftRunT.seg=i; }
+  var box=document.getElementById('ft-run-live'); if(!box) return;
+  if(i>=segs.length){ clearInterval(ftRunT.iv); ftRunT.iv=null; box.innerHTML='<div style="font-size:30px;font-weight:800;color:#6fcf97">Done! Cool down.</div>'; return; }
+  box.innerHTML='<div style="font-size:22px;font-weight:800;color:'+(segs[i][0]==='r'?'#6fcf97':'#8ab4f8')+'">'+(segs[i][0]==='r'?'RUN':'WALK')+(ftRunT.paused?' (paused)':'')+'</div>'
+    +'<div style="font-size:56px;font-weight:800">'+ftRunClock(end-e)+'</div>'
+    +'<div style="font-size:13px;opacity:.7">Part '+(i+1)+' of '+segs.length+'</div>';
+}
+function ftRunRender(){
+  var el=document.getElementById('panel-run'); if(!el) return;
+  if(ftRunSel===null) ftRunSel=ftRunNextWeek();
+  var w=ftRunSel, wk=FT_RUN_WEEKS[w], d=ftRunDone(), live=ftRunT.week===w;
+  var btn=function(label,fn,on){ return '<button onclick="'+fn+'" style="min-height:44px;padding:8px 12px;border-radius:10px;cursor:pointer;font-size:14px;border:1px solid '+(on?'#6fcf97':'#8886')+';background:'+(on?'#6fcf9722':'transparent')+';color:inherit">'+label+'</button>'; };
+  var h='<div class="card"><div class="card-title">Couch to 5K</div><div style="display:flex;flex-wrap:wrap;gap:6px">'
+    +FT_RUN_WEEKS.map(function(_,i){ return btn('Wk '+(i+1),'ftRunPick('+i+')',i===w); }).join('')+'</div></div>';
+  h+='<div class="card"><div class="card-title">Week '+(w+1)+'</div><div style="font-size:17px;font-weight:700;margin-bottom:12px">'+wk.t+'</div>';
+  h+=live?'<div id="ft-run-live" style="text-align:center;margin-bottom:12px"></div><div style="display:flex;gap:8px;justify-content:center">'+btn(ftRunT.paused?'Resume':'Pause','ftRunPause()',true)+btn('End','ftRunEnd()')+'</div>'
+    :btn('▶ Start run/walk timer','ftRunStart('+w+')',true)+'<div style="font-size:12px;opacity:.65;margin-top:8px">Warm up first. Keep the app open so you hear the beeps.</div>';
+  h+='</div><div class="card"><div class="card-title">Check off</div>';
+  for(var n=0;n<3;n++){ h+='<div style="display:flex;gap:8px;align-items:center;margin-bottom:8px"><div style="flex:1">Run '+(n+1)+'</div>';
+    FT_RUN_WHO.forEach(function(who,p){ var k=w+'-'+n+'-'+p; h+=btn((d[k]?'✓ ':'')+who,"ftRunToggle('"+k+"')",!!d[k]); }); h+='</div>'; }
+  h+='</div>';
+  FT_RUN_LISTS.forEach(function(l){ h+='<div class="card"><div class="card-title">'+l[0]+'</div><ul style="margin:0;padding-left:18px;line-height:1.8">'+l[1].map(function(x){return '<li>'+x+'</li>';}).join('')+'</ul></div>'; });
+  el.innerHTML=h;
+  if(live) ftRunTick();
+}
+document.addEventListener('visibilitychange',function(){ if(!document.hidden&&ftRunT.week>=0&&ftRunT.iv){ ftRunWake(); ftRunTick(); } });
+
 // v505: the app opens on Stats
 window.addEventListener('load',function(){ try{ switchTab('dash'); }catch(e){ ftCaught(e,'startup'); } });
 // v286: the app now opens on Today (index.html marks it active; renderAll renders it).
