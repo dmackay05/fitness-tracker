@@ -1320,7 +1320,7 @@ var DS_DEMOMAP={"thu-ballpullover": "pullover", "pu-warm-thread": "tspinetwist",
   function add(name,verb,base,a,b,note1,note2){
     DS_SETUPPICS[name]=function(){
       function mix(x){ var s={}; for(var k in base) s[k]=base[k]; for(var k2 in x) s[k2]=x[k2]; return s; }
-      var A=panel(mix(a),0), B=panel(mix(b),190); A.arrow=true; A.arrowLabel=verb; B.bw=4;
+      var A=panel(mix(a),0), B=panel(mix(b),190); A.arrow=true; if(a.noGround) A.noGround=true; A.arrowLabel=verb; B.bw=4;
       return dsPic([A,B],[note1,note2]);
     };
   }
@@ -1404,14 +1404,24 @@ var DS_DEMOMAP={"thu-ballpullover": "pullover", "pu-warm-thread": "tspinetwist",
     {title:'Bottom',work:[[[95,96],[112,128],[116,158]]],hand:[116,158],band:[[18,245],[116,158]],labels:[[120,120,'Lead with'],[120,134,'the elbow']]},
     {title:'Shoulder height',work:[[[95,96],[132,100],[166,102]]],hand:[166,102],band:[[18,245],[166,102]],labels:[[112,70,'Stop here']]},
     'Low cable crosses in front of you','1 sec up · 3 sec down');
-  add('Pec Deck Fly','Fly',front({legs:[[95,160],[72,192],[72,246]],legs2:[[95,160],[118,192],[118,246]],lines:[[70,168,120,168]]}),
-    both([46,110],[64,80],{title:'Open (stretch)',labels:[[4,200,'Soft elbows']]}),
-    both([32,126],[5,100],{title:'Together',labels:[[4,200,'Squeeze']]}),
-    'Back on the pad, seat so hands are chest high','1 sec in · 3 sec open');
-  add('Reverse Pec Deck','Fly',front({legs:[[95,160],[72,192],[72,246]],legs2:[[95,160],[118,192],[118,246]],lines:[[70,168,120,168]]}),
-    both([28,122],[5,104],{title:'Start (in front)',labels:[[4,200,'Chest on pad']]}),
-    both([48,96],[84,92],{title:'Arms wide',labels:[[4,200,'Rear delts']]}),
-    'Sit facing the pad','Move from the shoulders, not the hands');
+  // v585: pec deck both ways, seen from above so the arc shows (the front view hid it). Chest faces up the page.
+  function above(el,hd,extra){
+    var m=function(p){ return [190-p[0],p[1]]; }, L=[[66,166],el,hd];
+    var s={noGround:true,head:[95,160],torso:[[66,166],[72,181],[95,186],[118,181],[124,166]],work:[L,L.map(m)],circles:[[hd[0],hd[1],7],[190-hd[0],hd[1],7]]};
+    for(var k in extra||{}) s[k]=extra[k]; return s; }
+  function arcs(a,c,b){ // green path the hands travel, with an arrowhead at the end
+    var P=[],n=10; for(var i=0;i<=n;i++){ var t=i/n,u=1-t; P.push([u*u*a[0]+2*u*t*c[0]+t*t*b[0],u*u*a[1]+2*u*t*c[1]+t*t*b[1]]); }
+    var g=Math.atan2(b[1]-c[1],b[0]-c[0]), h=function(d){ return [b[0]-9*Math.cos(g+d),b[1]-9*Math.sin(g+d)]; };
+    P.push(h(0.6),b,h(-0.6)); return {band:P,band2:P.map(function(p){ return [190-p[0],p[1]]; })}; }
+  var pdIn=arcs([26,116],[32,68],[74,62]), pdOut=arcs([74,62],[32,68],[25,128]);
+  add('Pec Deck Fly','Fly',{},
+    above([36,164],[12,140],{title:'Open (stretch)',lines:[[62,202,128,202]],labels:[[68,222,'Back on pad'],[62,120,'Chest open']]}),
+    above([54,122],[84,88],{title:'Together',lines:[[62,202,128,202]],band:pdIn.band,band2:pdIn.band2,labels:[[68,222,'Back on pad'],[66,48,'Hands meet']]}),
+    'Seen from above. Green = path your hands take','Same soft elbow bend · 1 sec in · squeeze · 3 sec open');
+  add('Reverse Pec Deck','Fly',{},
+    above([54,122],[84,88],{title:'Start (in front)',lines:[[72,136,118,136]],labels:[[62,206,'Face the pad'],[66,60,'Hands in front']]}),
+    above([34,170],[10,150],{title:'Arms wide',lines:[[72,136,118,136]],band:pdOut.band,band2:pdOut.band2,labels:[[56,206,'Squeeze back of'],[56,220,'shoulders']]}),
+    'Seen from above. Green = path your hands take','Chest stays on the pad · soft elbows · 3 sec back');
   add('Low-to-High Cable Fly','Fly',front({lines:[[10,200,10,250],[180,200,180,250]],circles:[[10,246,5],[180,246,5]]}),
     both([38,122],[68,150],{title:'Low and wide',band:[[14,245],[27,150]],band2:[[176,245],[163,150]]}),
     both([26,106],[5,66],{title:'Up and in',band:[[14,245],[90,66]],band2:[[176,245],[100,66]],labels:[[112,50,'Chin height']]}),
