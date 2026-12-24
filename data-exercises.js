@@ -780,7 +780,9 @@ var DS_GYM_PLAN={
   upper:{title:'Gym — Upper',sub:'9 lifts · 25 sets · one rep range every visit; add weight when every set reaches the top',moves:[
     'warmup-armcircle',
     ['gym-inclinepress',3,'8–12'],['gym-row',3,'8–12'],['gym-pulldown',3,'8–12'],['gym-fly',3,'10–15'],
-    ['gym-lateral',3,'12–20'],['gym-reardelt',2,'12–20'],['gym-curl',3,'10–15'],['gym-ohtri',3,'10–15'],
+    // v583: grouped by station. Reverse pec deck stays on the pec deck, then one cable station: low handle
+    // (lateral, curl), then rope (triceps, crunch).
+    ['gym-reardelt',2,'12–20'],['gym-lateral',3,'12–20'],['gym-curl',3,'10–15'],['gym-ohtri',3,'10–15'],
     ['gym-crunch',2,'10–15']]},
   lower:{title:'Gym — Lower',sub:'7 lifts · 18 sets · one rep range every visit; add weight when every set reaches the top',moves:[
     'warmup-hipflow-7','tue-birddog','tue-clamshell',
