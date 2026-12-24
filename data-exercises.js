@@ -1,4 +1,5 @@
-var DS_SAT_ONLY=['up-l2hfly','up-assistcrunch']; // v545: Saturday-only upper moves
+var DS_SAT_ONLY=['up-l2hfly','up-assistcrunch','thu-hammer','mon-tri','up-reardeltfly']; // v545/v582: Saturday-only upper moves
+var DS_SAT_SWAP={'mon-fly':'up-l2hfly','sat-curl':'thu-hammer','sat-ohtriceps':'mon-tri','thu-facepull':'up-reardeltfly'}; // v582: Mon/Thu move -> its Saturday stand-in
 // data-exercises.js — The training program: weekly sessions, reserve moves, warm-ups, setup text, muscle maps.
 // Data only: loaded by index.html before app.js. Functions in here are called later by app.js,
 // so they may use app.js helpers, but nothing in this file may run app.js code at load time.
@@ -381,19 +382,21 @@ var DS_RESERVE_MOVES=[
     // v532 (Dec 3 2026): upper day cut from 21 moves / 55 sets to ~13 moves / ~37 sets (~60 min).
     // Arms moved up right after the compounds; duplicates went to reserve. Press/pull pairs
     // are alternated (~75 s between) so each muscle still gets ~2.5 min.
-    ['mon-inclinepress',3,'3×10–12'],
-    ['thu-row',4,'4×10–12'],
+    // v582 (Dec 23 2026): trimmed to about the gym's weekly volume. One fly, one curl, one triceps and one
+    // rear-delt move a day; Saturday uses the alternate of each (DS_SAT_SWAP) so nothing is dropped.
+    ['mon-inclinepress',2,'2×10–12'],
+    ['thu-row',3,'3×10–12'],
     ['mon-standbandpress',3,'3×10–12'],
     ['ut-slpulldown',3,'3×10–15/side',1],
     ['mon-lateral',3,'3×12–20'],   // v545: moved up — shoulders are a physique priority
-    ['mon-fly',3,'3×12–15'],
+    ['mon-fly',2,'2×12–15'],
     [fly,2,'2×12–20'],
     ['sat-curl',3,'3×12–15'],
     ['sat-ohtriceps',3,'3×12–15'],
     ['thu-facepull',3,'3×15–20'],  // v545: 2→3 (row 3→4) to balance the pressing
-    [rdf,3,'3×12–15'],  // v559: cross-body rear delt fly back after the face pull
-    ['thu-hammer',2,'2×12–15'],
-    ['mon-tri',2,'2×12–15'],
+    [rdf,2,'2×12–15'],  // Saturday only
+    ['thu-hammer',3,'3×12–15'],
+    ['mon-tri',3,'3×12–15'],
     ['mon-bandcrunch',3,'3×12–15'],
     [acr,3,'3×15–20']  // v548: 2→3 (Saturday only) to keep core ~12 sets/wk
   ];
@@ -407,13 +410,14 @@ var DS_RESERVE_MOVES=[
   var inRes={}; DS_RESERVE_MOVES.forEach(function(m){ if(m&&m.id) inRes[m.id]=1; });
   ['mon','thu','sat'].forEach(function(d){ DS_SESSIONS[d].moves.forEach(function(m){ if(m&&m.id&&!keep[m.id]&&!inRes[m.id]&&m.id.indexOf('warmup-')!==0){ inRes[m.id]=1; DS_RESERVE_MOVES.push(m); } }); });
   var wave={
-    mon:['Upper — Heavy','Same upper session all 3 days · alternate press ↔ pull (~75 s between) · HEAVY day: heavier band, bottom of each rep range, 1–2 RIR · ~60 min'],
-    thu:['Upper — Medium','Same upper session all 3 days · alternate press ↔ pull (~75 s between) · MEDIUM day: ranges as written, 1–3 RIR · ~60 min'],
-    sat:['Upper — Light','Same upper session all 3 days · alternate press ↔ pull (~75 s between) · LIGHT day: lighter band, top of each range or past it, last set to failure · ~60 min']
+    mon:['Upper — Heavy','Same presses and pulls all 3 days, Saturday swaps the arm, fly and rear-delt moves · alternate press ↔ pull (~75 s between) · HEAVY day: heavier band, bottom of each rep range, 1–2 RIR · ~45 min'],
+    thu:['Upper — Medium','Same presses and pulls all 3 days, Saturday swaps the arm, fly and rear-delt moves · alternate press ↔ pull (~75 s between) · MEDIUM day: ranges as written, 1–3 RIR · ~45 min'],
+    sat:['Upper — Light','Same presses and pulls all 3 days, Saturday swaps the arm, fly and rear-delt moves · alternate press ↔ pull (~75 s between) · LIGHT day: lighter band, top of each range or past it, last set to failure · ~60 min']
   };
   ['mon','thu','sat'].forEach(function(d){ DS_SESSIONS[d].title=wave[d][0]; DS_SESSIONS[d].sub=wave[d][1]; DS_SESSIONS[d].moves=moves.slice(); });
   // v545: low-to-high fly and band-assisted crunch on Saturday only (chest 33→29 sets/wk, shorter Mon/Thu).
   ['mon','thu'].forEach(function(d){ DS_SESSIONS[d].moves=DS_SESSIONS[d].moves.filter(function(m){ return DS_SAT_ONLY.indexOf(m.id)<0; }); });
+  DS_SESSIONS.sat.moves=DS_SESSIONS.sat.moves.filter(function(m){ return !DS_SAT_SWAP[m.id]; });
   // v532: Saturday only — forearm block (wrist curl palm-up + reverse wrist curl palm-down) before the core.
   var wc=L('mon-forearm');
   if(wc){
