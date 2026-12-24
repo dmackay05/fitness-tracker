@@ -1387,10 +1387,6 @@ var DS_DEMOMAP={"thu-ballpullover": "pullover", "pu-warm-thread": "tspinetwist",
     w([[94,102],[112,60],[70,70]],{title:'Deep stretch',band:[[22,122],[70,70]],labels:[[126,62,'Elbows'],[126,76,'forward']]}),
     w([[94,102],[112,60],[146,38]],{title:'Lockout',band:[[22,122],[146,38]],labels:[[104,150,'Ribs down']]}),
     'Face away from the cable, rope behind your head','1 sec out · 3 sec back');
-  add('Cable Triceps Kickback','Extend',{head:[124,82],torso:[[110,94],[60,138]],legs:[[60,138],[82,192],[72,246],[90,246]],lines:[[172,200,172,250]],circles:[[172,246,5]]},
-    w([[104,100],[68,98],[76,140]],{title:'Bent',band:[[168,245],[76,140]],labels:[[4,70,'Upper arm'],[4,84,'level']]}),
-    w([[104,100],[68,98],[28,96]],{title:'Straight',band:[[168,245],[28,96]],labels:[[4,70,'Squeeze']]}),
-    'Hinge forward facing the low cable','Only the forearm moves');
   add('Cable Face Pull','Pull',join(std,{lines:[[168,34,168,250]],circles:[[162,70,5]]}),
     w([[72,90],[108,84],[142,76]],{title:'Reach',band:[[158,71],[142,76]],labels:[[4,120,'Rope']]}),
     w([[72,90],[40,72],[88,62]],{title:'To the eyes',band:[[158,71],[88,62]],labels:[[4,44,'Elbows high']]}),
@@ -1456,6 +1452,52 @@ var DS_DEMOMAP={"thu-ballpullover": "pullover", "pu-warm-thread": "tspinetwist",
     {title:'Legs out',legs:[[56,184],[112,186],[164,188]],work:[[[56,184],[112,186],[164,188]]],circles:[[158,200,7],[104,174,7]],labels:[[104,120,'Thigh pad'],[104,134,'snug']]},
     {title:'Curled',legs:[[56,184],[112,186],[94,236]],work:[[[56,184],[112,186],[94,236]]],circles:[[84,230,7],[104,174,7]],labels:[[104,120,'Squeeze']]},
     'Knees lined up with the pivot','1 sec curl · 3 sec back');
+  // v581: figures for the busy-machine backups that had none.
+  add('Dumbbell Incline Press','Press',{head:[54,98],torso:[[60,112],[88,188]],legs:[[88,188],[132,192],[132,246],[148,246]],lines:[[40,108,74,192],[74,198,120,198],[96,198,96,250]]},
+    w([[66,126],[54,152],[88,128]],{title:'Start (stretch)',circles:[[88,128,9]],labels:[[104,160,'Bench ~30°']]}),
+    w([[66,126],[94,106],[122,82]],{title:'Press',circles:[[122,82,9]],labels:[[104,160,'Soft elbows']]}),
+    'Shoulder blades back and down','1 sec press · 3 sec back');
+  add('Seated Cable Row','Row',{head:[60,92],torso:[[62,108],[66,188]],legs:[[66,188],[112,178],[146,206],[152,190]],lines:[[40,196,104,196],[70,196,70,250],[172,130,172,250]],circles:[[168,150,5]]},
+    w([[62,122],[98,136],[134,146]],{title:'Reach',band:[[164,150],[134,146]],labels:[[4,60,'Sit tall']]}),
+    w([[62,122],[34,154],[78,156]],{title:'Row',band:[[164,150],[78,156]],labels:[[4,60,'Elbows back'],[96,110,'Squeeze 1 sec']]}),
+    'Torso stays still, no rocking','1 sec pull · 1 sec squeeze · 3 sec out');
+  var bent={head:[134,96],torso:[[120,106],[58,134]],legs:[[58,134],[62,190],[52,246],[70,246]],legs2:[[58,134],[84,196],[110,200]],arm2:[[116,110],[130,150],[132,196]],lines:[[84,204,160,204],[92,204,92,250],[152,204,152,250]]};
+  add('Dumbbell Bent-Over Row','Row',bent,
+    w([[108,112],[106,150],[106,184]],{title:'Reach down',circles:[[106,184,9]],labels:[[4,70,'Flat back']]}),
+    w([[108,112],[70,100],[74,138]],{title:'Row',circles:[[74,138,9]],labels:[[4,70,'Elbow to hip']]}),
+    'One hand and knee on the bench','1 sec pull · squeeze · 3 sec down');
+  add('Dumbbell Curl','Curl',std,
+    w([[72,90],[74,124],[82,158]],{title:'Bottom',circles:[[82,158,9]],labels:[[4,122,'Elbow'],[4,136,'still']]}),
+    w([[72,90],[74,124],[98,96]],{title:'Top (squeeze)',circles:[[98,96,9]],labels:[[4,122,'No swing']]}),
+    'Palms up, full reach at the bottom','1 sec up · squeeze · 3 sec down');
+  add('EGYM Biceps Curl','Curl',{head:[66,86],torso:[[66,102],[62,186]],legs:[[62,186],[112,190],[112,246],[128,246]],lines:[[40,194,92,194],[66,194,66,250],[84,152,126,136],[104,146,104,190]]},
+    w([[66,116],[104,134],[146,142]],{title:'Bottom (stretch)',circles:[[146,142,6]],labels:[[96,60,'Arms on'],[96,74,'the pad']]}),
+    w([[66,116],[104,134],[98,92]],{title:'Top (squeeze)',circles:[[98,92,6]],labels:[[114,60,'Squeeze']]}),
+    'Seat set so your elbows line up with the pivot','1 sec up · 3 sec down');
+  add('Ab Crunch Machine','Crunch',{legs:[[62,188],[112,192],[112,246],[128,246]],lines:[[38,196,96,196],[66,196,66,250]]},
+    {title:'Tall',head:[66,86],torso:[[64,102],[62,188]],work:[[[64,102],[62,188]]],arm:[[64,114],[90,118],[84,92]],labels:[[104,120,'Hips stay'],[104,134,'on the seat']]},
+    {title:'Curled',head:[108,126],torso:[[98,136],[78,150],[62,188]],work:[[[98,136],[78,150],[62,188]]],arm:[[94,142],[120,158],[122,132]],labels:[[104,90,'Ribs to hips']]},
+    'Light hands on the handles','Exhale as you curl · slow back up');
+  add('Dumbbell Lateral Raise','Raise',front(),
+    both([22,128],[26,160],{title:'Bottom',circles:[[69,160,8],[121,160,8]],labels:[[128,120,'Lead with'],[128,134,'elbows']]}),
+    both([36,100],[70,102],{title:'Shoulder height',circles:[[25,102,8],[165,102,8]],labels:[[112,70,'Stop here']]}),
+    'Slight bend in the elbows','1 sec up · 3 sec down');
+  add('Rear Delt Cross-Body Fly','Fly',front({lines:[[14,60,14,250]],circles:[[14,96,5]],arm2:[[95,96],[74,126],[70,156]]}),
+    {title:'Across',work:[[[95,96],[70,104],[42,98]]],hand:[42,98],band:[[18,96],[42,98]],labels:[[112,70,'Soft elbow']]},
+    {title:'Open wide',work:[[[95,96],[132,98],[166,96]]],hand:[166,96],band:[[18,96],[166,96]],labels:[[112,70,'Rear delt']]},
+    'Cable at shoulder height, far hand pulls','Start light · 3 sec back');
+  add('Hack Squat','Squat',{},
+    {title:'Bottom',head:[60,120],torso:[[66,136],[84,200]],legs:[[84,200],[134,176],[122,240]],work:[[[84,200],[134,176],[122,240]]],arm:[[68,146],[88,156],[78,132]],lines:[[40,100,84,236],[104,250,150,228]],labels:[[104,120,'Back flat']]},
+    {title:'Top',head:[46,70],torso:[[52,86],[72,152]],legs:[[72,152],[102,196],[122,240]],work:[[[72,152],[102,196],[122,240]]],arm:[[54,96],[76,106],[66,82]],lines:[[26,52,84,236],[104,250,150,228]],labels:[[104,120,'Soft knees']]},
+    'Start with the sled alone','3 sec down · press through mid-foot');
+  add('Leg Press Calf Raise','Raise',{head:[36,120],torso:[[44,134],[76,200]],arm:[[52,150],[60,180],[80,200]]},
+    {title:'Stretch',legs:[[76,200],[112,162],[148,126],[136,112]],work:[[[112,162],[148,126],[136,112]]],lines:[[22,132,66,212],[66,212,100,212],[84,212,84,250],[126,94,158,130]],labels:[[4,268,'Toes back']]},
+    {title:'Full rise',legs:[[76,200],[112,162],[146,128],[160,112]],work:[[[112,162],[146,128],[160,112]]],lines:[[22,132,66,212],[66,212,100,212],[84,212,84,250],[142,88,174,124]],labels:[[4,268,'Push through the big toe']]},
+    'Balls of the feet on the plate edge, safeties on','Pause in the stretch · full rise');
+  add('Lying Leg Curl','Curl',{head:[24,150],torso:[[38,156],[98,164]],arm:[[44,160],[36,186],[50,196]],lines:[[30,172,132,172],[50,172,50,250],[118,172,118,250]]},
+    {title:'Legs long',legs:[[98,164],[132,164],[172,170]],work:[[[98,164],[132,164],[172,170]]],circles:[[168,160,7]],labels:[[60,130,'Hips down']]},
+    {title:'Curled',legs:[[98,164],[132,164],[122,120]],work:[[[98,164],[132,164],[122,120]]],circles:[[114,124,7]],labels:[[136,110,'Squeeze']]},
+    'Face down, knees just off the pad edge','1 sec curl · 3 sec back');
   // Backups that move the same way as an existing drawing reuse it.
   [['Dumbbell RDL','Smith Machine RDL'],['Smith Hip Thrust','Hip Thrust Machine'],['Dumbbell Split Squat','Split Squat (back foot on floor)']].forEach(function(r){
     DS_SETUPPICS[r[0]]=function(){ return DS_SETUPPICS[r[1]](); };

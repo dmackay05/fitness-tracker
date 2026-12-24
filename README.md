@@ -20,6 +20,12 @@ that syncs to Google Sheets. There is no build step: the files below are served 
 The `data-*.js` files are plain tables loaded before `app.js`. To change an exercise, recipe or
 pose, edit the data file; `app.js` has a one-line pointer where each table used to sit.
 
+## Gym sessions
+
+`data-exercises.js` holds the gym plan: `DS_GYM_PLAN` (Upper and Lower: moves, sets, reps), `DS_GYM_MOVES`
+(machine version of each home move) and `DS_GYM_BACKUPS` / `DS_GYM_ALTS` (busy-machine swaps). A backup copies its
+muscle credit from the move it stands in for. Gym ids start with `gym-` or `egym-`; their loads are plain pounds.
+
 ## Private Google Sheets sync
 
 The GitHub Pages app uses Google sign-in and calls an Apps Script API executable. Your existing web app deployment can be set to **Only myself** or archived. An API executable is a separate deployment and also needs **Only myself** access.

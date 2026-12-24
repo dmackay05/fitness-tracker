@@ -261,24 +261,6 @@ var NUT_TIPS = [
 ];
 
 // ── WORD OF WISDOM (D&C 89) + GROCERY LIST ────────────────────────────
-var WOW_POINTS = {
-  avoid:[
-    {n:"Alcohol", t:"Wine, beer, spirits, and drinks made with them. Watch for alcohol in sauces and cooking wines at restaurants."},
-    {n:"Tobacco", t:"Smoking, chewing, and vaping nicotine products."},
-    {n:"Coffee &amp; tea", t:"The Church defines the \"hot drinks\" as coffee and tea, meaning brewed black, green, and other true teas. Cold brew and iced versions count too."}
-  ],
-  embrace:[
-    {n:"Fruits &amp; vegetables", t:"Wholesome herbs and fruits in their season are encouraged. This is the base of your Mediterranean/MIND/DASH pattern."},
-    {n:"Grains", t:"Called the staff of life: oats, brown rice, quinoa, whole wheat pasta, and bread."},
-    {n:"Meat, sparingly", t:"Meat is permitted but meant to be used sparingly. In practice: build meals on eggs, dairy, beans, lentils, tofu, and fish, and keep poultry or beef to one or two meals a day."}
-  ],
-  drinks:[
-    "Water, milk, and sparkling water",
-    "Herbal teas made from herbs, fruit, or flowers rather than the tea plant (peppermint, chamomile, rooibos, hibiscus, ginger)",
-    "Warm cocoa made with milk, or caffeine-free grain-based hot drinks",
-    "Fruit-infused water or diluted juice"
-  ]
-};
 
 var GROCERY_LIST = [
   {cat:"Produce", items:["Spinach","Mixed greens or romaine","Bell peppers","Broccoli","Zucchini","Carrots","Cucumbers","Cherry tomatoes","Sweet potatoes","Avocados","Onions &amp; garlic","Lemons","Bananas","Apples","Berries (fresh or frozen)","Oranges or grapefruit","Green beans or snap peas"]},

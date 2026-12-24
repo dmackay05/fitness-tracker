@@ -472,7 +472,6 @@ var DS_MV={
   'mon-pushup':{'Chest':1,'Triceps':.5,'Shoulders':.5},
   'mon-ohp':{'Shoulders':1,'Triceps':.5},
   'mon-pullapart':{'Rear Delts':1,'Back':.5},
-  'mon-row':{'Back':1,'Biceps':.5,'Rear Delts':.5},
   /* --- v99: these were logging real working sets but contributing zero muscle
      volume, because they had no DS_MV entry. The bodyweight leg circuit and the
      pull-up ladder were the biggest gaps. --- */
@@ -522,13 +521,9 @@ var DS_MV={
   'mon-standbandpress':{'Chest':1,'Triceps':.5,'Shoulders':.5},
   'mon-slamskull':{'Triceps':1},
   'thu-ballpullover':{'Back':1,'Chest':.5,'Core':.5},
-  'pu-hang':{'Back':.5},
-  'pu-scaprow':{'Back':1,'Rear Delts':.5,'Biceps':.5},
-  'pu-aussie':{'Back':1,'Biceps':.5,'Rear Delts':.5,'Core':.5},
   'pu-jackknife':{'Back':1,'Biceps':.5},
   'pu-jacktop':{'Back':.5,'Biceps':.5},
   'pu-bandtop':{'Back':.5,'Biceps':.5},
-  'pu-bodyweight':{'Back':1,'Biceps':1,'Core':.5},
   // Forearm/grip attribution. Hangs, rows and curls load the flexor-pronator mass
   // heavily — the exact tissue involved in medial epicondylitis — and none of it
   // was being counted anywhere.
@@ -736,12 +731,11 @@ var DS_GYM_MOVES=[
   ['thu-hammer','gym-hammer','Cable Rope Hammer Curl','Low cable · rope','Thumbs up, elbows pinned'],
   ['sat-ohtriceps','gym-ohtri','Cable Overhead Triceps Extension','Cable · rope, facing away','Elbows point forward, deep stretch behind the head'],
   ['mon-tri','gym-pushdown','Cable Pushdown','High cable · rope or bar','Elbows at your sides, lock out fully'],
-  ['up-kickback','gym-kickback','Cable Triceps Kickback','Low cable','Upper arm level with torso, only the forearm moves'],
   ['thu-facepull','gym-facepull','Cable Face Pull','High cable · rope','Pull toward the eyes, elbows high'],
   ['up-reardeltfly','gym-reardelt','Reverse Pec Deck','Pec deck, facing the pad','Arms wide, move from the shoulders'],
   ['sat-shrug','gym-shrug','Machine Shrug','Smith machine or shrug machine','Straight up, pause 1–2 sec at the top'],
   ['mon-bandcrunch','gym-crunch','Cable Crunch','High cable · rope, kneeling','Curl ribs toward pelvis, hips stay still'],
-  ['tue-spanish','gym-legpress','Leg Press','Leg press or hack squat machine','Feet shoulder width, lower as far as your low back stays on the pad','8–12'],
+  ['tue-spanish','gym-legpress','Leg Press','Leg press or hack squat machine','Feet shoulder width, lower as far as your low back stays on the pad'],
   ['low-splitsquat','gym-splitsquat','Smith Split Squat (back foot on floor)','Smith machine','Long stance, drop straight down, start with the bar alone'],
   ['fri-slrdl','gym-rdl','Smith Machine RDL','Smith machine','Hips back, flat back, stop where your hamstrings stop you. Start light'],
   ['mon-calf','gym-calf','Standing Calf Raise Machine','Calf raise machine','Full stretch at the bottom, pause, full rise'],
@@ -749,46 +743,63 @@ var DS_GYM_MOVES=[
   ['tue-legext','gym-legext','Leg Extension Machine','Leg extension machine','Knee lined up with the pivot, control down'],
   ['fri-seatcurl','gym-seatcurl','Seated Leg Curl Machine','Seated leg curl machine','Thigh pad snug, curl fully, slow return']
 ];
-var DS_GYM_BY_HOME={};
-(function(){ try{
-  var all=[]; ['mon','tue','thu','fri','sat'].forEach(function(d){ all=all.concat(DS_SESSIONS[d].moves); });
-  all=all.concat(DS_RESERVE_MOVES);
-  DS_GYM_MOVES.forEach(function(r){
-    var home=null; for(var i=0;i<all.length;i++){ if(all[i]&&all[i].id===r[0]){ home=all[i]; break; } }
-    if(!home) return;
-    var g={id:r[1],name:r[2],equip:r[3],cue:r[4],rxReps:r[5]||null,gym:true,load:true,log:'setsreps',
-      slot:home.slot,target:home.target,cal:home.cal,sets:home.sets,rx:home.rx,tempo:home.tempo};
-    if(r[5]) g.rx=(g.sets||3)+'×'+r[5];
-    DS_GYM_BY_HOME[r[0]]=g;
-    DS_RESERVE_MOVES.push(g);
-    if(DS_MV[r[0]]) DS_MV[g.id]=DS_MV[r[0]];
-  });
-}catch(e){ console.error('gym moves',e); } })();
-
-// v578: one-tap backups for a busy machine. Each backup is its own move so its weights log separately.
-// [id, name, equip, cue]
+// v581: one-tap backups for a busy machine, plus moves David logged at the gym himself. Each is its own
+// move so its weights log separately; it copies slot, target and muscle credit from the move it backs up.
+// [id, name, equip, cue, stands in for, one side at a time]
 var DS_GYM_BACKUPS=[
-  ['gym-alt-dbincline','Dumbbell Incline Press','Dumbbells · bench ~30°','Shoulder blades back and down, lower to upper chest'],
-  ['gym-alt-cablerow','Seated Cable Row','Seated cable row station','Sit tall, drive elbows back, squeeze 1 sec, no rocking'],
-  ['gym-alt-dblateral','Dumbbell Lateral Raise','Dumbbells','Lead with the elbows to shoulder height, slow down'],
-  ['gym-alt-dbcurl','Dumbbell Curl','Dumbbells','Elbows still, palms up, no swinging'],
-  ['gym-alt-hacksquat','Hack Squat','Hack squat machine','Back flat on the pad, lower under control, start with the sled alone'],
-  ['gym-alt-dbsplit','Dumbbell Split Squat','Dumbbells','Long stance, both feet on the floor, drop straight down'],
-  ['gym-alt-dbrdl','Dumbbell RDL','Dumbbells','Hips back, flat back, dumbbells close to your legs'],
-  ['gym-alt-smiththrust','Smith Hip Thrust','Smith machine and bench · pad the bar','Chin tucked, ribs down, squeeze 1 sec at the top'],
-  ['gym-alt-pressCalf','Leg Press Calf Raise','Leg press machine','Balls of the feet on the plate edge, safeties on, full stretch and rise'],
-  ['gym-alt-lyingcurl','Lying Leg Curl','Lying leg curl machine','Hips down, curl fully, slow return']
+  ['gym-alt-dbincline','Dumbbell Incline Press','Dumbbells · bench ~30°','Shoulder blades back and down, lower to upper chest','gym-inclinepress'],
+  ['gym-alt-cablerow','Seated Cable Row','Seated cable row station','Sit tall, drive elbows back, squeeze 1 sec, no rocking','gym-row'],
+  ['gym-dbrow','Dumbbell Bent-Over Row','Dumbbell and bench','Hand and knee on the bench, flat back, pull the elbow toward your hip','gym-row',1],
+  ['gym-alt-dblateral','Dumbbell Lateral Raise','Dumbbells','Lead with the elbows to shoulder height, slow down','gym-lateral'],
+  ['gym-alt-crossfly','Rear Delt Cross-Body Fly','Cable at shoulder height','Start light, soft elbow, sweep across and back. Skip it if your arm hurts','gym-reardelt',1],
+  ['gym-alt-dbcurl','Dumbbell Curl','Dumbbells','Elbows still, palms up, no swinging','gym-curl2'],
+  ['egym-curl','EGYM Biceps Curl','EGYM biceps machine','Upper arms flat on the pad, lower slowly, no jerking','gym-curl2'],
+  ['gym-alt-abmachine','Ab Crunch Machine','Ab crunch machine','Curl ribs toward pelvis, abs do the work and not the arms','gym-crunch'],
+  ['gym-alt-hacksquat','Hack Squat','Hack squat machine','Back flat on the pad, lower under control, start with the sled alone','gym-legpress'],
+  ['gym-alt-dbsplit','Dumbbell Split Squat','Dumbbells','Long stance, both feet on the floor, drop straight down','gym-splitsquat',1],
+  ['gym-alt-dbrdl','Dumbbell RDL','Dumbbells','Hips back, flat back, dumbbells close to your legs','gym-rdl'],
+  ['gym-alt-smiththrust','Smith Hip Thrust','Smith machine and bench · pad the bar','Chin tucked, ribs down, squeeze 1 sec at the top','gym-hipthrust'],
+  ['gym-alt-pressCalf','Leg Press Calf Raise','Leg press machine','Balls of the feet on the plate edge, safeties on, full stretch and rise','gym-calf'],
+  ['gym-alt-lyingcurl','Lying Leg Curl','Lying leg curl machine','Hips down, curl fully, slow return','gym-seatcurl']
 ];
 // planned move -> backups, first choice first
 var DS_GYM_ALTS={
-  'gym-inclinepress':['gym-alt-dbincline','gym-chestpress'],'gym-row':['gym-alt-cablerow'],
+  'gym-inclinepress':['gym-alt-dbincline','gym-chestpress'],'gym-row':['gym-alt-cablerow','gym-dbrow'],
   'gym-pulldown':['gym-slpulldown'],'gym-fly':['gym-l2hfly'],'gym-lateral':['gym-alt-dblateral'],
-  'gym-reardelt':['gym-facepull'],'gym-curl':['gym-alt-dbcurl','gym-curl2'],'gym-ohtri':['gym-pushdown'],
+  'gym-reardelt':['gym-facepull','gym-alt-crossfly'],'gym-curl':['egym-curl','gym-alt-dbcurl','gym-curl2','gym-hammer'],
+  'gym-ohtri':['gym-pushdown'],'gym-crunch':['gym-alt-abmachine'],
   'gym-legpress':['gym-alt-hacksquat'],'gym-splitsquat':['gym-alt-dbsplit'],'gym-rdl':['gym-alt-dbrdl'],
   'gym-calf':['gym-alt-pressCalf'],'gym-hipthrust':['gym-alt-smiththrust'],'gym-seatcurl':['gym-alt-lyingcurl']
 };
+// v581: the two gym sessions. A string is a warm-up / prep move from the plan; [id, sets, reps] is a gym move.
+var DS_GYM_PLAN={
+  upper:{title:'Gym — Upper',sub:'9 lifts · 25 sets · one rep range every visit; add weight when every set reaches the top',moves:[
+    'warmup-armcircle',
+    ['gym-inclinepress',3,'8–12'],['gym-row',3,'8–12'],['gym-pulldown',3,'8–12'],['gym-fly',3,'10–15'],
+    ['gym-lateral',3,'12–20'],['gym-reardelt',2,'12–20'],['gym-curl',3,'10–15'],['gym-ohtri',3,'10–15'],
+    ['gym-crunch',2,'10–15']]},
+  lower:{title:'Gym — Lower',sub:'7 lifts · 18 sets · one rep range every visit; add weight when every set reaches the top',moves:[
+    'warmup-hipflow-7','tue-birddog','tue-clamshell',
+    ['gym-legpress',3,'8–12'],['gym-rdl',3,'10–15'],['gym-splitsquat',2,'10–15/leg'],['gym-hipthrust',2,'8–12'],
+    ['gym-legext',2,'10–15'],['gym-seatcurl',2,'10–15'],['gym-calf',4,'10–15']]}
+};
 (function(){ try{
-  DS_GYM_BACKUPS.forEach(function(r){
-    DS_RESERVE_MOVES.push({id:r[0],name:r[1],equip:r[2],cue:r[3],gym:true,load:true,log:'setsreps',sets:3,rx:'3×10–15',cal:20});
+  var home=[], res={}; ['mon','tue','thu','fri','sat'].forEach(function(d){ home=home.concat(DS_SESSIONS[d].moves); });
+  home=home.concat(DS_RESERVE_MOVES);
+  DS_GYM_MOVES.forEach(function(r){
+    var h=null; for(var i=0;i<home.length;i++){ if(home[i]&&home[i].id===r[0]){ h=home[i]; break; } }
+    if(!h){ console.error('gym move has no home match',r[0]); return; }
+    res[r[1]]={id:r[1],name:r[2],equip:r[3],cue:r[4],gym:true,load:true,log:'setsreps',slot:h.slot,target:h.target,
+      cal:h.cal,sets:h.sets,rx:h.rx,tempo:h.tempo,uni:/\/(side|leg)/.test(h.rx||'')};
+    DS_RESERVE_MOVES.push(res[r[1]]);
+    if(DS_MV[r[0]]) DS_MV[r[1]]=DS_MV[r[0]];
   });
-}catch(e){ console.error('gym backups',e); } })();
+  DS_MV['gym-legpress']={'Quads':1,'Glutes':0.5}; // more hip travel than the Spanish squat it maps from
+  ['upper','lower'].forEach(function(k){ DS_GYM_PLAN[k].moves.forEach(function(r){ if(typeof r!=='string'&&res[r[0]]){ res[r[0]].sets=r[1]; res[r[0]].rx=r[1]+'×'+r[2]; } }); });
+  DS_GYM_BACKUPS.forEach(function(r){
+    var p=res[r[4]]; if(!p){ console.error('gym backup has no parent',r[0]); return; }
+    DS_RESERVE_MOVES.push({id:r[0],name:r[1],equip:r[2],cue:r[3],gym:true,load:true,log:'setsreps',slot:p.slot,target:p.target,
+      cal:p.cal,sets:p.sets,rx:String(p.rx).replace(/\/(side|leg)/,'')+(r[5]?'/side':''),tempo:p.tempo,uni:!!r[5]});
+    DS_MV[r[0]]=DS_MV[r[4]];
+  });
+}catch(e){ console.error('gym moves',e); } })();

@@ -179,7 +179,7 @@ var store = (function() {
 })();
 
 // ── SECRETS — stored in localStorage, entered via Settings UI ───────────
-var APP_BUILD = "v580 — 2026-12-22";
+var APP_BUILD = "v581 — 2026-12-23";
 try{ console.log("Fitness Tracker build:", APP_BUILD); }catch(e){}
 var SHEETS_DEPLOYMENT   = store.get('ft_sheets_deployment')  || "";
 var APP_PIN = (function(){ var p=store.get('ft_pin'); p=(p==null?"":String(p)).trim(); return /^\d{4}$/.test(p)?p:""; })();
@@ -805,6 +805,8 @@ var OV_BAND_MAP={
   "clench 75 loop (black 41in":"Clench black (75)",
   "green mini loop 13in (2–20)":"Clench green mini 13in (2–20)"
 };
+// v581: gym weights are plain pounds, so the tube names above must not be applied to them.
+function dsIsGymId(id){ return /^e?gym-/.test(String(id||'')); }
 function ovNormBand(s){
   if(!s) return "";
   return String(s).split("|").map(function(p){ var t=p.trim(); return OV_BAND_MAP[t.toLowerCase()]||t; }).join("|");
@@ -819,7 +821,7 @@ function buildOverloadPayload(){
       var exId=String(e.id).slice(5);
       if(OV_SKIP_RE.test(exId)) return;
       if(!ov[exId]) ov[exId]=[];
-      ov[exId].push({date:k, band:ovNormBand(e.load), reps:(e.reps!=null?String(e.reps):""), sets:(e.sets!=null?String(e.sets):""), rir:(e.rir!=null?e.rir:"")});
+      ov[exId].push({date:k, band:dsIsGymId(exId)?String(e.load||'').replace(/ lb tube/g,''):ovNormBand(e.load), reps:(e.reps!=null?String(e.reps):""), sets:(e.sets!=null?String(e.sets):""), rir:(e.rir!=null?e.rir:"")});
     });
   });
   return Object.keys(ov).length ? {overload:ov} : null;
@@ -1051,6 +1053,7 @@ function fetchOverloadCache(){
     rows.forEach(function(r){
       var exId=r["Exercise ID"]||""; var date=r["Date"]||"";
       if(!exId||!date) return;
+      if(dsIsGymId(exId)) r["Band / Weight"]=String(r["Band / Weight"]||"").replace(/ lb tube/g,"");
       var prev=DS_CLOUD_LAST[exId];
       if(!prev || date>prev.date){
         DS_CLOUD_LAST[exId]={date:date, reps:dsCleanField(r["Reps"]||""), load:dsCleanField(r["Band / Weight"]||""), sets:dsCleanField(r["Sets"]||""), rir:dsCleanField(r["RIR"]||"")};
@@ -3059,11 +3062,9 @@ function trkTryRestore(){
     trk.active=true; trk.paused=true; // always resume paused — GPS watch needs a fresh user tap to reacquire cleanly
     trk.activity=s.activity||"ride"; trk.elapsedMs=(s.elapsedMs||0)+(s.paused?0:(Date.now()-(s.startTs||Date.now())));
     trk.distM=s.distM||0; trk.lastPt=s.lastPt||null; trk.startTs=Date.now(); trk.ruckLb=s.ruckLb||0;
-    var rideBtn=document.getElementById("trk-ride"), walkBtn=document.getElementById("trk-walk"), ruckBtn=document.getElementById("trk-ruck"), runBtn=document.getElementById("trk-run");
-    if(rideBtn&&walkBtn&&ruckBtn){ rideBtn.classList.toggle("sel",trk.activity==="ride"); walkBtn.classList.toggle("sel",trk.activity==="walk"); ruckBtn.classList.toggle("sel",trk.activity==="ruck"); if(runBtn) runBtn.classList.toggle("sel",trk.activity==="run"); }
+    var rideBtn=document.getElementById("trk-ride"), walkBtn=document.getElementById("trk-walk");
+    if(rideBtn&&walkBtn){ rideBtn.classList.toggle("sel",trk.activity==="ride"); walkBtn.classList.toggle("sel",trk.activity==="walk"); }
     var distEl=document.getElementById("trk-dist"); if(distEl) distEl.style.color = trk.activity==="ride" ? "#fb923c" : (trk.activity==="ruck" ? "#c4b5fd" : (trk.activity==="run" ? "#f472b6" : "#6fcf97"));
-    var ruckLbEl=document.getElementById("trk-ruck-lb"); if(ruckLbEl){ ruckLbEl.style.display = trk.activity==="ruck" ? "block" : "none"; if(trk.ruckLb) ruckLbEl.value=trk.ruckLb; }
-    var ivlPanelR=document.getElementById('ivl-panel'); if(ivlPanelR) ivlPanelR.style.display = (trk.activity==="ride"||trk.activity==="walk"||trk.activity==="run") ? "block" : "none";
     var startBtn=document.getElementById("trk-start"), pauseBtn=document.getElementById("trk-pause"), finishBtn=document.getElementById("trk-finish");
     if(startBtn) startBtn.style.display="none";
     if(pauseBtn){ pauseBtn.style.display="block"; pauseBtn.textContent="Resume"; }
@@ -3078,100 +3079,21 @@ function setTrackActivity(a){
   trk.activity=a;
   document.getElementById("trk-ride").classList.toggle("sel",a==="ride");
   document.getElementById("trk-walk").classList.toggle("sel",a==="walk");
-  var ruckBtn=document.getElementById("trk-ruck"); if(ruckBtn) ruckBtn.classList.toggle("sel",a==="ruck");
-  var runBtn=document.getElementById("trk-run"); if(runBtn) runBtn.classList.toggle("sel",a==="run");
   document.getElementById("trk-dist").style.color = a==="ride" ? "#fb923c" : (a==="ruck" ? "#c4b5fd" : (a==="run" ? "#f472b6" : "#6fcf97"));
-  var ruckLbEl=document.getElementById("trk-ruck-lb"); if(ruckLbEl) ruckLbEl.style.display = a==="ruck" ? "block" : "none";
-  // Intervals apply to rides, plain walks, and runs (steady pace is the point of a ruck, so skip there)
-  var ivlPanel=document.getElementById('ivl-panel'); if(ivlPanel) ivlPanel.style.display = (a==="ride"||a==="walk"||a==="run") ? "block" : "none";
-  var ivlHint=document.getElementById('ivl-hint'); if(ivlHint) ivlHint.textContent = a==="walk" ? "Great for interval walking — try 1:00 push / 1:30 ease" : (a==="run" ? "Run/walk intervals — try 1:00 push / 2:00 ease while building up" : "Optional push/ease surges");
-  if(a==="ruck"){ ivlOff(); }
 }
-// ── RIDE INTERVALS (push/ease surge intervals layered on top of GPS tracking) ──
-var ivl = {on:false, work:60, rest:120, rounds:6, phase:null, phaseEndsAt:0, roundsDone:0, remainMs:0, label:'', started:false};
-var IVL_PRESETS = {
-  short:  {work:30,  rest:90,  rounds:8, label:'30s push / 90s ease \u00d7 8'},
-  std:    {work:60,  rest:120, rounds:6, label:'1:00 push / 2:00 ease \u00d7 6'},
-  long:   {work:120, rest:180, rounds:5, label:'2:00 push / 3:00 ease \u00d7 5'},
-  walk1:  {work:60,  rest:90,  rounds:9, label:'1:00 push / 1:30 ease \u00d7 9'}
-};
-function ivlSetPreset(key){
-  var p=IVL_PRESETS[key]; if(!p) return;
-  ivl.work=p.work; ivl.rest=p.rest; ivl.rounds=p.rounds; ivl.label=p.label; ivl.on=true; ivl.started=false;
-  document.querySelectorAll('.ivl-preset').forEach(function(b){b.style.border='1px solid #ffffff1a';b.style.background='transparent';b.style.color='#ccc';});
-  var btn=document.getElementById('ivl-preset-'+key); if(btn){btn.style.border='1px solid #fb923c';btn.style.background='#fb923c18';btn.style.color='#fb923c';}
-  if(trk.active && (trk.activity==='ride'||trk.activity==='walk'||trk.activity==='run') && !trk.paused) ivlBegin();
-  ivlRenderStatus();
-}
-function ivlSetCustom(){
-  var w=parseInt(document.getElementById('ivl-c-work').value)||0;
-  var r=parseInt(document.getElementById('ivl-c-rest').value)||0;
-  var n=parseInt(document.getElementById('ivl-c-rounds').value)||0;
-  if(w<=0||r<=0||n<=0){ return; }
-  ivl.work=w; ivl.rest=r; ivl.rounds=n; ivl.label=w+'s push / '+r+'s ease \u00d7 '+n; ivl.on=true; ivl.started=false;
-  document.querySelectorAll('.ivl-preset').forEach(function(b){b.style.border='1px solid #ffffff1a';b.style.background='transparent';b.style.color='#ccc';});
-  if(trk.active && (trk.activity==='ride'||trk.activity==='walk'||trk.activity==='run') && !trk.paused) ivlBegin();
-  ivlRenderStatus();
-}
-function ivlOff(){
-  ivl.on=false; ivl.phase=null; ivl.started=false;
-  document.querySelectorAll('.ivl-preset').forEach(function(b){b.style.border='1px solid #ffffff1a';b.style.background='transparent';b.style.color='#ccc';});
-  ivlRenderStatus();
-}
+// Short tone shared by the rest timer and the pacers.
+var _beepCtx=null;
 function ivlBeep(freq,durMs){
   try{
     var AC=window.AudioContext||window.webkitAudioContext; if(!AC) return;
-    if(!ivl._ctx) ivl._ctx=new AC();
-    var ctx=ivl._ctx, o=ctx.createOscillator(), g=ctx.createGain();
+    if(!_beepCtx) _beepCtx=new AC();
+    var ctx=_beepCtx, o=ctx.createOscillator(), g=ctx.createGain();
     o.frequency.value=freq; o.connect(g); g.connect(ctx.destination);
     g.gain.setValueAtTime(0.15,ctx.currentTime);
     g.gain.exponentialRampToValueAtTime(0.001,ctx.currentTime+durMs/1000);
     o.start(); o.stop(ctx.currentTime+durMs/1000);
   }catch(e){ftCaught(e,'ivlBeep');}
 }
-function ivlCue(phase){
-  try{ if(navigator.vibrate) navigator.vibrate(phase==='work'?[220]:[110,90,110,90,110]); }catch(e){}
-  if(phase==='work') ivlBeep(880,220); else ivlBeep(440,300);
-}
-function ivlBegin(){
-  if(!ivl.on) return;
-  ivl.phase='work'; ivl.roundsDone=0; ivl.phaseEndsAt=Date.now()+ivl.work*1000; ivl.started=true;
-  ivlCue('work');
-}
-function ivlPauseFreeze(){
-  if(!ivl.on||!ivl.phase) return;
-  ivl.remainMs=Math.max(ivl.phaseEndsAt-Date.now(),0);
-}
-function ivlResume(){
-  if(!ivl.on||!ivl.phase) return;
-  ivl.phaseEndsAt=Date.now()+ivl.remainMs;
-}
-function ivlTick(){
-  if(!ivl.on||!ivl.phase) return;
-  var now=Date.now();
-  if(now>=ivl.phaseEndsAt){
-    if(ivl.phase==='work'){
-      ivl.phase='rest'; ivl.phaseEndsAt=now+ivl.rest*1000; ivlCue('rest');
-    } else {
-      ivl.roundsDone++;
-      if(ivl.roundsDone>=ivl.rounds){ ivl.phase='done'; try{ if(navigator.vibrate) navigator.vibrate([200,100,200,100,200]); }catch(e){} }
-      else { ivl.phase='work'; ivl.phaseEndsAt=now+ivl.work*1000; ivlCue('work'); }
-    }
-  }
-  ivlRenderStatus();
-}
-function ivlRenderStatus(){
-  var el=document.getElementById('ivl-status'); if(!el) return;
-  if(!ivl.on){ el.textContent=''; el.style.color='#555'; return; }
-  if(!trk.active){ el.textContent='Intervals armed: '+ivl.label+' \u2014 starts when you tap Start'; el.style.color='#888'; return; }
-  if(ivl.phase==='done'){ el.textContent='\ud83c\udfc1 Intervals complete \u2014 '+ivl.rounds+'/'+ivl.rounds+' rounds'; el.style.color='#4ade80'; return; }
-  var remain=Math.max(Math.ceil((ivl.phaseEndsAt-Date.now())/1000),0);
-  var m=Math.floor(remain/60), s=remain%60;
-  var tstr=m+':'+String(s).padStart(2,'0');
-  if(ivl.phase==='work'){ el.textContent='\ud83d\udd25 PUSH \u2014 '+tstr+'  (round '+(ivl.roundsDone+1)+'/'+ivl.rounds+')'; el.style.color='#fb923c'; }
-  else { el.textContent='\ud83d\ude0c EASE \u2014 '+tstr+'  (round '+(ivl.roundsDone+1)+'/'+ivl.rounds+')'; el.style.color='#6fcf97'; }
-}
-
 function trkStatus(msg,color){ var s=document.getElementById('trk-status'); s.textContent=msg; s.style.color=color||'#666'; }
 function _hav(a,b){
   var R=6371000, toR=Math.PI/180;
@@ -3183,9 +3105,8 @@ function trkReqWake(){ try{ if("wakeLock" in navigator) navigator.wakeLock.reque
 function trkRelWake(){ try{ if(trk.wakeLock){ trk.wakeLock.release(); trk.wakeLock=null; } }catch(e){} }
 
 function trkStart(){
-  if(!navigator.geolocation){ trkStatus("GPS not available — use manual entry below","#f87171"); return; }
+  if(!navigator.geolocation){ trkStatus("GPS not available on this device — log it from the Log tab","#f87171"); return; }
   trk.active=true; trk.paused=false; trk.startTs=Date.now(); trk.elapsedMs=0; trk.distM=0; trk.lastPt=null;
-  if(trk.activity==='ruck'){ var rlb=document.getElementById("trk-ruck-lb"); trk.ruckLb=rlb?(parseFloat(rlb.value)||0):0; }
   document.getElementById("trk-start").style.display="none";
   document.getElementById("trk-pause").style.display="block";
   document.getElementById("trk-finish").style.display="block";
@@ -3194,11 +3115,10 @@ function trkStart(){
   trkReqWake();
   trk.watchId=navigator.geolocation.watchPosition(trkOnPos, trkOnErr, {enableHighAccuracy:true, maximumAge:1000, timeout:20000});
   trk.ticker=setInterval(trkTick,1000); trkTick();
-  if((trk.activity==='ride'||trk.activity==='walk'||trk.activity==='run') && ivl.on) ivlBegin(); else { ivl.phase=null; }
   trkPersist();
 }
 function trkOnErr(e){
-  if(e && e.code===1) trkStatus("Location permission denied — use manual entry","#f87171");
+  if(e && e.code===1) trkStatus("Location permission denied — log it from the Log tab instead","#f87171");
   else trkStatus("GPS signal weak — keep moving outdoors","#fbbf24");
 }
 function trkOnPos(p){
@@ -3221,7 +3141,6 @@ function trkOnPos(p){
   trkPersist();
 }
 function trkTick(){
-  if(trk.active && !trk.paused){ /* elapsed advances live via startTs */ ivlTick(); }
   trkUpdate();
   trkPersist();
 }
@@ -3243,11 +3162,9 @@ function trkTogglePause(){
     trk.paused=false; trk.startTs=Date.now(); document.getElementById("trk-pause").textContent="Pause"; trkReqWake(); trkStatus("Resumed","#6fcf97");
     if(trk.watchId==null && navigator.geolocation){ trk.watchId=navigator.geolocation.watchPosition(trkOnPos, trkOnErr, {enableHighAccuracy:true, maximumAge:1000, timeout:20000}); }
     if(!trk.ticker){ trk.ticker=setInterval(trkTick,1000); }
-    ivlResume();
   }
-  else { trk.paused=true; trk.elapsedMs+=Date.now()-trk.startTs; document.getElementById("trk-pause").textContent="Resume"; trkStatus("Paused","#888"); ivlPauseFreeze(); }
+  else { trk.paused=true; trk.elapsedMs+=Date.now()-trk.startTs; document.getElementById("trk-pause").textContent="Resume"; trkStatus("Paused","#888"); }
   trkUpdate();
-  ivlRenderStatus();
   trkPersist();
 }
 function trkStop(){
@@ -3259,39 +3176,21 @@ function trkStop(){
   document.getElementById("trk-pause").style.display="none";
   document.getElementById("trk-finish").style.display="none";
   try{ localStorage.removeItem("trk_session"); }catch(e){ftCaught(e,'trkStop');}
-  ivl.phase=null;
 }
 function trkFinish(){
   if(trk._finishing) return;
   trk._finishing=true;
   var miles=+(trk.distM/1609.344).toFixed(2);
   var dur=Math.round(trkElapsedMs()/60000);
-  var ivlData=ivl.started?{label:ivl.label,work:ivl.work,rest:ivl.rest,rounds:ivl.rounds,roundsDone:ivl.roundsDone}:null;
-  var ivlNote=ivlData?(' \u00b7 Intervals: '+ivl.label+' ('+ivl.roundsDone+'/'+ivl.rounds+' rounds completed)'):'';
   trkStop();
   if(miles<=0 && dur<=0){ trkStatus("Nothing to save",""); trkReset(); trk._finishing=false; return; }
-  trkCommit(miles,dur,"GPS tracked"+ivlNote,null,ivlData);
+  trkCommit(miles,dur,"GPS tracked");
   trkReset();
-  ivlOff();
   var _lbl=trk.activity==="ride"?"ride":(trk.activity==="ruck"?"ruck":(trk.activity==="run"?"run":"walk"));
   trkStatus("✓ Saved "+miles.toFixed(2)+" mi "+_lbl,"#6fcf97");
   trk._finishing=false;
 }
 function trkReset(){ trk.distM=0; trk.elapsedMs=0; trk.lastPt=null; trkUpdate(); }
-function trkSaveManual(){
-  var miles=parseFloat(document.getElementById("trk-m-miles").value)||0;
-  var dur=parseInt(document.getElementById("trk-m-min").value)||0;
-  var avgHr=parseInt((document.getElementById("trk-m-hr")||{}).value)||0;
-  if(trk.activity==='ruck'){ var rlb=document.getElementById("trk-ruck-lb"); trk.ruckLb=rlb?(parseFloat(rlb.value)||0):0; }
-  if(miles<=0 && dur<=0){ trkStatus("Enter miles or minutes first","#fbbf24"); return; }
-  trkCommit(+miles.toFixed(2),dur,"manual",avgHr);
-  document.getElementById("trk-m-miles").value=""; document.getElementById("trk-m-min").value="";
-  var hrEl=document.getElementById("trk-m-hr"); if(hrEl) hrEl.value="";
-  var zoneMsg="";
-  if(avgHr && (trk.activity==="ride"||trk.activity==="run")){ var z=dsHrZone(avgHr); if(z) zoneMsg=" \u2014 "+z.zone+" ("+Math.round(z.pct)+"% max HR)"; }
-  var _lbl=trk.activity==="ride"?"ride":(trk.activity==="ruck"?"ruck":(trk.activity==="run"?"run":"walk"));
-  trkStatus("✓ Saved "+miles.toFixed(2)+" mi "+_lbl+" (manual)"+zoneMsg,"#6fcf97");
-}
 function trkCommit(miles,dur,source,avgHr,intervals){
   var day=getDay();
   var _startTs=trk.startTs||null, _endTs=Date.now();
@@ -3516,7 +3415,7 @@ var FT_RUN_WEEKS=[
 // v580: two-panel figures for the Run tab. Each panel is written in left-panel coordinates.
 function ftRunPic(a,b,lab,notes){ a.arrow=true; a.arrowLabel=lab; return dsPic2(a,b,notes); }
 function ftP(title,head,torso,legs,arm,more){ return dsMk({title:title,head:head,torso:torso,legs:legs,arm:arm},more||{}); }
-var FT_STAND_T=[[95,76],[95,146]], FT_STAND_L=[[95,146],[95,198],[95,249],[112,249]], FT_WALL=[[170,60,170,252]];
+var FT_STAND_L=[[95,146],[95,198],[95,249],[112,249]], FT_WALL=[[170,60,170,252]];
 var FT_RUN_FIGS={
   walk:function(){ return ftRunPic(
     ftP('Step',[95,56],[[95,72],[95,142]],[[95,142],[118,194],[134,249],[148,247]],[[95,86],[82,118],[70,142]],{legs2:[[95,142],[78,196],[58,247],[70,251]],arm2:[[95,86],[110,116],[128,132]]}),
@@ -5181,7 +5080,7 @@ function dsLayoutReset(sk){
    removed moves, Total swaps), so the toggle never changes the home plan. */
 var DS_GYM_ON={}; try{ DS_GYM_ON=JSON.parse(store.get("ds_gym_on")||"{}")||{}; }catch(e){ ftCaught(e,'startup'); DS_GYM_ON={}; }
 var DS_GYM_INTRO_DAYS=14;
-function dsGymDayOK(sk){ return sk!=='wed'&&sk!=='sun'&&ftIsOwner()&&!dsDayIsCustom(sk); }
+function dsGymDayOK(sk){ return ftIsOwner()&&!dsDayIsCustom(sk); } // v581: any day, Wed and Sun included
 function dsGymOn(sk){ return !!DS_GYM_ON[activeDate]&&sk===dsSessionKey(activeDate)&&dsGymDayOK(sk); }
 // First two weeks at the gym (counted from the first gym date): stop about 3 reps short.
 function dsGymIntro(){
@@ -5190,42 +5089,19 @@ function dsGymIntro(){
   var n=(new Date(activeDate+'T12:00:00')-new Date(first+'T12:00:00'))/86400000;
   return n>=0&&n<DS_GYM_INTRO_DAYS;
 }
-// v577: upper days at the gym run a short fixed list (about an hour) instead of mirroring the home
-// session move for move. [gym id, sets, home ids to take the day's rep range from]. Lower days still mirror.
-var DS_GYM_UPPER=[
-  ['gym-inclinepress',3,['mon-inclinepress']],['gym-row',3,['thu-row']],['gym-pulldown',3,['mon-pulldown','ut-slpulldown']],
-  ['gym-fly',2,['mon-fly']],['gym-lateral',3,['mon-lateral']],['gym-reardelt',3,['up-reardeltfly']],
-  ['gym-curl',3,['sat-curl']],['gym-ohtri',3,['sat-ohtriceps']]
-];
-function dsGymUpper(S){
-  var byId={}; S.moves.forEach(function(m){ if(m) byId[m.id]=m; });
-  var list=S.moves.filter(function(m){ return m&&/^warmup/.test(m.id); });
-  DS_GYM_UPPER.forEach(function(row){
-    var homeId=null; for(var h in DS_GYM_BY_HOME){ if(DS_GYM_BY_HOME[h].id===row[0]){ homeId=h; break; } }
-    if(!homeId) return;
-    var g=DS_GYM_BY_HOME[homeId], src=null;
-    row[2].forEach(function(id){ if(!src&&byId[id]) src=byId[id]; });
-    var c={}; for(var k in g) c[k]=g[k];
-    c.sets=row[1];
-    var reps=String((src&&src.rx)||g.rx||'').replace(/^\s*\d+\s*\u00d7\s*/,'').replace('/side','');
-    c.rx=row[1]+'\u00d7'+(reps||'10\u201315');
-    list.push(c);
-  });
-  return list;
+// v581: the gym runs its own two sessions, Upper and Lower (DS_GYM_PLAN in data-exercises.js), with
+// machine rep ranges. DS_GYM_ON[date] is true (follow the day), 'upper' or 'lower' (picked by hand).
+function dsGymKind(sk){
+  var v=DS_GYM_ON[activeDate];
+  if(v==='upper'||v==='lower') return v;
+  return (sk==='tue'||sk==='fri')?'lower':'upper';
 }
 function dsGymSession(S,sk){
-  var upper=sk==='mon'||sk==='thu'||sk==='sat';
-  var moves=upper?dsGymUpper(S):S.moves.map(function(m){
-    var g=m&&DS_GYM_BY_HOME[m.id]; if(!g) return m;
-    var c={}; for(var k in g) c[k]=g[k];
-    c.sets=m.sets||g.sets; c.slot=m.slot||g.slot; c.rx=g.rxReps?((c.sets||3)+'\u00d7'+g.rxReps):(m.rx||g.rx);
-    return c;
-  });
+  var kind=dsGymKind(sk), P=DS_GYM_PLAN[kind];
+  var moves=P.moves.map(function(r){ return typeof r==='string'?dsMasterLookup(r):dsGymFind(r[0]); }).filter(Boolean);
+  if(moves.length!==P.moves.length) throw new Error('gym '+kind+' session is missing a move');
   moves=moves.map(function(m){ try{ return dsGymApplyAlt(m); }catch(e){ ftCaught(e,'dsGymApplyAlt'); return m; } });
-  var out={}; for(var k2 in S) out[k2]=S[k2];
-  out.moves=moves; out._gym=true; delete out._layout; delete out._secOf;
-  out.title=S.title+' \u00b7 Gym';
-  return out;
+  return {title:P.title,sub:P.sub,accent:S.accent,moves:moves,_gym:true};
 }
 // v578: today's busy-machine swaps, {date:{plannedId:backupId}}. Kept on this device only.
 var DS_GYM_PICK={}; try{ DS_GYM_PICK=JSON.parse(store.get('ds_gym_pick')||'{}')||{}; }catch(e){ ftCaught(e,'startup'); DS_GYM_PICK={}; }
@@ -5235,8 +5111,8 @@ function dsGymApplyAlt(m){
   var pick=(DS_GYM_PICK[activeDate]||{})[m.id];
   var src=(pick&&DS_GYM_ALTS[m.id].indexOf(pick)>=0&&dsGymFind(pick))||m;
   var c={}; for(var k in src) c[k]=src[k];
-  c.sets=m.sets; c.rx=String(m.rx||'').replace('/side','')+(c.id==='gym-slpulldown'?'/side':'');
-  c.slot=m.slot; c.target=m.target; c.tempo=m.tempo; c._gymSlot=m.id;
+  c.sets=m.sets; c.rx=String(m.rx||'').replace(/\/(side|leg)/,'')+(src.uni?'/side':'');
+  c.slot=m.slot; c.tempo=m.tempo; c._gymSlot=m.id;
   return c;
 }
 function dsGymSwap(slot,id){
@@ -5255,7 +5131,7 @@ function dsGymSwapHtml(slot,curId){
     }).join('')+'</div>';
 }
 function dsSetGym(on){
-  DS_GYM_ON[activeDate]=!!on;
+  DS_GYM_ON[activeDate]=(on==='upper'||on==='lower')?on:!!on;
   if(on) DS_EDIT_MODE=false;
   dsTrimDateKeys(DS_GYM_ON,120);
   try{ store.set('ds_gym_on',JSON.stringify(DS_GYM_ON)); }catch(e){ftCaught(e,'dsSetGym');}
@@ -5266,9 +5142,11 @@ function dsGymBarHtml(sk){
 }
 function dsGymBarBuild(sk){
   if(!dsGymDayOK(sk)||dsOneDayOn()) return '';
-  var on=!!DS_GYM_ON[activeDate];
+  var on=!!DS_GYM_ON[activeDate], kind=on?dsGymKind(sk):'';
   var b=function(label,val,sel){ return '<button onclick="dsSetGym('+val+')" aria-pressed="'+sel+'" style="flex:1;padding:12px;border-radius:10px;border:0;font-family:\'DM Sans\',system-ui,sans-serif;font-size:14px;font-weight:700;cursor:pointer;background:'+(sel?'#38bdf8':'transparent')+';color:'+(sel?'#0b1220':'#aaa')+'">'+label+'</button>'; };
   var h='<div style="display:flex;gap:4px;padding:4px;margin:0 0 14px;border:1px solid #ffffff1a;border-radius:13px">'+b('\ud83c\udfe0 Home','false',!on)+b('\ud83c\udfcb\ufe0f Gym','true',on)+'</div>';
+  if(on) h+='<div style="display:flex;gap:4px;padding:4px;margin:-6px 0 14px;border:1px solid #ffffff1a;border-radius:13px">'+b('Upper',"\'upper\'",kind==='upper')+b('Lower',"\'lower\'",kind==='lower')+'</div>';
+  if(on&&sk==='wed') h+='<div style="margin:-4px 0 14px;font-size:13px;color:#aaa">Your yoga flow is still under Home.</div>';
   if(on&&dsGymIntro()) h+='<div style="margin:-4px 0 14px;padding:10px 12px;border-radius:10px;border:1px solid #fbbf2466;background:#fbbf2410;font-size:13px;line-height:1.45;color:#fbbf24">First two weeks at the gym: stop every set about 3 reps short of failure, and start light on the leg press and RDL.</div>';
   return h;
 }
@@ -6027,12 +5905,6 @@ DS_DEMOCAP.ruck="pack high and tight, posture tall — the load should hug the b
 
 var DS_PULLUP={key:"pullup",title:"Pull-Up Progression",accent:"#7dd3fc",meta:"toward your first rep \u00b7 alternating days",blurb:"Your road to the first unassisted pull-up \u2014 a 10-stage ladder from Dead Hang to strict Bodyweight Pull-ups. Log each drill so the numbers climb \u2014 that climb is the progress. Hit the milestone rep/hold target for 3 sets before advancing to the next stage. Take the hardest drill close to failure; ease off if the elbow flares.",moves:[]};
 // ── REACTIVE DELOAD: check actual recovery signals, not a fixed week count ──
-function dsRirValue(raw){
-  if(raw==null||raw==='') return null;
-  var parts=(''+raw).split('/').map(function(x){return x==='4+'?4:parseFloat(x);}).filter(function(x){return !isNaN(x);});
-  if(!parts.length) return null;
-  return parts.reduce(function(a,b){return a+b;},0)/parts.length;
-}
 // Effort is now logged as one of three buckets (0/1/3, see ds-rirrow UI) rather than
 // a 5-point RIR scale, since precise mid-range RIR estimates are unreliable.
 // This maps a numeric value (including averages across multiple sets) back to a label.
@@ -6041,116 +5913,6 @@ function dsRirLabel(v){
   if(v<=0.5) return 'Failure';
   if(v<=1.5) return 'Near failure';
   return 'Had more left';
-}
-function dsWindowAvg(endKey,daysBack,offsetDays,picker){
-  var end=keyToDate(endKey); var vals=[];
-  for(var i=0;i<daysBack;i++){
-    var dt=new Date(end); dt.setDate(dt.getDate()-offsetDays-i);
-    var k=localDateKey(dt); var day=appData[k]; if(!day) continue;
-    picker(day,vals);
-  }
-  if(!vals.length) return null;
-  return vals.reduce(function(a,b){return a+b;},0)/vals.length;
-}
-function dsWeekRirAvg(endKey,offsetDays){
-  return dsWindowAvg(endKey,7,offsetDays||0,function(day,vals){
-    if(!day.exercises) return;
-    day.exercises.forEach(function(e){ var v=dsRirValue(e.rir); if(v!=null) vals.push(v); });
-  });
-}
-// Recency-weighted version: today counts most, 6 days ago counts least (linear taper).
-// A single hard/PR session early in the window no longer drags the average down
-// as hard once a few days have passed — same as the flat average would.
-function dsWeekRirAvgWeighted(endKey,offsetDays){
-  offsetDays=offsetDays||0;
-  var end=keyToDate(endKey);
-  var sum=0, wsum=0;
-  for(var i=0;i<7;i++){
-    var dt=new Date(end); dt.setDate(dt.getDate()-offsetDays-i);
-    var k=localDateKey(dt); var day=appData[k]; if(!day||!day.exercises) continue;
-    var w=7-i; // i=0 (most recent day in window) -> weight 7 ... i=6 (oldest) -> weight 1
-    day.exercises.forEach(function(e){ var v=dsRirValue(e.rir); if(v!=null){ sum+=v*w; wsum+=w; } });
-  }
-  if(!wsum) return null;
-  return sum/wsum;
-}
-// Per-day RIR breakdown for the trailing 7-day window — lets the fatigue flag
-// name which specific day is dragging the average down, instead of just a
-// single opaque number.
-function dsWeekRirBreakdown(endKey,offsetDays){
-  offsetDays=offsetDays||0;
-  var end=keyToDate(endKey);
-  var days=[];
-  for(var i=0;i<7;i++){
-    var dt=new Date(end); dt.setDate(dt.getDate()-offsetDays-i);
-    var k=localDateKey(dt); var day=appData[k];
-    var vals=[];
-    if(day&&day.exercises) day.exercises.forEach(function(e){ var v=dsRirValue(e.rir); if(v!=null) vals.push(v); });
-    var avg = vals.length ? vals.reduce(function(a,b){return a+b;},0)/vals.length : null;
-    days.push({key:k,date:dt,avg:avg,n:vals.length});
-  }
-  return days; // newest..oldest order (index 0 = today/end date, index 6 = 6 days back)
-}
-function dsWeekRhrAvg(endKey,daysBack,offsetDays){
-  return dsWindowAvg(endKey,daysBack,offsetDays||0,function(day,vals){
-    _dayRhrReadings(day).forEach(function(r){ vals.push(r.v); });
-  });
-}
-function dsWeekSleepQAvg(endKey,daysBack,offsetDays){
-  return dsWindowAvg(endKey,daysBack,offsetDays||0,function(day,vals){
-    if(day.wellness&&day.wellness.sleepQ!=null) vals.push(day.wellness.sleepQ);
-  });
-}
-function dsFatigueCheck(refKey){
-  refKey=refKey||activeDate;
-  var reasons=[];
-  var rirThis=dsWeekRirAvg(refKey,0), rirPrev=dsWeekRirAvg(refKey,7);
-  var rirThisW=dsWeekRirAvgWeighted(refKey,0);
-  // 0.4 threshold on a 0-3 effort scale (~13% of the full range) — same proportional
-  // sensitivity applied to the RHR and sleep thresholds below. Of the three fatigue
-  // signals here, this one is the most directly tied to what you actually logged,
-  // so it's the highest-confidence of the three.
-  if(rirThis!=null && rirPrev!=null && rirThis<rirPrev-0.4){
-    reasons.push('RIR trending down this week ('+rirThis.toFixed(1)+' vs '+rirPrev.toFixed(1)+' last week)');
-  }
-  // Use the recency-weighted average to decide whether to trip the flag at all —
-  // this stops one hard/PR session from single-handedly triggering it several
-  // days after the fact, once the flat average would still be dragged down.
-  if(rirThisW!=null && rirThisW<=1){
-    var breakdown=dsWeekRirBreakdown(refKey,0);
-    var logged=breakdown.filter(function(d){return d.avg!=null;});
-    var worst=null;
-    logged.forEach(function(d){ if(worst==null||d.avg<worst.avg) worst=d; });
-    var dayLbl = worst ? prettyDate(worst.key) : null;
-    var isSingleDay = logged.length>=2 && worst!=null && logged.every(function(d){return d===worst || d.avg>=worst.avg+1;});
-    var detail = 'Average RIR near failure this week ('+rirThisW.toFixed(1)+' weighted)';
-    if(dayLbl && isSingleDay){
-      detail += ' \u2014 mostly driven by '+dayLbl+' ('+worst.avg.toFixed(1)+'); other days look more moderate';
-    } else if(dayLbl){
-      detail += ' \u2014 lowest day: '+dayLbl+' ('+worst.avg.toFixed(1)+')';
-    }
-    reasons.push(detail);
-  }
-  // RHR threshold: literature on resting-HR as an overtraining marker is genuinely mixed —
-  // several studies find no reliable correlation at all, and normal day-to-day RHR noise
-  // is commonly cited around 3-4 bpm. Where a threshold is cited, it's usually 5+ bpm on
-  // raw daily readings. We're comparing 7-day rolling averages (already smoothed vs a single
-  // day), so 4 bpm is used as a middle ground — tighter than the daily-reading literature
-  // number since averaging reduces noise, but not as tight as the old 2.5 bpm, which sat
-  // inside normal day-to-day variation and would have false-flagged routinely.
-  // Treat this signal as lower-confidence than the RIR one above.
-  var rhrThis=dsWeekRhrAvg(refKey,7,0), rhrBase=dsWeekRhrAvg(refKey,14,7);
-  if(rhrThis!=null && rhrBase!=null && rhrThis>=rhrBase+4){
-    reasons.push('Resting HR up '+(rhrThis-rhrBase).toFixed(1)+' bpm vs your 2-week baseline');
-  }
-  // Sleep quality is a coarse 1-5 self-rating, so a 0.5-point average shift is well within
-  // normal noise for that scale (about the same proportional move as the RIR threshold
-  // above, scaled to a 1-5 range would be ~0.75). Using 0.75 instead of the old 0.5.
-  var sqThis=dsWeekSleepQAvg(refKey,3,0), sqPrev=dsWeekSleepQAvg(refKey,3,3);
-  if(sqThis!=null && sqPrev!=null && sqThis<sqPrev-0.75){
-    reasons.push('Sleep quality dipping the last few days');
-  }
-  return {flag:reasons.length>0, reasons:reasons};
 }
 
 var DS_UI={}; try{DS_UI=JSON.parse(store.get("ds_ui")||"{}");}catch(e){ ftCaught(e,'startup');DS_UI={};}
@@ -6180,7 +5942,6 @@ function dsNoteHtml(id){
 // column schema would have to change to carry it. Shape: {dateKey:{exId:{lvl,site}}}
 // lvl 1 = niggle, 2 = sore, 3 = sharp / stop.
 var DS_PAIN={}; try{ DS_PAIN=JSON.parse(store.get("ds_pain")||"{}"); }catch(e){ ftCaught(e,'startup'); DS_PAIN={}; }
-var DS_PAIN_SITES=['R elbow','R shoulder','R SI joint','L knee','Low back','Other'];
 var DS_PAIN_LVL=['','niggle','sore','sharp'];
 // DS_PAIN is keyed by calendar date, so unlike the exercise-id-
 // or weekday-keyed maps (DS_PROG, DS_SWAPS, DS_USERMOVES) it would otherwise grow forever
@@ -6194,20 +5955,6 @@ function dsTrimDateKeys(obj,days){
 }
 function dsPainSave(){ dsTrimDateKeys(DS_PAIN,120); try{ store.set("ds_pain",JSON.stringify(DS_PAIN)); }catch(e){ftCaught(e,'dsPainSave');} dsQueueConfigPush(); }
 function dsPainGet(id,dateKey){ var d=DS_PAIN[dateKey||activeDate]; return (d&&d[id])||null; }
-function dsPainSet(id,lvl,site){
-  var k=activeDate; if(!DS_PAIN[k]) DS_PAIN[k]={};
-  if(!lvl){ delete DS_PAIN[k][id]; if(!Object.keys(DS_PAIN[k]).length) delete DS_PAIN[k]; }
-  else DS_PAIN[k][id]={lvl:lvl,site:site||(DS_PAIN[k][id]&&DS_PAIN[k][id].site)||''};
-  dsPainSave(); dsRender();
-}
-function dsPainToggleLvl(id,lvl){
-  var cur=dsPainGet(id);
-  dsPainSet(id,(cur&&cur.lvl===lvl)?0:lvl,cur&&cur.site);
-}
-function dsPainSetSite(id,site){ var cur=dsPainGet(id); dsPainSet(id,(cur&&cur.lvl)||1,site); }
-function dsPainToggleOpen(id){
-  var st=dsItemState(id); st._painOpen=!st._painOpen; dsRender();
-}
 // Rolls the log up by site so it can be handed to a PT as a real history.
 function dsPainReport(days){
   var out={}, cutoff=new Date(); cutoff.setDate(cutoff.getDate()-(days||90));
@@ -6350,11 +6097,12 @@ function dsRepRange(id){
 // heavy/medium/light wave with different bands, so progression and stall checks compare a
 // session only with earlier sessions of the same weekday slot (Mon with Mon, Sat with Sat).
 function dsSameDayHist(id,n,dk){
+  if(dsIsGymId(id)) return dsHistoryN(id,n); // v581: gym visits float across weekdays and use one rep range
   var key; try{ key=dsRealSessionKey(dk||activeDate); }catch(e){ return dsHistoryN(id,n); }
   var all=dsHistoryN(id,40), f=all.filter(function(h){ try{ return dsRealSessionKey(h.date)===key; }catch(e){ return false; } });
   return f.slice(-n);
 }
-function dsLastSameDay(id){ var h=dsSameDayHist(id,1); return h.length?h[0]:dsLastTime(id); }
+function dsLastSameDay(id){ if(dsIsGymId(id)) return dsLastTime(id); var h=dsSameDayHist(id,1); return h.length?h[0]:dsLastTime(id); }
 function dsProgDecision(id){
   var lt=dsLastSameDay(id); if(!lt) return null;
   var base=dsParseLastReps(lt); if(base==null) return null;
@@ -7035,29 +6783,6 @@ function infoSecInit(){
       d._infoBound=true;
     }
   });
-}
-// WOW_POINTS lives in data-food.js
-function renderWowGuide(targetId){
-  var el=document.getElementById(targetId||"meals-wow-guide"); if(!el) return;
-  function rows(a,c){ return a.map(function(x){return '<div style="font-size:12px;color:#9a9d8c;line-height:1.5;margin-top:6px"><strong style="color:'+c+'">'+x.n+':</strong> '+x.t+'</div>';}).join(""); }
-  el.innerHTML =
-    '<div class="card" style="border-left:4px solid #6fcf97">'+
-      '<div class="card-title">Word of Wisdom <span style="font-size:11px;color:#888;font-weight:400">— D&amp;C 89</span></div>'+
-      '<div style="font-size:12px;color:#9a9d8c;line-height:1.5;margin-top:4px">A health code from the Church of Jesus Christ of Latter-day Saints. Every meal idea, drink suggestion, and grocery item in this app is built to fit it.</div>'+
-    '</div>'+
-    '<div class="card" style="margin-top:10px;border-left:4px solid #f87171"><div class="card-title">What to avoid</div>'+rows(WOW_POINTS.avoid,"#f87171")+'</div>'+
-    '<div class="card" style="margin-top:10px;border-left:4px solid #4ade80"><div class="card-title">What to embrace</div>'+rows(WOW_POINTS.embrace,"#4ade80")+'</div>'+
-    '<div class="card" style="margin-top:10px;border-left:4px solid #fbbf24"><div class="card-title">How this fits your plan</div>'+
-      '<div style="font-size:12px;color:#9a9d8c;line-height:1.5;margin-top:6px">Your ~170g protein target does not require heavy meat. Spreading it across eggs, Greek yogurt, cottage cheese, milk, beans, lentils, tofu, tuna, and tilapia, with chicken or lean beef at one or two meals, keeps you inside the guidance. Use the <b>meat-light</b> filter under Meal Ideas to see options with no poultry, beef, pork, or deli meat.</div>'+
-      '<div style="font-size:12px;color:#9a9d8c;line-height:1.5;margin-top:6px">The scripture also mentions eating meat more in winter or in times of cold. Some members follow that more closely than others, so how you apply it in colder months is up to you.</div>'+
-    '</div>'+
-    '<div class="card" style="margin-top:10px;border-left:4px solid #6fcf97"><div class="card-title">Drinks that fit</div>'+
-      '<div style="margin-top:6px;display:flex;flex-direction:column;gap:5px">'+WOW_POINTS.drinks.map(function(d){return '<div style="font-size:12px;color:#9a9d8c;line-height:1.4">• '+d+'</div>';}).join("")+'</div>'+
-      '<div style="font-size:12px;color:#9a9d8c;line-height:1.5;margin-top:8px">The Church names coffee and tea specifically and does not list other caffeine sources, so whether to use caffeine from elsewhere (and before training) is a personal decision. See the Caffeine card under Supplements.</div>'+
-    '</div>'+
-    '<div class="card" style="margin-top:10px;border-left:4px solid #a78bfa"><div class="card-title">The promised blessings</div>'+
-      '<div style="font-size:12px;color:#9a9d8c;line-height:1.5;margin-top:6px">D&amp;C 89:18–21 promises health, strength, wisdom, hidden treasures of knowledge, the ability to run and not be weary, and to walk and not faint. That lines up neatly with your run-walk progression and daily step goal.</div>'+
-    '</div>';
 }
 
 // GROCERY_LIST lives in data-food.js
@@ -7779,7 +7504,7 @@ function dsSetTableHtml(item,lt,st,target){
   // to failure on isolation moves, 1 rep short on compounds (hips/low back stay safe).
   var rr=null; try{ rr=dsRepRange(item.id); }catch(e){ftCaught(e,'dsSetTableHtml');}
   var comp=false; try{ comp=dsIsCompound(item); }catch(e){ftCaught(e,'dsSetTableHtml');}
-  var ease=false; try{ ease=String(item.id).indexOf('gym-')===0&&dsGymIntro(); }catch(e){ftCaught(e,'dsSetTableHtml');}
+  var ease=false; try{ ease=dsIsGymId(item.id)&&dsGymIntro(); }catch(e){ftCaught(e,'dsSetTableHtml');}
   var tgt=function(i){ if(!rr) return '\u2013'; if(ease&&i===target-1) return '<span class="ds-sttgt-last">3 short</span>'; if(i===target-1) return comp?'<span class="ds-sttgt-last">1 short</span>':'<span class="ds-sttgt-last fail">Fail</span>'; return (rr.lo===rr.hi?String(rr.lo):rr.lo+'\u2013'+rr.hi); };
   for(var i=0;i<n;i++){
     var prev=uni?((pL[i]||'\u2013')+' / '+(pR[i]||'\u2013')):(pA[i]||'\u2013');
@@ -7787,7 +7512,7 @@ function dsSetTableHtml(item,lt,st,target){
     rows+='<div class="ds-strow'+(done?' done':'')+(i===st.sets.length?' next':'')+'"><span>'+(i+1)+'</span><span class="ds-stprev">'+prev+'</span><span class="ds-sttgt">'+tgt(i)+'</span><span class="ds-stcur">'+(done?cur:(i===st.sets.length?'up next':''))+'</span><span class="ds-stchk">'+(done?'\u2713':'')+'</span></div>';
   }
   var planned=0; st.sets.forEach(function(x){ planned+=(+x.reps||0); });
-  return '<div class="ds-settable"><div class="ds-strow ds-sthead"><span>Set</span><span>Last '+(function(){try{return ['Sun','Mon','Tue','Wed','Thu','Fri','Sat'][new Date(activeDate+'T12:00:00').getDay()];}catch(e){return '';}})()+'</span><span>Target</span><span>Reps</span><span>Done</span></div>'+(rr?'<div class="ds-sttip">'+(ease?'Stop about 3 reps short on every set':'Stop 1\u20132 reps short until the last set')+'</div>':'')+((lt&&lt.load)?'<div class="ds-stload">Last time: <b>'+lt.load+'</b></div>':'')+rows
+  return '<div class="ds-settable"><div class="ds-strow ds-sthead"><span>Set</span><span>Last '+(function(){try{return dsIsGymId(item.id)?'time':['Sun','Mon','Tue','Wed','Thu','Fri','Sat'][new Date(activeDate+'T12:00:00').getDay()];}catch(e){return '';}})()+'</span><span>Target</span><span>Reps</span><span>Done</span></div>'+(rr?'<div class="ds-sttip">'+(ease?'Stop about 3 reps short on every set':'Stop 1\u20132 reps short until the last set')+'</div>':'')+((lt&&lt.load)?'<div class="ds-stload">Last time: <b>'+lt.load+'</b></div>':'')+rows
     +'<div class="ds-stfoot"><span>'+Math.min(st.sets.length,target)+' of '+target+' sets complete</span>'+(planned?'<span class="ds-sttot">'+planned+' reps logged</span>':'')+'</div></div>';
 }
 function dsParseLastRir(lt){
@@ -9086,30 +8811,6 @@ function dsRenderItem(rawItem,idx,accent){
   h=_hb+_fig+(_box?'<details class="ds-loadtip ds-infobox" style="margin:10px 0;background:rgba(251,146,60,0.10);border-left:3px solid #fb923c;border-radius:6px;padding:8px 10px"><summary class="ds-lt-h" style="font-size:13px;font-weight:700;color:#fdba74;cursor:pointer">💪 How to do it</summary><div style="margin-top:4px">'+_box+'</div></details>':'')+h;
   h+='</div></div>'; return h;
 }
-// Two taps: level, then site. Collapsed to one line until something is flagged.
-function dsPainRow(id){
-  var st=dsItemState(id), cur=dsPainGet(id), open=st._painOpen||!!cur;
-  var col=cur?(cur.lvl>=3?'#ff6b6b':(cur.lvl===2?'#fbbf24':'#9a9d8c')):'#666';
-  var h='<div class="ds-painwrap" style="margin-top:10px;border-top:1px solid #2a2a2a;padding-top:8px">';
-  if(!open) return h+'<div onclick="dsPainToggleOpen(\''+id+'\')" style="font-size:11px;color:#8b8b9c;cursor:pointer">\u2295 Flag joint pain</div></div>';
-  h+='<div style="display:flex;gap:6px;align-items:center;flex-wrap:wrap"><span class="ds-lbl" style="color:'+col+'">Pain</span>';
-  for(var l=1;l<=3;l++){
-    var on=cur&&cur.lvl===l;
-    h+='<span onclick="dsPainToggleLvl(\''+id+'\','+l+')" style="cursor:pointer;font-size:11px;padding:4px 9px;border-radius:8px;border:1px solid '+(on?col:'#3a3a3a')+';color:'+(on?col:'#888')+';'+(on?'font-weight:700':'')+'">'+DS_PAIN_LVL[l]+'</span>';
-  }
-  if(cur) h+='<span onclick="dsPainSet(\''+id+'\',0)" style="cursor:pointer;font-size:11px;color:#8b8b9c;margin-left:2px">clear</span>';
-  h+='</div>';
-  if(cur){
-    h+='<div style="display:flex;gap:5px;flex-wrap:wrap;margin-top:6px">';
-    DS_PAIN_SITES.forEach(function(site){
-      var on=cur.site===site;
-      h+='<span onclick="dsPainSetSite(\''+id+'\',\''+site+'\')" style="cursor:pointer;font-size:11px;padding:3px 8px;border-radius:7px;border:1px solid '+(on?'var(--accent)':'#333')+';color:'+(on?'var(--accent)':'#777')+'">'+site+'</span>';
-    });
-    h+='</div>';
-    if(cur.lvl>=3) h+='<div style="font-size:11px;color:#ff6b6b;margin-top:6px;line-height:1.4">Sharp pain means stop this movement today, not push through it. Log it and swap the exercise.</div>';
-  }
-  return h+'</div>';
-}
 var DS_COLLAPSE={}; try{ DS_COLLAPSE=JSON.parse(store.get("ds_collapse")||"{}"); }catch(e){ ftCaught(e,'startup'); DS_COLLAPSE={}; }
 function dsSaveCollapse(){ try{ store.set("ds_collapse", JSON.stringify(DS_COLLAPSE)); }catch(e){ftCaught(e,'dsSaveCollapse');} }
 function dsSecKey(label){ return String(label).toLowerCase().replace(/[^a-z0-9]+/g,'_').replace(/^_+|_+$/g,''); }
@@ -9429,7 +9130,6 @@ function dsBuildWeekExportText(){
   var dayBlocks=[];
   keys.forEach(function(k){
     var dd=appData[k]; var list=(dd&&dd.exercises)?dd.exercises.slice():[];
-    var strengthList=list.filter(function(e){return e.sets || (e.type==='strength');});
     var medL=(dd&&dd.meditation)?dd.meditation.filter(function(s){return +s.mins>0;}):[];
     if(!list.length && !medL.length) return;
     if(list.length) workoutDays++;
@@ -9901,8 +9601,8 @@ function dsRender(){
       var _ltOn=!!DS_LT_ON[activeDate];
       _utBtn+='<div style="margin:0 0 14px;"><button onclick="dsToggleLowerTotal()" style="width:100%;padding:11px 14px;border-radius:12px;font-family:\'DM Sans\',system-ui,-apple-system,\'Segoe UI\',sans-serif;font-size:12px;letter-spacing:.04em;cursor:pointer;border:1px solid '+(_ltOn?'#34d399':'#ffffff1a')+';background:'+(_ltOn?'#34d39918':'transparent')+';color:'+(_ltOn?'#34d399':'#888')+';">'+(_ltOn?'\ud83e\uddb5 Lower Total ON \u2014 lighter all-legs session today (tap to go back to the plan)':'\ud83e\uddb5 Swap today for Lower Total (lighter, every lower muscle)')+'</button></div>';
     }
-    var _flowBar=(_od||(SS&&(SS._ut||SS._lt)))?'':dsFlowBarHtml(sk);
-    var _flowEdit=(!_od&&!(SS&&(SS._ut||SS._lt))&&dsFlowDay(sk)&&DS_FLOWEDIT_OPEN)?dsRenderFlowEditor():'';
+    var _flowBar=(_od||(SS&&(SS._ut||SS._lt||SS._gym)))?'':dsFlowBarHtml(sk);
+    var _flowEdit=(!_od&&!(SS&&(SS._ut||SS._lt||SS._gym))&&dsFlowDay(sk)&&DS_FLOWEDIT_OPEN)?dsRenderFlowEditor():'';
     var _odBtn='';
     if(activeDate===todayKey() && !DS_DAY_OVERRIDE){
       var _bs='padding:11px 14px;border-radius:12px;font-family:\'DM Sans\',system-ui,-apple-system,\'Segoe UI\',sans-serif;font-size:12px;letter-spacing:.04em;cursor:pointer;';
@@ -11378,7 +11078,6 @@ function saveRoutine() {
 function renderSaved() {
   var saved = getSaved();
   var el = document.getElementById("saved-list");
-  var emptyEl = document.getElementById("saved-empty");
   if (!saved.length) {
     el.innerHTML = '<div style="text-align:center;padding:40px 0;color:var(--dim);font-size:12px;font-family:var(--font-mono)">No saved routines yet.<br><br>Build a routine and tap Save.</div>';
     return;
