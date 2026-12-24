@@ -1498,8 +1498,18 @@ var DS_DEMOMAP={"thu-ballpullover": "pullover", "pu-warm-thread": "tspinetwist",
     {title:'Legs long',legs:[[98,164],[132,164],[172,170]],work:[[[98,164],[132,164],[172,170]]],circles:[[168,160,7]],labels:[[60,130,'Hips down']]},
     {title:'Curled',legs:[[98,164],[132,164],[122,120]],work:[[[98,164],[132,164],[122,120]]],circles:[[114,124,7]],labels:[[136,110,'Squeeze']]},
     'Face down, knees just off the pad edge','1 sec curl · 3 sec back');
+  // v584: EGYM triceps (seated dip-style press-down) and seated row.
+  add('EGYM Triceps','Push',{head:[66,86],torso:[[66,102],[62,186]],legs:[[62,186],[112,190],[112,246],[128,246]],lines:[[40,194,92,194],[66,194,66,250],[164,120,164,250]]},
+    w([[66,114],[34,134],[70,146]],{title:'Start (elbows bent)',circles:[[70,146,6]],labels:[[84,120,'Elbows close']]}),
+    w([[66,114],[60,146],[76,178]],{title:'Press down',circles:[[76,178,6]],labels:[[84,120,'Lock out softly']]}),
+    'Sit tall, shoulders down','1 sec press · squeeze · 3 sec back');
+  add('EGYM Seated Row','Row',{head:[60,92],torso:[[62,108],[62,186]],legs:[[62,186],[112,190],[112,246],[128,246]],lines:[[38,194,90,194],[64,194,64,250],[164,90,164,250]]},
+    w([[62,122],[98,128],[134,132]],{title:'Reach',band:[[164,132],[134,132]],labels:[[4,60,'Sit tall']]}),
+    w([[62,122],[34,150],[80,146]],{title:'Row',band:[[164,146],[80,146]],labels:[[4,60,'Elbows back'],[90,110,'Squeeze 1 sec']]}),
+    'Torso stays still, no rocking','1 sec pull · 1 sec squeeze · 3 sec out');
   // Backups that move the same way as an existing drawing reuse it.
-  [['Dumbbell RDL','Smith Machine RDL'],['Smith Hip Thrust','Hip Thrust Machine'],['Dumbbell Split Squat','Split Squat (back foot on floor)']].forEach(function(r){
+  [['Dumbbell RDL','Smith Machine RDL'],['Smith Hip Thrust','Hip Thrust Machine'],['Dumbbell Split Squat','Split Squat (back foot on floor)'],
+   ['EGYM Chest Press','Machine Chest Press'],['EGYM Shoulder Press','Machine Shoulder Press'],['EGYM Leg Press','Leg Press'],['EGYM Leg Extension','Leg Extension Machine'],['EGYM Leg Curl','Seated Leg Curl Machine']].forEach(function(r){
     DS_SETUPPICS[r[0]]=function(){ return DS_SETUPPICS[r[1]](); };
   });
 }catch(e){ console.error('gym figures',e); } })();

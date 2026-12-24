@@ -758,6 +758,14 @@ var DS_GYM_BACKUPS=[
   ['gym-alt-crossfly','Rear Delt Cross-Body Fly','Cable at shoulder height','Start light, soft elbow, sweep across and back. Skip it if your arm hurts','gym-reardelt',1],
   ['gym-alt-dbcurl','Dumbbell Curl','Dumbbells','Elbows still, palms up, no swinging','gym-curl2'],
   ['egym-curl','EGYM Biceps Curl','EGYM biceps machine','Upper arms flat on the pad, lower slowly, no jerking','gym-curl2'],
+  // v584: the rest of the EGYM circuit at David's gym.
+  ['egym-chest','EGYM Chest Press','EGYM chest press machine','Shoulder blades back and down, press, then lower slowly','gym-chestpress'],
+  ['egym-row','EGYM Seated Row','EGYM seated row machine','Sit tall, drive elbows back, squeeze 1 sec, no rocking','gym-row'],
+  ['egym-shoulder','EGYM Shoulder Press','EGYM shoulder press machine','Ribs down, press without arching the low back. Skip it if your arm hurts','gym-ohp'],
+  ['egym-tri','EGYM Triceps','EGYM triceps machine','Sit tall, elbows close, press the handles down, slow return','gym-pushdown'],
+  ['egym-legpress','EGYM Leg Press','EGYM leg press machine','Low back stays on the pad, press through mid-foot','gym-legpress'],
+  ['egym-legext','EGYM Leg Extension','EGYM leg extension machine','Knee lined up with the pivot, control down','gym-legext'],
+  ['egym-legcurl','EGYM Leg Curl','EGYM leg curl machine','Thighs snug, curl fully, slow return','gym-seatcurl'],
   ['gym-alt-abmachine','Ab Crunch Machine','Ab crunch machine','Curl ribs toward pelvis, abs do the work and not the arms','gym-crunch'],
   ['gym-alt-hacksquat','Hack Squat','Hack squat machine','Back flat on the pad, lower under control, start with the sled alone','gym-legpress'],
   ['gym-alt-dbsplit','Dumbbell Split Squat','Dumbbells','Long stance, both feet on the floor, drop straight down','gym-splitsquat',1],
@@ -768,12 +776,12 @@ var DS_GYM_BACKUPS=[
 ];
 // planned move -> backups, first choice first
 var DS_GYM_ALTS={
-  'gym-inclinepress':['gym-alt-dbincline','gym-chestpress'],'gym-row':['gym-alt-cablerow','gym-dbrow'],
-  'gym-pulldown':['gym-slpulldown'],'gym-fly':['gym-l2hfly'],'gym-lateral':['gym-alt-dblateral'],
+  'gym-inclinepress':['gym-alt-dbincline','egym-chest','gym-chestpress'],'gym-row':['egym-row','gym-alt-cablerow','gym-dbrow'],
+  'gym-pulldown':['gym-slpulldown'],'gym-fly':['gym-l2hfly'],'gym-lateral':['gym-alt-dblateral','egym-shoulder'],
   'gym-reardelt':['gym-facepull','gym-alt-crossfly'],'gym-curl':['egym-curl','gym-alt-dbcurl','gym-curl2','gym-hammer'],
-  'gym-ohtri':['gym-pushdown'],'gym-crunch':['gym-alt-abmachine'],
-  'gym-legpress':['gym-alt-hacksquat'],'gym-splitsquat':['gym-alt-dbsplit'],'gym-rdl':['gym-alt-dbrdl'],
-  'gym-calf':['gym-alt-pressCalf'],'gym-hipthrust':['gym-alt-smiththrust'],'gym-seatcurl':['gym-alt-lyingcurl']
+  'gym-ohtri':['egym-tri','gym-pushdown'],'gym-crunch':['gym-alt-abmachine'],
+  'gym-legpress':['egym-legpress','gym-alt-hacksquat'],'gym-legext':['egym-legext'],'gym-splitsquat':['gym-alt-dbsplit'],'gym-rdl':['gym-alt-dbrdl'],
+  'gym-calf':['gym-alt-pressCalf'],'gym-hipthrust':['gym-alt-smiththrust'],'gym-seatcurl':['egym-legcurl','gym-alt-lyingcurl']
 };
 // v581: the two gym sessions. A string is a warm-up / prep move from the plan; [id, sets, reps] is a gym move.
 var DS_GYM_PLAN={
